@@ -4,7 +4,7 @@ App HTML autocontenida (sin CDN) en español. Estilo de la casa: navy/ámbar, Os
 
 ## Estructura
 - `src/app.html`: plantilla de la app (todo el JS y CSS). Se edita aquí.
-- `src/build.py`: incrusta fuentes, la base de alimentos (`foods.txt` genéricos + `foods_super.txt` supermercado) y el script de Garmin → `src/dist/Pulso Tracker.html` (versión de archivo, funciona con doble clic).
+- `src/build.py`: incrusta fuentes, la base de alimentos (`foods.txt` genéricos + `foods_super.txt` supermercado + `foods_micro.txt` micronutrientes) y el script de Garmin → `src/dist/Pulso Tracker.html` (versión de archivo, funciona con doble clic).
 - `src/make_web.py`: genera la versión instalable en la raíz del repo (`index.html`, `sw.js` con versión nueva, `manifest.webmanifest`, iconos). GitHub Pages publica la raíz de `main`.
 - `src/garmin_a_pulso.py`: script de Garmin Connect (tarea diaria, `--instalar`, `--github` sube a `entrada/` del repo de datos).
 - `src/tests/`: pruebas con Playwright (Chrome). `mockgh.py` simula la API de GitHub.

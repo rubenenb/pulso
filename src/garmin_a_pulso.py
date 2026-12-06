@@ -4,7 +4,8 @@ garmin_a_pulso.py · Trae tus datos de Garmin Connect a Pulso, cada día y sin t
 
 Qué descarga:
   - Por día: sueño (total, fases, puntuación, horario), VFC/HRV con tu rango normal,
-    FC en reposo, Body Battery, estrés, pasos, kcal, Training Readiness, SpO2 y respiración.
+    FC en reposo, Body Battery, estrés, pasos, kcal, Training Readiness, SpO2, respiración
+    y VO2máx (carrera y bici). También las predicciones de carrera de Garmin (5K a maratón).
   - Peso y % de grasa si te pesas con una báscula Garmin.
   - Tus actividades (natación, bici, carrera, fuerza…), para tener las sesiones al día
     aunque no exportes de TrainingPeaks. Pulso no las duplica con las de TrainingPeaks.
@@ -161,6 +162,13 @@ def dia(g, fecha):
         "kcalTotal": st.get("totalKilocalories"),
         "kcalActive": st.get("activeKilocalories"),
     })
+    mm = seguro(g.get_max_metrics, fecha)
+    mm = mm[0] if isinstance(mm, list) and mm else mm if isinstance(mm, dict) else {}
+    gen, cyc = (mm.get("generic") or {}), (mm.get("cycling") or {})
+    out.update({
+        "vo2run": gen.get("vo2MaxPreciseValue") or gen.get("vo2MaxValue"),
+        "vo2bike": cyc.get("vo2MaxPreciseValue") or cyc.get("vo2MaxValue"),
+    })
     tr = seguro(g.get_training_readiness, fecha)
     if isinstance(tr, list) and tr:
         ult = sorted(tr, key=lambda x: str(x.get("timestamp") or ""))[-1]
@@ -192,6 +200,7 @@ def actividades(g, desde, hasta):
         if len(ini) < 10 or not isinstance(dur, (int, float)) or dur <= 0:
             continue
         dist = a.get("distance")
+        zonas = [round((a.get(f"hrTimeInZone_{i}") or 0) / 60, 1) for i in range(1, 6)]
         out.append(limpia({
             "id": str(a["activityId"]),
             "date": ini[:10],
@@ -205,6 +214,7 @@ def actividades(g, desde, hasta):
             "tss": round(a["trainingStressScore"], 1) if isinstance(a.get("trainingStressScore"), (int, float)) else None,
             "pw": round(a["avgPower"]) if isinstance(a.get("avgPower"), (int, float)) else None,
             "load": round(a["activityTrainingLoad"]) if isinstance(a.get("activityTrainingLoad"), (int, float)) else None,
+            "hz": zonas if any(zonas) else None,
         }))
     return out
 
@@ -249,6 +259,11 @@ def descargar(g, dias, carpeta, mostrar=True):
             o["days"].setdefault(f, {})["weight"] = round(w / 1000, 1)
             if isinstance(e.get("bodyFat"), (int, float)):
                 o["days"][f]["bodyFat"] = round(e["bodyFat"], 1)
+    pr = seguro(g.get_race_predictions)
+    pr = pr[-1] if isinstance(pr, list) and pr else pr if isinstance(pr, dict) else {}
+    tiempos = {k: pr.get(c) for k, c in (("t5k", "time5K"), ("t10k", "time10K"), ("half", "timeHalfMarathon"), ("mar", "timeMarathon"))}
+    if any(isinstance(v, (int, float)) and v > 0 for v in tiempos.values()):
+        o["predictions"] = limpia(dict(tiempos, date=hoy.isoformat()))
     acts = {a["id"]: a for a in o.get("activities") or [] if isinstance(a, dict) and a.get("id")}
     for a in actividades(g, fechas[0], fechas[-1]):
         acts[a["id"]] = a

@@ -98,6 +98,18 @@ def main():
     print(f'{len(sup)} de supermercado', dict(Counter(f['st'] for f in sup)))
     warns += w2
     foods += sup
+    # micronutrientes (potasio, calcio, hierro, magnesio, vitamina D, vitamina C) de la base genérica
+    byid = {f['id']: f for f in foods}; nmi = 0
+    for ln, line in enumerate((ROOT / 'foods_micro.txt').read_text('utf-8').splitlines(), 1):
+        if not line.strip() or line.startswith('#'):
+            continue
+        parts = line.split('|')
+        if len(parts) != 7:
+            sys.exit(f'micro línea {ln}: {len(parts)} campos')
+        if parts[0] not in byid:
+            warns.append(f'micro: id desconocido {parts[0]}'); continue
+        byid[parts[0]]['mi'] = [float(x) for x in parts[1:]]; nmi += 1
+    print(f'{nmi} alimentos con micronutrientes')
     for w in warns: print('  AVISO', w)
     css_fonts = '\n'.join([
         font_face('Oswald', FONTS / 'oswald-latin-wght-normal.woff2', '200 700'),

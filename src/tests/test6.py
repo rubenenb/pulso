@@ -15,6 +15,7 @@ with sync_playwright() as p:
     pg.evaluate("location.hash='#dieta'"); pg.wait_for_timeout(300)
     pg.click('[data-act="diet-tab"][data-v="menu"]'); pg.wait_for_timeout(300)
     print('día por defecto:', pg.evaluate("UI.mnDay"), '| intro vacío:', pg.is_visible('.mn-empty'))
+    pg.evaluate("UI.mnDay = addD(weekStart(todayISO()), 6); render()"); pg.wait_for_timeout(200)   # domingo: vacío en los datos de ejemplo
     pg.screenshot(path=str(OUT / 'menu-vacio.png'))
     pg.click('[data-act="mn-from"][data-src="menu"]'); pg.wait_for_timeout(300)
     print('copiado del sábado:', len(pg.query_selector_all('.item.mnr')), 'filas')
