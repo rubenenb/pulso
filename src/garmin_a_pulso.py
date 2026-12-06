@@ -1,0 +1,528 @@
+#!/usr/bin/env python3
+"""
+garmin_a_pulso.py · Trae tus datos de Garmin Connect a Pulso, cada día y sin tocar nada.
+
+Qué descarga:
+  - Por día: sueño (total, fases, puntuación, horario), VFC/HRV con tu rango normal,
+    FC en reposo, Body Battery, estrés, pasos, kcal, Training Readiness, SpO2 y respiración.
+  - Peso y % de grasa si te pesas con una báscula Garmin.
+  - Tus actividades (natación, bici, carrera, fuerza…), para tener las sesiones al día
+    aunque no exportes de TrainingPeaks. Pulso no las duplica con las de TrainingPeaks.
+
+Todo se guarda en la carpeta Pulso (por defecto, «Pulso» dentro de tu carpeta personal),
+en garmin-pulso.json. Cada ejecución añade los días nuevos sin borrar los anteriores.
+En Pulso: Ajustes > Conexiones > Elegir carpeta, y la app lo importa sola al abrirse.
+Si usas Pulso en el móvil con la sincronización de GitHub, configúralo con --github:
+tras cada descarga sube los datos (y los CSV de TrainingPeaks que dejes en la carpeta)
+a tu repositorio privado, y Pulso los recoge en cualquier dispositivo.
+
+Requisitos (una vez):   pip install garminconnect
+
+Uso:
+  python garmin_a_pulso.py --instalar      Inicia sesión, descarga 60 días y lo programa
+                                           cada día a las 7:30 y a las 21:30. Lo normal.
+  python garmin_a_pulso.py                 Descarga los últimos 60 días ahora.
+  python garmin_a_pulso.py 120             Descarga los últimos 120 días.
+  python garmin_a_pulso.py --diario        Lo que hace la tarea programada: últimos 4 días,
+                                           sin preguntar nada.
+  python garmin_a_pulso.py --desinstalar   Quita la tarea programada.
+  python garmin_a_pulso.py --github        Conecta tu repositorio privado de GitHub (una vez).
+  Opciones: --carpeta RUTA (otra carpeta) · --horas 07:30,21:30 (otras horas al instalar)
+
+La primera vez pide el email y la contraseña de Garmin Connect (y el código MFA si lo
+tienes). Las credenciales no se guardan: solo los tokens de sesión, en ~/.garminconnect.
+Si algún día la sesión caduca, la tarea lo anota y Pulso te avisa: vuelve a ejecutar
+el script a mano una vez.
+
+Usa la librería no oficial `garminconnect`. Si Garmin cambia algo y deja de ir:
+  pip install -U garminconnect
+"""
+import argparse
+import base64
+import datetime as dt
+import getpass
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+TOKENS = str(Path.home() / ".garminconnect")
+CARPETA = Path.home() / "Pulso"
+ARCHIVO = "garmin-pulso.json"
+LOG = "garmin-pulso.log"
+DIAS_GUARDADOS = 400
+ETIQUETA = "com.pulso.garmin"
+CONFIG_GH = Path.home() / ".pulso-github.json"
+GH_API = os.environ.get("PULSO_GH_API", "https://api.github.com")
+DIAS_SUBIDA = 21
+SUBIBLES = re.compile(r"^(garmin-pulso\.json|pulso-menu[^/]*\.json|[^/]+\.csv)$", re.I)
+
+
+# ---------------------------------------------------------------- utilidades
+def seguro(fn, *args):
+    """Llama a la API y devuelve None si ese dato no existe o falla."""
+    try:
+        return fn(*args)
+    except Exception:
+        return None
+
+
+def minutos(seg):
+    return round(seg / 60) if isinstance(seg, (int, float)) and seg > 0 else None
+
+
+def hora_local(ms):
+    if not isinstance(ms, (int, float)):
+        return None
+    return dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).strftime("%H:%M")
+
+
+def limpia(d):
+    return {k: v for k, v in d.items() if v is not None and v != ""}
+
+
+def anota(carpeta, texto):
+    """Añade una línea al registro (se guardan las últimas 300)."""
+    ruta = carpeta / LOG
+    linea = f"{dt.datetime.now().isoformat(timespec='seconds')}  {texto}"
+    try:
+        previas = ruta.read_text(encoding="utf-8").splitlines()[-299:] if ruta.exists() else []
+        ruta.write_text("\n".join(previas + [linea]) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+    print(texto)
+
+
+# ---------------------------------------------------------------- Garmin
+def conectar(interactivo=True):
+    """Entra con los tokens guardados; si no hay o caducaron, pide credenciales (solo a mano)."""
+    try:
+        from garminconnect import Garmin
+    except ImportError:
+        raise SystemExit("Falta la librería. Instálala con:  pip install garminconnect")
+    try:
+        g = Garmin()
+        g.login(TOKENS)
+        return g
+    except Exception as e:
+        if not interactivo:
+            raise RuntimeError(f"la sesión de Garmin ha caducado o no existe ({type(e).__name__})")
+    print("Inicia sesión en Garmin Connect (solo la primera vez).")
+    email = input("Email: ").strip()
+    pwd = getpass.getpass("Contraseña: ")
+    g = Garmin(email, pwd, prompt_mfa=lambda: input("Código MFA: ").strip())
+    g.login(TOKENS)
+    return g
+
+
+def dia(g, fecha):
+    out = {}
+    s = seguro(g.get_sleep_data, fecha) or {}
+    dto = s.get("dailySleepDTO") or {}
+    if dto.get("sleepTimeSeconds"):
+        scores = dto.get("sleepScores") or {}
+        out.update({
+            "sleepMin": minutos(dto.get("sleepTimeSeconds")),
+            "deepMin": minutos(dto.get("deepSleepSeconds")),
+            "lightMin": minutos(dto.get("lightSleepSeconds")),
+            "remMin": minutos(dto.get("remSleepSeconds")),
+            "awakeMin": minutos(dto.get("awakeSleepSeconds")),
+            "sleepScore": (scores.get("overall") or {}).get("value"),
+            "bedtime": hora_local(dto.get("sleepStartTimestampLocal")),
+            "wake": hora_local(dto.get("sleepEndTimestampLocal")),
+            "spo2": dto.get("averageSpO2Value") or dto.get("avgSpO2"),
+            "resp": dto.get("averageRespirationValue"),
+        })
+    h = seguro(g.get_hrv_data, fecha) or {}
+    hs = h.get("hrvSummary") or {}
+    base = hs.get("baseline") or {}
+    out.update({
+        "hrv": hs.get("lastNightAvg"),
+        "hrvWeek": hs.get("weeklyAvg"),
+        "hrvStatus": hs.get("status"),
+        "hrvLo": base.get("balancedLow"),
+        "hrvHi": base.get("balancedUpper"),
+    })
+    st = seguro(g.get_stats, fecha) or {}
+    out.update({
+        "rhr": st.get("restingHeartRate"),
+        "stress": st.get("averageStressLevel") if (st.get("averageStressLevel") or -1) >= 0 else None,
+        "bbHigh": st.get("bodyBatteryHighestValue"),
+        "bbLow": st.get("bodyBatteryLowestValue"),
+        "steps": st.get("totalSteps"),
+        "kcalTotal": st.get("totalKilocalories"),
+        "kcalActive": st.get("activeKilocalories"),
+    })
+    tr = seguro(g.get_training_readiness, fecha)
+    if isinstance(tr, list) and tr:
+        ult = sorted(tr, key=lambda x: str(x.get("timestamp") or ""))[-1]
+        out.update({"readiness": ult.get("score"), "readinessLevel": ult.get("level")})
+    return limpia(out)
+
+
+def deporte(tipo):
+    t = (tipo or "").lower()
+    if "swim" in t:
+        return "nat"
+    if "cycl" in t or "bik" in t or "ride" in t:
+        return "bic"
+    if "run" in t:
+        return "car"
+    if "strength" in t or "fitness_equipment" in t:
+        return "fue"
+    return "otr"
+
+
+def actividades(g, desde, hasta):
+    lista = seguro(g.get_activities_by_date, desde, hasta) or []
+    out = []
+    for a in lista:
+        if not isinstance(a, dict) or not a.get("activityId"):
+            continue
+        ini = str(a.get("startTimeLocal") or "")
+        dur = a.get("duration") or a.get("movingDuration")
+        if len(ini) < 10 or not isinstance(dur, (int, float)) or dur <= 0:
+            continue
+        dist = a.get("distance")
+        out.append(limpia({
+            "id": str(a["activityId"]),
+            "date": ini[:10],
+            "time": ini[11:16] or None,
+            "sport": deporte((a.get("activityType") or {}).get("typeKey")),
+            "title": a.get("activityName"),
+            "min": round(dur / 60),
+            "km": round(dist / 1000, 2) if isinstance(dist, (int, float)) and dist > 0 else None,
+            "hr": round(a["averageHR"]) if isinstance(a.get("averageHR"), (int, float)) else None,
+            "kcal": round(a["calories"]) if isinstance(a.get("calories"), (int, float)) else None,
+            "tss": round(a["trainingStressScore"], 1) if isinstance(a.get("trainingStressScore"), (int, float)) else None,
+            "pw": round(a["avgPower"]) if isinstance(a.get("avgPower"), (int, float)) else None,
+            "load": round(a["activityTrainingLoad"]) if isinstance(a.get("activityTrainingLoad"), (int, float)) else None,
+        }))
+    return out
+
+
+# ---------------------------------------------------------------- archivo
+def leer(ruta):
+    try:
+        o = json.loads(ruta.read_text(encoding="utf-8"))
+        if o.get("source") == "garmin-pulso":
+            return o
+    except (OSError, ValueError):
+        pass
+    return {"source": "garmin-pulso", "version": 2, "days": {}, "activities": []}
+
+
+def escribir(ruta, o):
+    tmp = ruta.with_suffix(".tmp")
+    tmp.write_text(json.dumps(o, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, ruta)
+
+
+def descargar(g, dias, carpeta, mostrar=True):
+    ruta = carpeta / ARCHIVO
+    o = leer(ruta)
+    hoy = dt.date.today()
+    fechas = [(hoy - dt.timedelta(days=i)).isoformat() for i in range(dias - 1, -1, -1)]
+    nuevos = 0
+    for i, f in enumerate(fechas, 1):
+        d = dia(g, f)
+        if d:
+            o["days"].setdefault(f, {}).update(d)
+            nuevos += 1
+        if mostrar:
+            print(f"\r  {i}/{dias}  {f}", end="", flush=True)
+        time.sleep(0.25)  # sin prisas: evita que Garmin corte por exceso de peticiones
+    if mostrar:
+        print()
+    bc = seguro(g.get_body_composition, fechas[0], fechas[-1]) or {}
+    for e in bc.get("dateWeightList") or []:
+        f, w = e.get("calendarDate"), e.get("weight")
+        if f and isinstance(w, (int, float)) and w > 0:
+            o["days"].setdefault(f, {})["weight"] = round(w / 1000, 1)
+            if isinstance(e.get("bodyFat"), (int, float)):
+                o["days"][f]["bodyFat"] = round(e["bodyFat"], 1)
+    acts = {a["id"]: a for a in o.get("activities") or [] if isinstance(a, dict) and a.get("id")}
+    for a in actividades(g, fechas[0], fechas[-1]):
+        acts[a["id"]] = a
+    corte = (hoy - dt.timedelta(days=DIAS_GUARDADOS)).isoformat()
+    o["days"] = {k: v for k, v in sorted(o["days"].items()) if k >= corte}
+    o["activities"] = sorted((a for a in acts.values() if a.get("date", "") >= corte), key=lambda a: (a["date"], a.get("time", "")))
+    o.update({"version": 2, "generated": dt.datetime.now().isoformat(timespec="seconds"),
+              "status": {"ok": True, "last": dt.datetime.now().isoformat(timespec="seconds"), "days": nuevos}})
+    escribir(ruta, o)
+    return o, nuevos
+
+
+def marca_error(carpeta, motivo):
+    ruta = carpeta / ARCHIVO
+    o = leer(ruta)
+    o["status"] = {"ok": False, "last": dt.datetime.now().isoformat(timespec="seconds"), "error": motivo}
+    escribir(ruta, o)
+
+
+# ---------------------------------------------------------------- GitHub (para el móvil)
+def gh_cfg():
+    try:
+        return json.loads(CONFIG_GH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def gh_guarda(cfg):
+    CONFIG_GH.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
+    try:
+        os.chmod(CONFIG_GH, 0o600)
+    except OSError:
+        pass
+
+
+def gh(cfg, metodo, ruta, cuerpo=None):
+    url = f"{GH_API}/repos/{cfg['owner']}/{cfg['repo']}" + (f"/{ruta}" if ruta else "")
+    datos = json.dumps(cuerpo).encode() if cuerpo is not None else None
+    req = urllib.request.Request(url, data=datos, method=metodo, headers={
+        "Authorization": f"Bearer {cfg['token']}", "Accept": "application/vnd.github+json",
+        "User-Agent": "pulso-garmin", **({"Content-Type": "application/json"} if datos else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, json.loads(r.read() or b"null")
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def gh_sube(cfg, nombre, contenido):
+    ruta = "contents/entrada/" + urllib.parse.quote(nombre)
+    st, o = gh(cfg, "GET", ruta)
+    sha = o.get("sha") if st == 200 and isinstance(o, dict) else None
+    cuerpo = {"message": f"Pulso · entrada/{nombre} · script", "content": base64.b64encode(contenido).decode()}
+    if sha:
+        cuerpo["sha"] = sha
+    st, _ = gh(cfg, "PUT", ruta, cuerpo)
+    if st == 401:
+        raise RuntimeError("la clave de GitHub no es válida o ha caducado (vuelve a ejecutar --github)")
+    if st == 403:
+        raise RuntimeError("la clave de GitHub no tiene permiso de escritura (Contents: Read and write)")
+    if st not in (200, 201):
+        raise RuntimeError(f"GitHub respondió {st} al subir {nombre}")
+
+
+def recorta(o, dias):
+    corte = (dt.date.today() - dt.timedelta(days=dias)).isoformat()
+    return dict(o, days={k: v for k, v in o.get("days", {}).items() if k >= corte},
+                activities=[a for a in o.get("activities", []) if a.get("date", "") >= corte])
+
+
+def subir(carpeta):
+    """Sube a entrada/ del repositorio lo nuevo de la carpeta. Devuelve cuántos archivos subió."""
+    cfg = gh_cfg()
+    if not cfg:
+        return 0
+    hechos = cfg.setdefault("subidos", {})
+    n = 0
+    for f in sorted(carpeta.iterdir()):
+        if not f.is_file() or not SUBIBLES.match(f.name):
+            continue
+        marca = f"{int(f.stat().st_mtime)}:{f.stat().st_size}"
+        if hechos.get(f.name) == marca:
+            continue
+        if f.name == ARCHIVO:
+            o = json.loads(f.read_text(encoding="utf-8"))
+            contenido = json.dumps(o if not cfg.get("completo") else recorta(o, DIAS_SUBIDA), ensure_ascii=False).encode()
+        else:
+            contenido = f.read_bytes()
+        gh_sube(cfg, f.name, contenido)
+        hechos[f.name] = marca
+        if f.name == ARCHIVO:
+            cfg["completo"] = True
+        n += 1
+    gh_guarda(cfg)
+    return n
+
+
+def configurar_github(carpeta):
+    print("Conecta tu repositorio privado de GitHub (el mismo que usas en Pulso).")
+    owner = input("Usuario de GitHub: ").strip().lstrip("@")
+    repo = input("Repositorio [pulso-datos]: ").strip() or "pulso-datos"
+    token = getpass.getpass("Clave de acceso (github_pat_…): ").strip()
+    cfg = {"owner": owner, "repo": repo, "token": token}
+    st, o = gh(cfg, "GET", "")
+    if st == 401:
+        raise SystemExit("La clave no es válida.")
+    if st != 200:
+        raise SystemExit(f"No encuentro {owner}/{repo}, o la clave no tiene acceso a ese repositorio.")
+    if not o.get("private"):
+        raise SystemExit("Ese repositorio es público: hazlo privado antes de subir tus datos.")
+    gh_guarda(cfg)
+    n = subir(carpeta)
+    print(f"Conectado a {owner}/{repo}. Subidos {n} archivos. Desde ahora, cada descarga se sube sola.")
+
+
+# ---------------------------------------------------------------- tarea programada
+def python_sin_ventana():
+    exe = Path(sys.executable)
+    if platform.system() == "Windows" and exe.name.lower() == "python.exe" and (exe.parent / "pythonw.exe").exists():
+        return str(exe.parent / "pythonw.exe")
+    return str(exe)
+
+
+def plist_texto(py, script, carpeta, horas):
+    intervalos = "".join(f"\n      <dict><key>Hour</key><integer>{h}</integer><key>Minute</key><integer>{m}</integer></dict>" for h, m in horas)
+    args = "".join(f"\n      <string>{x}</string>" for x in [py, str(script), "--diario", "--carpeta", str(carpeta)])
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>Label</key><string>{ETIQUETA}</string>
+    <key>ProgramArguments</key>
+    <array>{args}
+    </array>
+    <key>StartCalendarInterval</key>
+    <array>{intervalos}
+    </array>
+    <key>StandardOutPath</key><string>{carpeta / 'garmin-pulso-tarea.log'}</string>
+    <key>StandardErrorPath</key><string>{carpeta / 'garmin-pulso-tarea.log'}</string>
+  </dict>
+</plist>
+"""
+
+
+def instalar(carpeta, horas):
+    script = carpeta / "garmin_a_pulso.py"
+    if Path(__file__).resolve() != script.resolve():
+        shutil.copy2(Path(__file__).resolve(), script)  # copia estable: puedes borrar la de Descargas
+    py, so = python_sin_ventana(), platform.system()
+    texto_horas = " y ".join(f"{h}:{m:02d}" for h, m in horas)
+    if so == "Darwin":
+        plist = Path.home() / "Library" / "LaunchAgents" / f"{ETIQUETA}.plist"
+        plist.parent.mkdir(parents=True, exist_ok=True)
+        plist.write_text(plist_texto(py, script, carpeta, horas), encoding="utf-8")
+        subprocess.run(["launchctl", "unload", str(plist)], capture_output=True)
+        r = subprocess.run(["launchctl", "load", "-w", str(plist)], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f"No se pudo programar la tarea: {r.stderr.strip()}")
+        return f"Programado cada día a las {texto_horas} (si el Mac está dormido, se ejecuta al despertar)."
+    if so == "Windows":
+        for h, m in horas:
+            nombre = f"Pulso Garmin {h:02d}{m:02d}"
+            tr = f'"{py}" "{script}" --diario --carpeta "{carpeta}"'
+            r = subprocess.run(["schtasks", "/Create", "/F", "/SC", "DAILY", "/TN", nombre, "/ST", f"{h:02d}:{m:02d}", "/TR", tr], capture_output=True, text=True)
+            if r.returncode:
+                raise SystemExit(f"No se pudo programar la tarea: {(r.stderr or r.stdout).strip()}")
+        return f"Programado cada día a las {texto_horas} con el Programador de tareas de Windows."
+    if not shutil.which("crontab"):
+        return ("No encuentro cron en este equipo. Programa a mano este comando cada día:\n"
+                f'  "{py}" "{script}" --diario --carpeta "{carpeta}"')
+    actual = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
+    lineas = [l for l in actual.splitlines() if "# pulso-garmin" not in l]
+    for h, m in horas:
+        lineas.append(f'{m} {h} * * * "{py}" "{script}" --diario --carpeta "{carpeta}" >> "{carpeta / "garmin-pulso-tarea.log"}" 2>&1 # pulso-garmin')
+    subprocess.run(["crontab", "-"], input="\n".join(lineas) + "\n", text=True, check=True)
+    return f"Programado cada día a las {texto_horas} con cron."
+
+
+def desinstalar():
+    so = platform.system()
+    if so == "Darwin":
+        plist = Path.home() / "Library" / "LaunchAgents" / f"{ETIQUETA}.plist"
+        if plist.exists():
+            subprocess.run(["launchctl", "unload", str(plist)], capture_output=True)
+            plist.unlink()
+        return "Tarea quitada."
+    if so == "Windows":
+        r = subprocess.run(["schtasks", "/Query", "/FO", "CSV", "/NH"], capture_output=True, text=True)
+        for linea in r.stdout.splitlines():
+            nombre = linea.split(",")[0].strip('"').lstrip("\\")
+            if nombre.startswith("Pulso Garmin"):
+                subprocess.run(["schtasks", "/Delete", "/F", "/TN", nombre], capture_output=True)
+        return "Tarea quitada."
+    if shutil.which("crontab"):
+        actual = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
+        lineas = [l for l in actual.splitlines() if "# pulso-garmin" not in l]
+        subprocess.run(["crontab", "-"], input="\n".join(lineas) + ("\n" if lineas else ""), text=True)
+    return "Tarea quitada."
+
+
+def horas_de(texto):
+    out = []
+    for x in texto.split(","):
+        h, _, m = x.strip().partition(":")
+        h, m = int(h), int(m or 0)
+        if not (0 <= h <= 23 and 0 <= m <= 59):
+            raise SystemExit(f"Hora no válida: {x}")
+        out.append((h, m))
+    return out
+
+
+def sube_y_anota(carpeta):
+    if not gh_cfg():
+        return
+    try:
+        n = subir(carpeta)
+        if n:
+            anota(carpeta, f"GitHub: {n} archivo{'s' if n != 1 else ''} subido{'s' if n != 1 else ''}")
+    except urllib.error.URLError:
+        anota(carpeta, "GitHub: sin conexión; se subirá en la próxima ejecución")
+    except Exception as e:
+        anota(carpeta, f"GitHub: ERROR: {e}")
+
+
+# ---------------------------------------------------------------- principal
+def main():
+    ap = argparse.ArgumentParser(description="Trae tus datos de Garmin Connect a Pulso.")
+    ap.add_argument("dias", nargs="?", type=int, default=None, help="días hacia atrás (por defecto 60; 4 en modo diario)")
+    ap.add_argument("--diario", action="store_true", help="modo automático: sin preguntas, últimos 4 días")
+    ap.add_argument("--instalar", action="store_true", help="iniciar sesión, descargar 60 días y programarlo cada día")
+    ap.add_argument("--desinstalar", action="store_true", help="quitar la tarea programada")
+    ap.add_argument("--github", action="store_true", help="conectar tu repositorio privado de GitHub (para el móvil)")
+    ap.add_argument("--carpeta", default=str(CARPETA), help="carpeta de Pulso (por defecto ~/Pulso)")
+    ap.add_argument("--horas", default="07:30,21:30", help="horas de la tarea al instalar, p. ej. 07:30,21:30")
+    a = ap.parse_args()
+    carpeta = Path(a.carpeta).expanduser().resolve()
+
+    if a.desinstalar:
+        print(desinstalar())
+        return
+    carpeta.mkdir(parents=True, exist_ok=True)
+    if a.github:
+        configurar_github(carpeta)
+        return
+    dias = a.dias or (4 if a.diario else 60)
+
+    if a.diario:
+        try:
+            g = conectar(interactivo=False)
+            o, n = descargar(g, dias, carpeta, mostrar=False)
+            anota(carpeta, f"OK: {n} días actualizados · {len(o['activities'])} actividades guardadas")
+        except Exception as e:
+            marca_error(carpeta, str(e))
+            anota(carpeta, f"ERROR: {e}. Ejecuta el script a mano una vez para volver a iniciar sesión.")
+            sube_y_anota(carpeta)
+            sys.exit(1)
+        sube_y_anota(carpeta)
+        return
+
+    g = conectar(interactivo=True)
+    print(f"Descargando {dias} días de Garmin Connect en {carpeta}…")
+    o, n = descargar(g, dias, carpeta)
+    con_sueno = sum(1 for d in o["days"].values() if "sleepMin" in d)
+    anota(carpeta, f"OK: {n} días con datos · {con_sueno} noches de sueño en total · {len(o['activities'])} actividades")
+    sube_y_anota(carpeta)
+    if a.instalar:
+        print(instalar(carpeta, horas_de(a.horas)))
+        print(f"\nÚltimo paso, en Pulso: Ajustes > Conexiones > Elegir carpeta > {carpeta}")
+        if not gh_cfg():
+            print("¿Usas Pulso también en el móvil? Ejecuta una vez:  python garmin_a_pulso.py --github")
+    else:
+        print(f"\nListo: {carpeta / ARCHIVO}. Si Pulso tiene conectada esa carpeta, lo importa solo;"
+              " si no, arrastra el archivo a la app.")
+
+
+if __name__ == "__main__":
+    main()

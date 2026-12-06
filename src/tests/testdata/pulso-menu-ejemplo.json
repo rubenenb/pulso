@@ -1,0 +1,15 @@
+{"source":"pulso-menu","version":1,"week":"2026-12-07","days":{
+ "2026-12-07":{"type":"normal","meals":{
+  "des":[{"food":"copos de avena"},{"food":"bebida de avena"},{"food":"platano"},{"food":"proteina whey aislado","g":30}],
+  "mm":[{"food":"pan de molde integral"},{"food":"pechuga de pavo fiambre"},{"food":"manzana"}],
+  "alm":[{"food":"arroz basmati cocido"},{"food":"pollo pechuga plancha"},{"food":"judias verdes cocidas"},{"food":"aceite de oliva virgen extra","g":10}],
+  "mer":[{"food":"tortitas de arroz"},{"food":"crema de cacahuete"},{"food":"platano"}],
+  "cen":[{"food":"salmon plancha"},{"food":"boniato asado"},{"food":"brocoli cocido"},{"food":"aceite de oliva virgen extra","g":8},{"food":"tempeh"}]}},
+ "2026-12-08":{"type":"duro","meals":{
+  "des":[{"food":"copos de avena"},{"food":"leche sin lactosa semidesnatada","g":250},{"food":"platano"},{"food":"miel"},{"food":"proteina whey aislado","g":30}],
+  "mm":[{"food":"pan de molde integral"},{"food":"jamon cocido extra"},{"food":"naranja"}],
+  "alm":[{"food":"pasta macarrones cocida"},{"food":"carne picada de ternera 5% grasa"},{"food":"tomate frito"},{"food":"aceite de oliva virgen extra","g":10}],
+  "mer":[{"food":"pan blanco barra"},{"food":"jamon serrano"},{"food":"platano"}],
+  "ent":[{"food":"bebida isotonica","g":500},{"food":"gel energetico","g":40}],
+  "cen":[{"food":"merluza plancha"},{"food":"arroz blanco cocido"},{"food":"calabacin"},{"food":"aceite de oliva virgen extra","g":8}]}}
+}}

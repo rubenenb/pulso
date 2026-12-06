@@ -1,0 +1,22 @@
+# Pulso · notas para seguir trabajando
+
+App HTML autocontenida (sin CDN) en español. Estilo de la casa: navy/ámbar, Oswald + IBM Plex Sans (embebidas). No poner nombres de persona en el código ni en los scripts.
+
+## Estructura
+- `src/app.html`: plantilla de la app (todo el JS y CSS). Se edita aquí.
+- `src/build.py`: incrusta fuentes, la base de alimentos (`foods.txt` genéricos + `foods_super.txt` supermercado) y el script de Garmin → `src/dist/Pulso Tracker.html` (versión de archivo, funciona con doble clic).
+- `src/make_web.py`: genera la versión instalable en la raíz del repo (`index.html`, `sw.js` con versión nueva, `manifest.webmanifest`, iconos). GitHub Pages publica la raíz de `main`.
+- `src/garmin_a_pulso.py`: script de Garmin Connect (tarea diaria, `--instalar`, `--github` sube a `entrada/` del repo de datos).
+- `src/tests/`: pruebas con Playwright (Chrome). `mockgh.py` simula la API de GitHub.
+
+## Compilar y publicar
+```
+cd src && python3 build.py && python3 make_web.py
+git add -A && git commit -m "…" && git push
+```
+La app se actualiza sola al abrirla con conexión (service worker: red primero, 3 s, luego caché).
+
+## Datos (no romper la compatibilidad)
+- Estado en localStorage `pulso.v1` (`DEFAULT()`/`migrate()` en app.html). Añadir campos con valor por defecto en `migrate`.
+- Sincronización con el repo privado `pulso-datos`: `datos/base.json.gz` y `datos/AAAA-MM.json.gz` = gzip de `{v:1, p:{ruta: valor}, mt:{ruta: ms}}`. Rutas: `base/profile|favs|sync|meta`, `days|body|well|menu|check|inbox/<clave>`, `workouts|custom|recipes|plan|tpl|notes/<fecha o ->/<id>`. Gana la marca de tiempo más reciente; los borrados viajan como `mt` sin valor.
+- `entrada/` del repo de datos: archivos que suben el script u otras herramientas (`garmin-pulso.json`, CSV de TrainingPeaks, `pulso-menu-*.json`). La app los importa y anota su sha en `inbox`.

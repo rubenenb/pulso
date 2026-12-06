@@ -1,0 +1,361 @@
+# cat|nombre|variante|kcal|prot|hc|azucar|grasa|sat|fibra|sal|porciones (etiqueta:gramos;...)
+# Valores por 100 g (o 100 ml). Hidratos = disponibles (sin fibra), como en las etiquetas UE.
+cer|Arroz blanco|crudo|358|7.0|78.0|0.1|0.6|0.2|1.0|0|ración en seco:80;taza:185
+cer|Arroz blanco|cocido|130|2.7|28.0|0.1|0.3|0.1|0.4|0|ración:200;taza:160
+cer|Arroz integral|crudo|360|7.5|74.0|0.9|2.7|0.5|3.4|0|ración en seco:80
+cer|Arroz integral|cocido|123|2.7|24.0|0.2|1.0|0.2|1.6|0|ración:200
+cer|Arroz basmati|crudo|353|8.0|77.0|0.2|0.6|0.2|1.2|0|ración en seco:80
+cer|Arroz basmati|cocido|121|2.8|26.0|0.1|0.3|0.1|0.4|0|ración:200
+cer|Arroz vaporizado|crudo|360|7.5|79.0|0.3|0.7|0.2|1.5|0|ración en seco:80
+cer|Pasta (macarrones, espaguetis)|cruda|358|12.5|71.0|3.0|1.5|0.3|3.0|0|ración en seco:80
+cer|Pasta (macarrones, espaguetis)|cocida|158|5.8|30.5|0.6|0.9|0.2|1.8|0|plato:220
+cer|Pasta integral|cruda|350|13.0|64.0|2.5|2.5|0.4|8.0|0|ración en seco:80
+cer|Pasta integral|cocida|149|6.0|27.0|0.8|1.2|0.2|3.9|0|plato:220
+cer|Ñoquis de patata|cocidos|150|3.5|32.0|1.0|0.5|0.1|1.8|1.0|ración:200
+cer|Fideos de arroz|secos|364|6.0|82.0|0.1|0.6|0.2|1.6|0|ración en seco:70
+cer|Cuscús|seco|355|12.8|70.0|0.5|0.6|0.1|5.0|0|ración en seco:70
+cer|Cuscús|cocido|112|3.8|22.0|0.1|0.2|0|1.4|0|ración:180
+cer|Bulgur|seco|342|12.3|63.4|0.4|1.3|0.2|12.5|0|ración en seco:70
+cer|Quinoa|cruda|365|14.1|57.2|0.9|6.1|0.7|7.0|0|ración en seco:70
+cer|Quinoa|cocida|120|4.4|18.5|0.9|1.9|0.2|2.8|0|ración:185
+cer|Copos de avena||372|13.5|58.7|1.0|7.0|1.3|10.0|0|ración:40;cucharada:10
+cer|Harina de avena||378|13.5|60.0|1.0|7.0|1.3|9.0|0|cacito:30
+cer|Harina de trigo|blanca|348|10.0|72.0|0.3|1.2|0.2|3.0|0|cucharada:10
+cer|Harina de trigo|integral|340|13.0|61.0|0.4|2.5|0.4|10.7|0|cucharada:10
+cer|Harina de maíz precocida (arepa)|blanca|357|7.5|76.5|0.5|1.5|0.2|5.0|0|taza:120;para 1 arepa:50
+cer|Polenta / sémola de maíz|seca|358|8.0|76.0|0.6|1.5|0.2|4.0|0|ración en seco:70
+cer|Crema de arroz||358|7.0|80.0|0.5|0.6|0.2|1.0|0|cacito:40
+cer|Copos de maíz (corn flakes)||378|7.5|84.0|8.0|0.9|0.2|3.0|1.5|bol:30
+cer|Muesli|sin azúcar añadido|360|10.0|58.0|15.0|7.5|1.2|9.0|0.1|bol:50
+cer|Granola|con miel|450|9.0|62.0|22.0|17.0|3.5|7.0|0.2|puñado:40
+cer|Cereales de arroz inflado||380|6.5|85.0|10.0|1.0|0.2|1.5|1.0|bol:30
+cer|Tortitas de arroz|integral|385|8.3|79.0|0.5|3.0|0.6|4.5|0.1|unidad:8
+cer|Tortitas de maíz||383|8.0|79.0|0.5|3.0|0.5|5.0|0.4|unidad:8
+pan|Pan blanco (barra)||260|8.5|51.0|2.5|1.6|0.3|3.0|1.2|rebanada:30;bocadillo (1/3 barra):80
+pan|Pan integral||245|10.0|41.0|3.0|3.0|0.5|7.0|1.1|rebanada:30
+pan|Pan de molde|blanco|262|8.0|46.0|5.0|4.0|0.6|3.0|1.1|rebanada:25
+pan|Pan de molde|integral|245|10.0|39.0|4.5|3.8|0.5|6.5|1.0|rebanada:30
+pan|Pan de molde|proteico|272|20.0|20.0|2.5|10.0|1.5|12.0|1.1|rebanada:35
+pan|Pan de centeno||238|8.0|43.0|3.5|2.0|0.3|7.5|1.1|rebanada:30
+pan|Pan de hamburguesa||275|9.0|48.0|6.0|4.5|1.0|2.5|1.1|unidad:60
+pan|Tortilla de trigo (wrap)||310|8.5|51.0|2.5|7.5|3.0|2.5|1.2|unidad:40;unidad grande:60
+pan|Biscotes||400|11.5|72.0|5.0|6.5|1.0|4.0|1.3|unidad:8
+pan|Picos / regañás||421|11.0|70.0|2.0|10.0|1.5|3.5|2.0|puñado:20
+pan|Arepa|asada|205|4.3|43.5|0.3|0.9|0.1|2.9|0.4|unidad mediana:100
+pan|Cachapa|con mantequilla|238|5.5|38.0|9.0|6.5|3.0|2.5|0.5|unidad:150
+pan|Croissant|de mantequilla|415|8.0|45.0|11.0|22.0|13.0|2.5|1.0|unidad:60
+pan|Magdalena||432|6.0|52.0|28.0|22.0|3.5|1.0|0.6|unidad:30
+pan|Galletas María||442|7.0|73.0|22.0|13.0|4.0|2.5|0.6|unidad:7
+pan|Galletas digestive||476|7.0|63.0|17.0|21.0|9.5|3.5|1.1|unidad:15
+pan|Bizcocho casero||376|6.0|52.0|30.0|16.0|3.0|1.0|0.4|porción:60
+leg|Lentejas|crudas|325|24.0|50.0|2.0|1.1|0.2|11.0|0|ración en seco:70
+leg|Lentejas|cocidas|113|9.0|14.0|1.8|0.4|0.1|7.9|0|ración:200
+leg|Lentejas rojas|crudas|340|24.0|53.0|2.0|1.5|0.2|11.0|0|ración en seco:70
+leg|Garbanzos|crudos|358|20.5|50.0|3.0|6.0|0.6|12.0|0|ración en seco:70
+leg|Garbanzos|cocidos (bote)|124|7.0|15.5|0.5|2.4|0.3|5.5|0.6|bote escurrido:240;ración:150
+leg|Alubias blancas|crudas|310|22.0|42.0|2.5|1.5|0.3|17.0|0|ración en seco:70
+leg|Alubias blancas|cocidas (bote)|94|6.5|12.5|0.5|0.5|0.1|5.5|0.6|ración:150
+leg|Alubias rojas|cocidas (bote)|105|7.5|14.0|0.3|0.5|0.1|6.4|0.5|ración:150
+leg|Caraotas negras (frijoles)|crudas|318|21.6|46.0|2.1|1.4|0.4|15.5|0|ración en seco:70
+leg|Caraotas negras (frijoles)|cocidas|120|8.9|15.0|0.3|0.5|0.1|8.7|0|ración:150
+leg|Guisantes|cocidos|76|5.4|10.0|4.5|0.4|0.1|5.0|0|ración:150
+leg|Edamame|cocido|127|11.9|6.0|2.2|5.2|0.6|5.2|0|ración:100
+leg|Soja texturizada|seca|310|50.0|13.0|7.0|1.5|0.2|18.0|0|ración en seco:50
+leg|Tofu|firme|145|15.0|1.5|0.5|8.7|1.3|1.5|0|ración:100
+leg|Tempeh||198|20.3|4.0|0|10.8|2.2|3.0|0|ración:100
+leg|Hummus||290|7.5|13.0|1.0|22.0|2.3|6.0|1.1|cucharada:20
+tub|Patata (papa)|cruda|77|2.0|16.0|0.8|0.1|0|2.2|0|mediana:170
+tub|Patata (papa)|cocida|78|1.9|16.5|0.8|0.1|0|1.8|0|ración:200
+tub|Patata (papa)|al horno|91|2.5|19.0|1.2|0.1|0|2.2|0|mediana:150
+tub|Patata (papa)|frita casera|275|3.4|33.0|0.5|14.0|2.0|3.0|0.3|ración:150
+tub|Patata (papa)|air fryer (poco aceite)|131|2.6|21.0|0.6|3.5|0.5|2.5|0.2|ración:150
+tub|Boniato|crudo|82|1.6|17.0|4.2|0.1|0|3.0|0|unidad:200
+tub|Boniato|asado|90|2.0|17.7|6.5|0.2|0|3.3|0.1|unidad:200
+tub|Yuca|cruda|158|1.4|36.5|1.7|0.3|0.1|1.8|0|ración:150
+tub|Yuca|cocida|123|1.0|28.5|1.2|0.2|0|1.5|0|ración:150
+tub|Plátano macho|crudo|128|1.3|29.6|15.0|0.4|0.1|2.3|0|unidad (pelado):180
+tub|Plátano macho|frito (tajadas)|240|1.5|37.0|20.0|9.0|1.5|2.4|0.1|ración:100
+tub|Plátano macho|cocido / al horno|122|0.8|29.0|13.0|0.2|0.1|2.3|0|ración:150
+ver|Lechuga||16|1.4|1.6|1.2|0.2|0|1.3|0|ración:80
+ver|Mezcla de lechugas (bolsa)||18|1.5|1.8|1.5|0.3|0|1.5|0|ración:80
+ver|Rúcula / canónigos||27|2.6|2.0|2.0|0.7|0.1|1.6|0|ración:50
+ver|Espinacas|crudas|25|2.9|1.4|0.4|0.4|0.1|2.2|0.2|ración:100
+ver|Espinacas|cocidas|23|3.0|1.4|0.4|0.3|0|2.4|0.2|ración:180
+ver|Tomate|crudo|20|0.9|3.0|2.6|0.2|0|1.2|0|mediano:120
+ver|Tomate triturado|conserva|32|1.4|5.0|4.0|0.3|0|1.6|0.3|ración:100
+ver|Pepino||15|0.7|2.5|1.7|0.1|0|0.5|0|unidad:200
+ver|Pimiento rojo||30|1.0|4.6|4.2|0.3|0|2.1|0|unidad:150
+ver|Pimiento verde||20|0.9|2.9|2.4|0.2|0|1.7|0|unidad:150
+ver|Cebolla||39|1.1|7.6|4.2|0.1|0|1.7|0|mediana:110
+ver|Ajo||150|6.4|30.0|1.0|0.5|0.1|2.1|0|diente:5
+ver|Zanahoria||39|0.9|7.0|4.7|0.2|0|2.8|0.2|unidad:80
+ver|Calabacín||19|1.2|2.4|2.0|0.3|0.1|1.0|0|unidad:250
+ver|Berenjena||24|1.0|3.0|2.5|0.2|0|3.0|0|unidad:300
+ver|Brócoli|crudo|35|2.8|4.0|1.7|0.4|0|2.6|0.1|ración:150
+ver|Brócoli|cocido|37|2.4|4.6|1.4|0.4|0.1|3.3|0.1|ración:150
+ver|Coliflor||26|1.9|3.0|1.9|0.3|0.1|2.0|0.1|ración:150
+ver|Judías verdes (vainitas)|cocidas|35|1.9|4.7|1.5|0.3|0.1|3.2|0|ración:150
+ver|Champiñones||25|3.1|2.3|2.0|0.3|0.1|1.0|0|ración:100
+ver|Espárragos verdes||21|2.2|1.9|1.9|0.1|0|2.1|0|manojo:250
+ver|Espárragos blancos|conserva|21|1.8|2.0|1.5|0.3|0.1|1.6|0.9|unidad:20
+ver|Alcachofa|cocida|42|2.7|3.5|1.0|0.3|0.1|8.0|0.1|unidad (parte comestible):60
+ver|Calabaza (auyama)||29|1.0|6.0|2.8|0.1|0|0.5|0|ración:200
+ver|Puerro||33|1.5|5.0|3.5|0.3|0|2.5|0|unidad:150
+ver|Maíz dulce|conserva|85|2.8|14.5|5.0|1.2|0.2|2.7|0.5|lata escurrida:140
+ver|Col / repollo||24|1.3|3.3|3.2|0.1|0|2.5|0|ración:150
+ver|Remolacha|cocida|44|1.7|8.0|8.0|0.2|0|2.0|0.2|unidad:100
+ver|Apio||14|0.7|1.4|1.3|0.2|0|1.6|0.2|rama:40
+ver|Menestra de verduras|congelada|45|2.5|6.0|2.5|0.4|0.1|3.5|0.1|ración:200
+ver|Aceitunas|verdes|145|1.0|1.0|0|15.0|2.0|3.0|3.5|unidad:4;puñado:30
+fru|Plátano||92|1.1|20.2|12.2|0.3|0.1|2.6|0|mediano (pelado):120
+fru|Manzana||53|0.3|11.4|10.4|0.2|0|2.4|0|mediana:180
+fru|Pera||57|0.4|12.2|9.8|0.1|0|3.1|0|mediana:180
+fru|Naranja||47|0.9|9.4|9.4|0.1|0|2.4|0|mediana (pulpa):150
+fru|Mandarina||53|0.8|11.0|10.6|0.3|0|1.8|0|unidad (pulpa):75
+fru|Fresas||32|0.7|5.7|4.9|0.3|0|2.0|0|ración:150
+fru|Arándanos||58|0.7|12.1|10.0|0.3|0|2.4|0|puñado:80
+fru|Frambuesas||48|1.2|5.4|4.4|0.7|0|6.5|0|puñado:80
+fru|Kiwi||61|1.1|11.7|9.0|0.5|0|3.0|0|unidad:75
+fru|Piña||52|0.5|11.7|9.9|0.1|0|1.4|0|rodaja:80
+fru|Mango||62|0.8|13.4|13.0|0.4|0.1|1.6|0|unidad (pulpa):200
+fru|Melón||35|0.8|7.3|7.0|0.2|0|0.9|0|tajada:200
+fru|Sandía (patilla)||32|0.6|7.2|6.2|0.2|0|0.4|0|tajada:300
+fru|Uvas||72|0.7|17.2|15.5|0.2|0.1|0.9|0|racimo:150
+fru|Melocotón (durazno)||40|0.9|8.0|8.0|0.3|0|1.5|0|unidad:150
+fru|Cerezas||64|1.1|14.0|12.8|0.2|0|2.1|0|ración:150
+fru|Higos|frescos|76|0.8|16.3|16.3|0.3|0.1|2.9|0|unidad:50
+fru|Dátiles|medjool|285|1.8|68.0|66.0|0.2|0|6.7|0|unidad:24
+fru|Pasas||310|3.1|75.5|59.0|0.5|0.1|3.7|0|puñado:30
+fru|Orejones de albaricoque||245|3.4|55.0|53.0|0.5|0|7.3|0|unidad:8
+fru|Ciruelas pasas||245|2.2|57.0|38.0|0.4|0|7.1|0|unidad:10
+fru|Papaya (lechosa)||44|0.5|9.0|7.8|0.3|0.1|1.7|0|ración:150
+fru|Guayaba||68|2.6|8.9|8.9|1.0|0.3|5.4|0|unidad:100
+fru|Maracuyá (parchita)||92|2.2|13.0|11.2|0.7|0.1|10.4|0|unidad (pulpa):20
+fru|Granada||84|1.7|14.7|13.7|1.2|0.1|4.0|0|ración:100
+fru|Aguacate||160|2.0|1.9|0.7|14.7|2.1|6.7|0|medio:75
+fru|Limón|zumo|25|0.4|6.0|2.5|0.2|0|0.3|0|cucharada:15
+fru|Compota de manzana|sin azúcar añadido|55|0.2|12.5|11.0|0.1|0|1.2|0|tarrina:100
+fse|Almendras|crudas|590|21.2|9.1|4.4|49.9|3.8|12.5|0|puñado:30
+fse|Almendras|tostadas|610|21.0|9.0|4.9|52.5|4.0|11.0|0|puñado:30
+fse|Nueces||680|15.2|7.0|2.6|65.2|6.1|6.7|0|puñado:30
+fse|Cacahuetes (maní)|tostados|610|25.0|12.0|4.5|50.0|7.0|8.0|0|puñado:30
+fse|Cacahuetes (maní)|tostados con sal|610|25.0|12.0|4.5|50.0|7.0|8.0|1.0|puñado:30
+fse|Crema de cacahuete|100 %|610|25.0|12.0|5.0|50.0|8.0|7.0|0|cucharada:15
+fse|Anacardos (merey)||580|18.2|26.9|5.9|43.9|7.8|3.3|0|puñado:30
+fse|Pistachos|tostados|585|21.0|18.0|7.7|45.8|5.6|10.0|0|puñado:30
+fse|Avellanas||650|15.0|7.0|4.3|60.8|4.5|9.7|0|puñado:30
+fse|Mix de frutos secos|sin sal|600|18.0|12.0|5.0|52.0|6.0|8.0|0|puñado:30
+fse|Semillas de chía||450|16.5|7.7|0|30.7|3.3|34.4|0|cucharada:12
+fse|Semillas de lino||515|18.3|1.6|1.6|42.2|3.7|27.3|0.1|cucharada:10
+fse|Semillas de girasol|peladas|600|20.8|11.4|2.6|51.5|4.5|8.6|0|puñado:30
+fse|Semillas de calabaza||580|30.2|4.7|1.4|49.0|8.7|6.0|0|puñado:30
+fse|Sésamo||585|17.7|11.7|0.3|49.7|7.0|11.8|0|cucharada:9
+fse|Coco rallado||670|6.9|7.4|6.2|64.5|57.0|16.3|0|cucharada:8
+car|Pollo, pechuga|cruda|108|23.0|0|0|1.7|0.4|0|0.15|filete:150;pechuga entera:300
+car|Pollo, pechuga|a la plancha|160|31.0|0|0|3.6|1.0|0|0.2|filete:120
+car|Pollo, muslo|crudo sin piel|119|19.7|0|0|4.3|1.1|0|0.2|muslo deshuesado:90
+car|Pollo, muslo|asado sin piel|176|24.8|0|0|8.2|2.3|0|0.25|muslo deshuesado:90
+car|Pollo, muslo|asado con piel|229|23.3|0|0|15.3|4.3|0|0.25|muslo deshuesado:110
+car|Pollo, alitas|asadas|288|27.0|0|0|19.5|5.5|0|0.25|alita:30
+car|Pollo entero|asado con piel|235|27.3|0|0|13.6|3.8|0|0.2|ración:200
+car|Pavo, pechuga|cruda|105|23.5|0|0|1.0|0.3|0|0.15|filete:150
+car|Pavo, pechuga|a la plancha|145|30.0|0|0|2.0|0.6|0|0.2|filete:120
+car|Ternera, filete magro|crudo|122|22.0|0|0|3.6|1.4|0|0.15|filete:150
+car|Ternera, filete magro|a la plancha|175|30.0|0|0|6.0|2.4|0|0.2|filete:120
+car|Carne picada de ternera|5 % grasa, cruda|135|21.4|0|0|5.0|2.2|0|0.17|ración:125
+car|Carne picada mixta|cerdo y ternera, cruda|240|17.0|0|0|19.0|7.5|0|0.6|ración:125
+car|Hamburguesa de ternera|cruda|220|17.0|1.5|0.5|16.0|6.5|0.3|1.2|unidad:115
+car|Entrecot de ternera|a la plancha|250|26.0|0|0|16.0|6.5|0|0.2|pieza:250
+car|Solomillo de ternera|a la plancha|193|28.0|0|0|9.0|3.6|0|0.2|medallón:150
+car|Lomo de cerdo|crudo|140|21.5|0|0|6.0|2.0|0|0.15|filete:100
+car|Lomo de cerdo|a la plancha|190|28.0|0|0|8.5|3.0|0|0.2|filete:100
+car|Solomillo de cerdo|crudo|118|21.0|0|0|3.6|1.2|0|0.15|ración:150
+car|Costillas de cerdo|asadas|300|24.0|0|0|22.5|8.0|0|0.3|ración:200
+car|Panceta|cruda|450|14.0|0|0|44.0|16.0|0|0.2|loncha:30
+car|Bacon|lonchas|303|15.0|0|0|27.0|10.0|0|2.5|loncha:12
+car|Conejo|crudo|133|20.0|0|0|5.5|1.8|0|0.15|ración:200
+car|Cordero, pierna|asada|240|25.5|0|0|15.0|6.5|0|0.2|ración:150
+car|Hígado de ternera|crudo|132|20.4|3.9|0|3.6|1.2|0|0.2|filete:120
+emb|Jamón serrano||240|30.0|0|0|13.0|4.5|0|4.5|loncha:15
+emb|Jamón ibérico de bellota||372|30.0|0|0|28.0|9.5|0|4.5|loncha:12
+emb|Jamón cocido (york)|extra|111|19.0|1.0|1.0|3.5|1.2|0|2.0|loncha:20
+emb|Pechuga de pavo (fiambre)||102|19.0|2.0|1.0|2.0|0.6|0|1.8|loncha:15
+emb|Chorizo|curado|455|24.0|2.0|1.0|39.0|14.0|0|4.0|rodaja:5
+emb|Salchichón||430|25.0|1.5|1.0|36.0|13.0|0|4.2|rodaja:5
+emb|Fuet||451|28.0|1.5|1.0|37.0|14.0|0|4.5|rodaja:5
+emb|Lomo embuchado||259|40.0|0|0|11.0|4.0|0|4.5|loncha:8
+emb|Salchichas frankfurt||281|12.0|2.0|1.0|25.0|9.0|0|2.2|unidad:40
+emb|Salchichas de pollo / pavo||181|13.0|3.0|1.0|13.0|4.0|0|2.0|unidad:40
+emb|Mortadela||311|14.0|2.0|1.0|27.5|10.0|0|2.2|loncha:15
+emb|Morcilla||377|14.0|15.0|1.0|29.0|11.0|0|1.8|rodaja:30
+emb|Sobrasada||510|15.0|1.0|0.5|50.0|18.0|0|3.0|cucharada:15
+pes|Salmón|crudo|205|20.4|0|0|13.4|3.1|0|0.15|filete:150
+pes|Salmón|a la plancha|230|25.0|0|0|14.5|3.3|0|0.2|filete:130
+pes|Salmón ahumado||178|22.0|0|0|10.0|2.0|0|3.0|ración:50
+pes|Atún fresco|crudo|118|24.0|0|0|2.5|0.6|0|0.1|filete:150
+pes|Atún en lata|al natural|105|24.0|0|0|1.0|0.3|0|1.0|lata escurrida:56
+pes|Atún en lata|en aceite, escurrido|198|26.0|0|0|10.5|1.8|0|0.9|lata escurrida:56
+pes|Merluza|cruda|75|17.0|0|0|0.9|0.2|0|0.2|filete:150
+pes|Merluza|a la plancha|95|21.0|0|0|1.2|0.3|0|0.25|filete:130
+pes|Merluza rebozada|congelada|200|12.0|15.0|1.0|10.0|1.2|0.8|1.0|unidad:60
+pes|Bacalao|fresco|80|18.0|0|0|0.7|0.1|0|0.15|filete:150
+pes|Bacalao|desalado|85|19.0|0|0|0.6|0.1|0|0.8|ración:150
+pes|Dorada||120|19.8|0|0|4.6|1.2|0|0.2|unidad (limpia):250
+pes|Lubina||100|18.5|0|0|2.8|0.7|0|0.2|unidad (limpia):250
+pes|Sardinas|frescas|143|20.0|0|0|7.0|2.0|0|0.2|unidad:50
+pes|Sardinas en lata|en aceite, escurridas|205|24.6|0|0|11.5|2.5|0|0.8|lata escurrida:65
+pes|Caballa|fresca|200|18.6|0|0|13.9|3.3|0|0.2|filete:120
+pes|Caballa en lata|en aceite, escurrida|228|22.0|0|0|15.5|3.0|0|1.0|lata escurrida:85
+pes|Boquerones|frescos|128|20.4|0|0|4.8|1.3|0|0.2|ración:150
+pes|Rape||72|14.5|0|0|1.5|0.3|0|0.2|ración:150
+pes|Lenguado||80|16.5|0|0|1.5|0.3|0|0.2|filete:120
+pes|Trucha||138|20.5|0|0|6.2|1.4|0|0.15|unidad (limpia):200
+pes|Palitos de surimi||100|7.5|14.0|4.0|1.5|0.3|0|1.8|unidad:15
+mar|Gambas / langostinos|cocidos|99|22.0|0.5|0|1.0|0.3|0|1.5|ración:100
+mar|Gambas|crudas peladas|82|18.0|0|0|1.0|0.3|0|0.6|ración:100
+mar|Mejillones|cocidos (carne)|168|23.8|7.4|0|4.5|0.9|0|0.9|ración:100
+mar|Mejillones en escabeche|lata|188|15.0|5.0|1.0|12.0|2.0|0|1.3|lata escurrida:70
+mar|Calamar|crudo|90|15.6|3.1|0|1.4|0.4|0|0.1|ración:150
+mar|Calamares a la romana|fritos|217|13.0|15.0|0.5|11.5|1.5|0.7|0.9|ración:150
+mar|Pulpo|cocido|160|29.8|4.4|0|2.1|0.5|0|1.1|ración:150
+mar|Sepia|cruda|76|16.2|0.8|0|0.7|0.1|0|0.9|ración:150
+mar|Almejas|cocidas (carne)|142|25.6|5.1|0|2.0|0.2|0|1.5|ración:80
+hue|Huevo|crudo|139|12.6|0.7|0.4|9.5|3.1|0|0.36|unidad M (≈50 g):50;unidad L (≈58 g):58
+hue|Huevo|cocido|152|12.6|1.1|1.1|10.6|3.3|0|0.31|unidad M (≈50 g):50
+hue|Huevo|frito|196|13.6|0.8|0.4|15.3|4.3|0|0.5|unidad:50
+hue|Huevo|revuelto / tortilla francesa|160|11.0|1.5|1.0|12.0|3.5|0|0.5|2 huevos:110
+hue|Clara de huevo||48|10.9|0.7|0.7|0.2|0|0|0.42|unidad:33;vaso (líquida):200
+hue|Yema de huevo||317|15.9|3.6|0.6|26.5|9.6|0|0.12|unidad:17
+lac|Leche entera||64|3.1|4.7|4.7|3.6|2.4|0|0.13|vaso:250
+lac|Leche semidesnatada||46|3.1|4.7|4.7|1.6|1.0|0|0.13|vaso:250
+lac|Leche desnatada||35|3.4|4.8|4.8|0.2|0.1|0|0.13|vaso:250
+lac|Leche sin lactosa|entera|63|3.1|4.6|4.6|3.6|2.4|0|0.13|vaso:250
+lac|Leche sin lactosa|semidesnatada|46|3.2|4.6|4.6|1.6|1.0|0|0.13|vaso:250
+lac|Leche sin lactosa|desnatada|35|3.4|4.7|4.7|0.3|0.2|0|0.13|vaso:250
+lac|Bebida de soja|sin azúcar|34|3.3|0.6|0.3|1.9|0.3|0.6|0.1|vaso:250
+lac|Bebida de avena||46|1.0|6.7|4.0|1.5|0.2|0.8|0.1|vaso:250
+lac|Bebida de almendra|sin azúcar|14|0.5|0.3|0.1|1.2|0.1|0.3|0.1|vaso:250
+lac|Yogur natural||61|3.5|4.7|4.7|3.2|2.1|0|0.13|unidad:125
+lac|Yogur natural|desnatado|41|4.3|5.8|5.8|0.1|0.1|0|0.15|unidad:125
+lac|Yogur natural|sin lactosa|59|3.5|4.5|4.5|3.0|2.0|0|0.13|unidad:125
+lac|Yogur griego||124|3.5|4.5|4.5|10.2|6.8|0|0.12|unidad:125
+lac|Yogur griego 0 % (tipo Fage)||59|10.3|3.6|3.6|0.4|0.2|0|0.1|tarrina:170
+lac|Skyr||62|11.0|4.0|4.0|0.2|0.1|0|0.1|unidad:150
+lac|Yogur +proteínas|natural|56|10.0|3.8|3.8|0.1|0.1|0|0.12|unidad:120
+lac|Queso fresco batido|0 %|48|8.0|3.5|3.5|0.2|0.1|0|0.1|ración:250
+lac|Kéfir||52|3.4|4.0|4.0|2.5|1.6|0|0.1|vaso:200
+lac|Batido de cacao|semidesnatado|70|3.1|10.5|10.0|1.6|1.0|0.5|0.15|brick:200
+lac|Natillas||118|3.2|18.0|15.0|3.5|2.2|0|0.15|unidad:125
+lac|Flan||127|3.5|22.0|20.0|2.8|1.5|0|0.15|unidad:100
+lac|Helado de vainilla||208|3.5|23.6|21.0|11.0|6.8|0.7|0.2|bola:60
+lac|Nata para cocinar|18 %|189|2.7|4.0|4.0|18.0|12.0|0|0.1|cucharada:15
+que|Queso fresco (tipo Burgos)||192|12.5|3.0|3.0|14.5|9.5|0|1.0|porción:60
+que|Queso fresco (tipo Burgos)|0 %|73|13.5|4.0|4.0|0.3|0.2|0|1.1|porción:60
+que|Queso blanco llanero / duro||304|20.0|2.0|0.5|24.0|15.0|0|3.5|porción:40
+que|Queso semicurado||381|25.0|0.5|0.5|31.0|20.0|0|1.6|loncha:20;taco:15
+que|Queso curado (manchego)||428|30.0|0.5|0.5|34.0|22.0|0|1.8|loncha:20
+que|Queso sin lactosa|semicurado|368|25.0|0.5|0.5|29.5|19.0|0|1.6|loncha:20
+que|Mozzarella|fresca|252|18.0|1.0|1.0|19.5|13.0|0|0.5|bola:125
+que|Mozzarella|rallada|301|22.0|1.5|1.0|23.0|15.0|0|1.0|puñado:30
+que|Parmesano||392|33.0|0|0|29.0|19.0|0|1.6|cucharada (rallado):6
+que|Queso en lonchas (sándwich)||277|17.0|5.0|4.0|21.0|14.0|0|2.5|loncha:20
+que|Queso en lonchas|light|200|21.0|3.0|3.0|11.5|7.5|0|2.3|loncha:20
+que|Queso de cabra (rulo)||328|18.0|1.0|1.0|28.0|19.0|0|1.8|rodaja:30
+que|Requesón||95|11.5|3.0|3.0|4.0|2.5|0|0.4|ración:100
+que|Queso cottage||97|11.1|3.4|2.7|4.3|1.7|0|0.9|ración:100
+que|Queso crema (tipo Philadelphia)||230|5.4|4.0|4.0|21.5|14.0|0|0.75|cucharada:20
+que|Queso crema|light|150|7.5|5.0|5.0|11.0|7.0|0|0.8|cucharada:20
+que|Queso feta||264|14.2|3.9|3.9|21.3|15.0|0|2.7|porción:40
+que|Queso brie||334|20.8|0.5|0.5|27.7|17.4|0|1.6|porción:30
+gra|Aceite de oliva virgen extra||899|0|0|0|99.9|14.0|0|0|cucharada:10;cucharadita:4;chorrito:5
+gra|Aceite de girasol||899|0|0|0|99.9|11.0|0|0|cucharada:10
+gra|Aceite de coco||891|0|0|0|99.0|86.0|0|0|cucharada:10
+gra|Mantequilla||730|0.7|0.6|0.6|81.0|51.0|0|0.05|cucharadita:5;porción:10
+gra|Margarina||633|0.2|0.5|0.5|70.0|20.0|0|1.0|cucharadita:5
+gra|Ghee / mantequilla clarificada||897|0.3|0|0|99.5|62.0|0|0|cucharadita:5
+gra|Nata para montar|35 %|339|2.0|3.0|3.0|35.5|23.0|0|0.1|cucharada:15
+beb|Agua||0|0|0|0|0|0|0|0|vaso:250;botella:500
+beb|Café solo||2|0.1|0|0|0|0|0|0|taza:50
+beb|Café con leche|semidesnatada, sin azúcar|24|1.6|2.4|2.4|0.8|0.5|0|0.07|taza:200
+beb|Té / infusión||1|0|0.2|0|0|0|0|0|taza:250
+beb|Refresco de cola||42|0|10.6|10.6|0|0|0|0|lata:330
+beb|Refresco de cola|zero|0|0|0|0|0|0|0|0.02|lata:330
+beb|Zumo de naranja|natural|45|0.7|10.0|8.4|0.2|0|0.2|0|vaso:200
+beb|Zumo de naranja|envasado|43|0.6|9.5|9.0|0.1|0|0.2|0|vaso:200
+beb|Bebida isotónica||25|0|6.2|6.0|0|0|0|0.12|botella:500
+beb|Bebida energética||45|0|11.0|11.0|0|0|0|0.2|lata:250
+beb|Malta||55|0.4|13.0|9.0|0|0|0|0.02|botella:250
+beb|Cerveza||43|0.5|3.6|0.2|0|0|0|0|caña:200;tercio:330
+beb|Cerveza sin alcohol|0,0|21|0.3|4.8|2.5|0|0|0|0|tercio:330
+beb|Vino tinto||85|0.1|2.6|0.6|0|0|0|0|copa:150
+beb|Vino blanco||82|0.1|2.6|1.0|0|0|0|0|copa:150
+beb|Destilado 40 % (ron, whisky, ginebra)||231|0|0|0|0|0|0|0|copa (50 ml):50
+dul|Chocolate negro 70 %||570|9.0|34.0|29.0|41.0|24.0|11.0|0.02|onza:10
+dul|Chocolate negro 85 %||589|11.0|19.0|14.0|49.0|29.0|14.0|0.02|onza:10
+dul|Chocolate con leche||544|7.0|56.0|54.0|32.0|19.5|2.0|0.2|onza:10
+dul|Crema de cacao y avellanas||539|6.3|57.5|56.3|30.9|10.6|3.0|0.1|cucharada:15
+dul|Cacao puro en polvo|desgrasado|345|20.0|20.0|1.5|13.0|8.0|33.0|0.05|cucharada:8
+dul|Cacao soluble azucarado||380|6.0|79.0|70.0|3.5|1.5|6.0|0.3|cucharada:15
+dul|Azúcar||399|0|99.8|99.8|0|0|0|0|cucharadita:5;sobre:8
+dul|Miel||325|0.3|81.0|81.0|0|0|0.2|0|cucharada:20;cucharadita:7
+dul|Mermelada||245|0.4|60.0|58.0|0.1|0|1.0|0.05|cucharada:20
+dul|Bollería industrial (donut, palmera)||415|6.0|48.0|18.0|22.0|11.0|1.5|0.8|unidad:60
+dul|Churros||362|5.0|42.0|1.0|19.0|2.5|1.5|0.6|unidad:20
+dul|Gominolas||336|6.0|78.0|55.0|0|0|0|0.1|puñado:30
+dul|Barrita de cereales||396|6.0|68.0|30.0|10.0|4.0|5.0|0.5|unidad:25
+dul|Patatas fritas de bolsa||540|6.5|50.0|0.5|34.0|3.5|4.0|1.3|bolsa pequeña:40
+dul|Nachos (tortilla chips)||494|7.0|60.0|1.5|24.0|2.5|5.0|1.2|puñado:30
+dul|Palomitas|microondas|510|9.0|52.0|1.0|28.0|12.0|10.0|2.0|ración:30
+dul|Palomitas|naturales sin aceite|380|12.9|63.0|0.9|4.5|0.6|14.5|0|bol:20
+sal|Mayonesa||685|1.1|1.3|1.3|75.0|6.0|0|1.4|cucharada:15
+sal|Mayonesa|light|286|0.5|8.0|4.0|28.0|2.5|0|1.5|cucharada:15
+sal|Alioli||692|0.5|1.5|1.0|76.0|6.0|0|1.5|cucharada:15
+sal|Ketchup||101|1.2|23.2|22.8|0.1|0|0.3|1.8|cucharada:15
+sal|Mostaza||92|5.0|5.0|3.0|5.0|0.3|3.5|5.0|cucharadita:5
+sal|Salsa de soja||59|8.1|4.9|0.4|0.6|0.1|0.8|14.0|cucharada:15
+sal|Salsa barbacoa||160|1.0|38.0|33.0|0.5|0.1|0.5|2.0|cucharada:15
+sal|Tomate frito||80|1.5|10.0|8.0|3.5|0.4|1.5|1.2|cucharada:20
+sal|Pesto||445|5.0|5.0|3.0|45.0|7.0|2.0|2.5|cucharada:15
+sal|Guacamole||158|1.5|3.0|1.0|14.5|2.2|5.0|0.9|cucharada:20
+sal|Vinagre de vino||20|0|0.6|0|0|0|0|0|cucharada:15
+sal|Vinagre de Módena (balsámico)||88|0.5|17.0|15.0|0|0|0|0.05|cucharada:15
+sal|Caldo de pollo|brick|5|0.5|0.3|0.2|0.2|0.1|0|0.8|taza:250
+sal|Sal||0|0|0|0|0|0|0|100|pizca:1;cucharadita:6
+sup|Proteína whey|concentrado|386|75.0|8.0|5.0|6.0|3.5|0|0.4|cacito:30
+sup|Proteína whey|aislado|369|88.0|2.0|1.5|1.0|0.5|0|0.5|cacito:30
+sup|Caseína micelar||353|80.0|5.0|3.0|1.5|1.0|0|0.6|cacito:30
+sup|Proteína vegetal (guisante)||387|78.0|2.5|0.5|6.5|1.2|3.5|2.0|cacito:30
+sup|Batido de proteínas listo para beber||59|10.0|3.0|2.5|0.6|0.4|0.5|0.25|botella:250
+sup|Barrita de proteínas||365|32.0|28.0|3.0|11.0|6.0|14.0|0.6|unidad:60
+sup|Barrita energética (deporte)||370|6.0|70.0|35.0|6.5|2.5|4.0|0.3|unidad:40
+sup|Gel energético|estándar|248|0|62.0|25.0|0|0|0|0.3|gel:40
+sup|Gel energético|isotónico|144|0|36.0|1.0|0|0|0|0.1|gel:60
+sup|Gel energético|con cafeína|248|0|62.0|25.0|0|0|0|0.3|gel:40
+sup|Maltodextrina||380|0|95.0|5.0|0|0|0|0|cacito:30
+sup|Amilopectina / ciclodextrina||380|0|95.0|1.0|0|0|0|0.05|cacito:30
+sup|Creatina monohidrato||0|0|0|0|0|0|0|0|dosis:5
+sup|Omega-3|cápsula|900|0|0|0|100|30|0|0|cápsula:1
+pla|Tortilla de patatas||184|6.5|14.0|1.0|11.0|2.0|1.4|0.7|porción:120
+pla|Pizza margarita||266|11.0|33.0|3.6|9.5|4.5|2.2|1.3|porción:110;pizza entera:400
+pla|Pizza de carne / barbacoa||271|12.0|30.0|4.0|11.0|5.0|2.0|1.5|porción:110
+pla|Lasaña boloñesa||149|8.0|13.0|3.0|7.0|3.2|1.0|0.9|ración:300
+pla|Espaguetis a la boloñesa||152|7.0|19.0|2.5|5.0|1.8|1.5|0.6|plato:350
+pla|Paella mixta||158|8.0|21.0|1.0|4.5|0.8|0.8|0.7|plato:300
+pla|Arroz con pollo||150|9.0|18.0|1.0|4.5|1.0|0.7|0.6|plato:350
+pla|Lentejas estofadas con chorizo||122|6.5|12.0|1.5|4.5|1.5|4.0|0.8|plato:300
+pla|Cocido madrileño||154|10.0|10.0|1.0|7.5|2.5|3.5|1.0|plato:400
+pla|Ensalada mixta||78|4.5|3.0|2.5|5.0|0.8|1.5|0.3|plato:250
+pla|Ensaladilla rusa||182|4.0|9.0|1.5|14.0|2.0|1.5|0.8|ración:150
+pla|Croquetas de jamón|fritas|244|8.0|21.0|2.0|14.0|3.0|1.0|1.3|unidad:30
+pla|Empanada venezolana|frita (carne)|295|9.0|30.0|1.0|15.0|3.5|2.0|0.9|unidad:110
+pla|Tequeños|fritos|333|10.0|30.0|2.0|19.0|7.0|1.2|1.2|unidad:30
+pla|Pabellón criollo||175|8.0|22.0|3.0|5.5|1.5|3.0|0.6|plato:450
+pla|Carne mechada||182|22.0|3.0|2.0|9.0|3.0|0.5|1.0|ración:150
+pla|Hamburguesa con pan (comida rápida)||262|12.0|20.0|4.5|14.5|5.0|1.6|1.1|unidad:215
+pla|Kebab / durum||221|12.0|20.0|2.0|10.0|3.0|1.5|1.2|unidad:400
+pla|Sushi (maki / nigiri)||148|5.5|28.0|5.0|1.5|0.3|0.5|1.0|pieza:30
+pla|Arroz tres delicias||175|5.0|26.0|1.5|5.5|1.0|1.0|1.0|ración:250
+pla|Crema de verduras||47|1.2|5.5|2.5|2.0|0.3|1.2|0.6|plato:300
+pla|Gazpacho||46|0.8|3.5|3.0|3.0|0.4|0.9|0.6|vaso:250
+pla|Sándwich mixto||276|14.0|26.0|3.0|12.5|6.0|1.8|1.9|unidad:120
+pla|Nuggets de pollo||270|15.0|16.0|0.5|16.0|2.5|1.0|1.2|unidad:20

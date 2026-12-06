@@ -1,0 +1,23 @@
+Title,WorkoutType,WorkoutDescription,PlannedDuration,PlannedDistanceInMeters,WorkoutDay,CoachComments,DistanceInMeters,PowerAverage,PowerMax,Energy,AthleteComments,TimeTotalInHours,VelocityAverage,VelocityMax,CadenceAverage,CadenceMax,HeartRateAverage,HeartRateMax,TorqueAverage,TorqueMax,IF,TSS,HRZone1Minutes,HRZone2Minutes,HRZone3Minutes,HRZone4Minutes,HRZone5Minutes,HRZone6Minutes,HRZone7Minutes,HRZone8Minutes,HRZone9Minutes,HRZone10Minutes,PWRZone1Minutes,PWRZone2Minutes,PWRZone3Minutes,PWRZone4Minutes,PWRZone5Minutes,PWRZone6Minutes,PWRZone7Minutes,PWRZone8Minutes,PWRZone9Minutes,PWRZone10Minutes,Rpe,Feeling
+Gimnasio pierna,Strength,,0.833,,2026-11-23,,,,,,,0.8,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,6,
+Rodillo 3x12 umbral,Bike,"15' Z2
+3x12' 95-100% FTP, rec 4'
+10' suave",1.25,,2026-11-24,,35210,212,,980,,1.2833,,,,,151,,,,0.86,96.4,,,,,,,,,,,,,,,,,,,,,8,6
+Natación aeróbica,Swim,,1,2500,2026-11-25,,2550,,,,,0.97,,,,,131,,,,,52,,,,,,,,,,,,,,,,,,,,,5,
+Rodaje Z2,Run,,0.75,,2026-11-25,,8100,,,,"Buenas piernas, ""fácil""",0.78,,,,,143,,,,,48.7,,,,,,,,,,,,,,,,,,,,,,
+Series 100,Swim,,1,2800,2026-11-26,Controla la salida,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Salida larga,Bike,,3,,2026-11-28,,84500,176,,1890,,2.95,,,,,137,,,,0.71,149,,,,,,,,,,,,,,,,,,,,,6,
+Tirada larga,Run,,1.5,,2026-11-29,,15200,,,,,1.47,,,,,146,,,,,92,,,,,,,,,,,,,,,,,,,,,,
+Gimnasio pierna,Strength,,0.833,,2026-11-30,,,,,,,0.8,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,6,
+Rodillo 3x12 umbral,Bike,"15' Z2
+3x12' 95-100% FTP, rec 4'
+10' suave",1.25,,2026-12-01,,35210,212,,980,,1.2833,,,,,151,,,,0.86,96.4,,,,,,,,,,,,,,,,,,,,,8,6
+Natación aeróbica,Swim,,1,2500,2026-12-02,,2550,,,,,0.97,,,,,131,,,,,52,,,,,,,,,,,,,,,,,,,,,5,
+Rodaje Z2,Run,,0.75,,2026-12-02,,8100,,,,"Buenas piernas, ""fácil""",0.78,,,,,143,,,,,48.7,,,,,,,,,,,,,,,,,,,,,,
+Series 100,Swim,,1,2800,2026-12-03,Controla la salida,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Salida larga,Bike,,3,,2026-12-05,,84500,176,,1890,,2.95,,,,,137,,,,0.71,149,,,,,,,,,,,,,,,,,,,,,6,
+Día libre,Day Off,,,,2026-12-06,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Técnica + 10x100,Swim,"Calentamiento 600, 10x100 CSS",1,2700,2026-12-07,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Rodillo VO2,Bike,5x4' 110% FTP,1.25,,2026-12-08,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Brick,Brick,90' bici Z2 + 20' carrera ritmo 70.3,1.83,,2026-12-09,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Salida larga,Bike,,3.5,,2026-12-12,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

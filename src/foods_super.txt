@@ -1,0 +1,117 @@
+# super|cat|nombre|variante|marca|kcal|prot|hc|azucar|grasa|sat|fibra|sal|porciones|fuente
+# Valores por 100 g/ml. Vacío = dato no disponible. Fuente: web = etiqueta publicada por el supermercado (vía mercaapi); fs = FatSecret (comunidad, solo macros)
+mercadona|lac|Queso fresco batido desnatado 0% MG||Hacendado|46|8.0|3.5|3.5|0.1|||0.1|tarrina:500;ración:250|web
+mercadona|lac|Postre lácteo natural +Proteínas 0% MG||Hacendado|52|10.0|3.1|3.1|0.5|0.1||0.1|unidad:120|web
+mercadona|lac|Postre lácteo +Proteínas|stracciatella|Hacendado|56|9.6|3.3|3.0|0.5|0.3||0.14|unidad:125|web
+mercadona|lac|Postre lácteo +Proteínas|fresa|Hacendado|53|8.3|5.0|4.6|0.1|||0.1|unidad:120|web
+mercadona|lac|Flan de huevo +Proteínas 0% MG|0% azúcares añadidos|Hacendado|62|10.3|5.9|4.0|0.2|0.2||0.8|unidad:100|web
+mercadona|lac|Flan de huevo|sin azúcares añadidos|Hacendado|68|6.3|8.2|6.1|1.5|0.6||0.21|unidad:100|web
+mercadona|lac|Yogur natural||Hacendado|62|3.7|4.1|4.1|3.4|2.2||0.1|unidad:125|web
+mercadona|lac|Yogur griego natural||Hacendado|129|3.9|3.9|3.9|10.8|6.7||0.12|unidad:125|web
+mercadona|lac|Yogur griego natural|ligero 2% MG|Hacendado|60|5.8|4.7|4.7|2.0|1.4||0.16|unidad:125|web
+mercadona|lac|Yogur griego natural|con azúcar de caña|Hacendado|150|3.7|11.3||10.0|7.0||0.12|unidad:125|web
+mercadona|lac|Leche semidesnatada sin lactosa||Hacendado|44|3.0|4.6|4.6|1.5|1.0||0.13|vaso:250|web
+mercadona|lac|Leche desnatada sin lactosa||Hacendado|34|3.1|4.7|4.7|0.3|0.2||0.13|vaso:250|web
+mercadona|beb|Café con leche light sin lactosa|vaso listo para tomar|Hacendado|42|3.0|5.7|5.6|0.8|0.5||0.15|vaso:250|web
+mercadona|lac|Bebida de avena|0% azúcar|Hacendado|35|0.7|4.7|0.0|1.4|0.2|0.5|0.1|vaso:250|web
+mercadona|lac|Bebida de avena|con calcio, sin azúcares añadidos|Hacendado|52|0.5|6.8|3.6|2.5|2.0|0.56|0.12|vaso:250|web
+mercadona|lac|Bebida kéfir natural 0% MG||Hacendado|36|3.9|4.8|2.4|0.5|0.1||0.17|botella:250|web
+mercadona|lac|Kéfir natural|sabor suave||74|3.9|5.1|2.3|4.2|2.9||0.08|ración:125|web
+mercadona|que|Queso fresco Burgos natural||Hacendado|150|10.3|3.7|3.7|10.4|7.1||0.95|porción:62|web
+mercadona|que|Queso fresco Burgos desnatado 0% MG||Hacendado|67|12.0|3.9|3.9|0.4|0.1||0.91|porción:62|web
+mercadona|que|Queso fresco Burgos sin lactosa||Hacendado|149|10.3|3.3|3.3|10.5|7.3||0.9|porción:62|web
+mercadona|que|Queso semicurado Gouda|lonchas|Hacendado|368|24.0|0.0|0.0|30.2|18.8||1.86|loncha:20|web
+mercadona|que|Queso semicurado Mahón|lonchas|Hacendado|385|25.0|2.6|0.5|31.0|21.0||2.4|loncha:20|web
+mercadona|que|Queso semicurado mezcla|pieza|Hacendado|421|25.0|1.6|0.5|35.0|25.0||1.7|taco:15|web
+mercadona|emb|Pechuga de pavo finas lonchas||Hacendado|78|17.8|0.6|0.6|0.5|0.2||1.85|loncha:10;paquete:200|web
+mercadona|emb|Pechuga de pavo finas lonchas|reducido en sal|Hacendado|76|16.5|1.3|1.3|0.5|0.3||1.38|loncha:10;paquete:225|web
+mercadona|emb|Pechuga de pavo al horno de leña|lonchas|Campofrío|82|16.0|2.2|2.2|1.0|0.3||1.8|loncha:10;paquete:125|web
+mercadona|car|Filetes pechuga de pollo|frescos||108|22.0|0.5|0.0|1.8|0.6||0.19|filete:120|web
+mercadona|car|Filetes pechuga de pollo|extra tiernos||108|23.4|0.7|0.6|1.3|0.4||1.0|filete:120|web
+mercadona|car|Filetes pechuga de pollo|marinados finas hierbas||87|17.6|1.2|0.1|1.1|0.4||2.0|filete:120|web
+mercadona|car|Filetes pechuga de pavo|frescos||103|24.0|0.0|0.0|0.9|0.3||0.26|filete:130|web
+mercadona|car|Filetes pechuga de pavo|marinados extra tiernos||88|20.0|1.0|0.5|0.8|0.3||1.32|filete:130|web
+mercadona|car|Burger de vacuno|fresca||206|17.0|2.9|0.5|14.0|7.0||1.5|unidad:90|web
+mercadona|pes|Atún claro al natural||Hacendado|79|18.0|0.5||0.6|0.2||1.1|lata escurrida:56|web
+mercadona|pes|Atún claro en aceite de oliva|con su aceite|Hacendado|357|19.0|0.9|0.5|31.0|4.6||0.89|lata:80|web
+mercadona|pes|Atún claro en escabeche||Hacendado|108|17.0|0.5||4.0|0.5||0.75|lata:80|web
+mercadona|pes|Salmón ahumado||Hacendado|182|22.0|0.5|0.5|10.0|1.5||2.8|paquete:100|web
+mercadona|hue|Claras de huevo líquidas pasteurizadas|||42|11.0|0.5|0.5|0.5|0.1||0.44|vaso:200;clara:33|web
+mercadona|leg|Garbanzo cocido|tarro|Hacendado|90|5.5|9.5|0.7|2.2|0.5||0.8|bote escurrido:400;ración:150|web
+mercadona|leg|Lenteja cocida|tarro|Hacendado|89|8.2|10.7|0.5|0.4|0.1||1.0|bote escurrido:400;ración:150|web
+mercadona|leg|Hummus de garbanzos|receta clásica|Hacendado|311|6.0|11.1|1.0|25.8|3.3|5.5|0.87|cucharada:20;tarrina:240|web
+mercadona|cer|Tortitas de legumbres y arroz||Hacendado|366|25.0|55.0|2.0|3.1|0.7|7.9|1.7|unidad:9|web
+mercadona|cer|Tortitas de arroz||Hacendado|363|8.5|75.0|1.0|2.8|0.6|1.7|1.4|unidad:8|web
+mercadona|cer|Tortitas de maíz||Hacendado|368|7.5|80.0|1.0|1.8|0.4|1.0|0.7|unidad:8|web
+mercadona|dul|Tortitas de arroz|chocolate blanco sabor yogur|Hacendado|467|7.2|63.0|29.0|20.0|12.0|3.0|0.72|unidad:15|web
+mercadona|cer|Copos de avena|sin gluten|Hacendado|370|14.0|58.0|1.0|6.5|1.3|11.0|0.0|ración:40|web
+mercadona|cer|Corn Flakes|0% azúcares añadidos|Hacendado|373|6.7|82.0|0.9|1.1|0.4|4.4|1.0|bol:30|web
+mercadona|cer|Muesli con quinoa, chía y chocolate negro||Hacendado|416|9.8|60.0|18.0|13.0|4.3|10.0|0.11|bol:45|web
+mercadona|cer|Grano de avena cocida|vasito|Sabroz|168|6.7|25.0|0.3|3.5|0.6|4.6|0.15|vasito:125|web
+mercadona|cer|Quinoa cocida blanca y roja|vasito|Sabroz|147|4.7|24.0|0.6|3.1|0.5|3.0|0.41|vasito:125|web
+mercadona|pan|Pan de molde 100% integral||Hacendado|253|11.0|38.0|2.5|3.9|0.8|11.0|1.3|rebanada:27|web
+mercadona|pan|Pan de molde 100% integral|sin corteza|Hacendado|254|10.0|39.0|1.8|4.9|0.9|5.9|0.99|rebanada:25|web
+mercadona|pan|Pan de molde blanco||Hacendado|249|9.0|47.0|3.9|2.1|0.4|3.0|1.1|rebanada:27|web
+mercadona|pan|Pan de hamburguesa||Hacendado|264|9.1|46.0|4.7|4.2|0.9|3.3|1.0|unidad:55|web
+mercadona|pan|Pan de hamburguesa|rústico 100% integral|Hacendado|263|11.0|40.0|2.0|4.8|1.1|8.0|1.1|unidad:82|web
+mercadona|pan|Tortillas de trigo||Hacendado|303|8.0|51.0|1.8|6.4|1.8|4.4|1.6|unidad:45|web
+mercadona|pan|Tortillas de trigo|integrales|Hacendado|272|9.2|41.0|1.9|6.0|1.5|8.5|1.3|unidad:45|web
+mercadona|pan|Tortillas de avena 51%||Hacendado|287|15.0|40.0|1.9|6.0|1.9|5.4|1.3|unidad:45|web
+mercadona|pan|Tortillas de maíz||Hacendado|226|4.1|44.0|7.1|2.6|0.3|5.9|2.3|unidad:26|web
+mercadona|pan|Pan tostado con copos de avena|Kaura|Wasa|370|12.0|63.0|0.5|5.6|0.9|10.0|1.2|rebanada:11|web
+mercadona|fse|Crema de cacahuete 100%||Hacendado|608|30.0|12.0|5.4|47.0|6.6|8.2|0.0|cucharada:15|web
+mercadona|sup|Cacahuete +Proteínas en polvo desgrasado||Hacendado|416|46.7|21.0|10.0|13.2|1.7|13.3|0.0|ración:30|web
+mercadona|dul|Chocolate negro 85% cacao||Hacendado|597|12.0|20.0|14.0|49.0|30.0|14.0|0.03|onza:8;tableta:100|web
+mercadona|dul|Chocolate negro 85% cacao|0% azúcares añadidos|Hacendado|571|11.0|22.0|1.0|49.0|30.0|13.0|0.0|onza:8|web
+mercadona|dul|Barritas de avena con chocolate negro||Hacendado|466|8.6|61.0|27.0|20.0|3.4|6.5|0.7|unidad:21|web
+mercadona|dul|Gelatina +Proteínas|frutos silvestres, 0% azúcar|Hacendado|40|10.0|0.0|0.0|0.0|0.0||0.1|unidad:100|web
+mercadona|dul|Gelatina 0% azúcar||Hacendado|1|0.0|0.2|0.0|0.0|0.0||0.14|unidad:100|web
+mercadona|pla|Gazpacho tradicional||Hacendado|44|0.8|3.6|3.4|2.4|0.4|1.1|0.8|vaso:250|web
+mercadona|pla|Gazpacho fresco||Hacendado|75|0.6|2.5|1.5|7.0|1.3||0.75|vaso:250|web
+mercadona|tub|Patatas prefritas gajo|ultracongeladas|Hacendado|150|2.5|20.0|1.0|6.1|0.6|2.3|0.79|ración:150|web
+mercadona|pla|Pizza masa fina jamón|ultracongelada|Hacendado|232|5.1|27.2|1.6|9.4|3.6|4.0|1.5|porción (1/3):133|web
+mercadona|pla|Pizza boloñesa|ultracongelada|Hacendado|250|14.1|28.0|3.8|8.8|3.4||1.4|porción (1/3):133|web
+mercadona|pla|Pizza masa fina 4 quesos|ultracongelada|Hacendado|284|11.2|39.0|9.8|9.8|3.9|3.0|1.1|porción (1/3):130|web
+mercadona|pla|Pizza atún|ultracongelada|Hacendado|262|12.7|25.1|2.9|12.3|4.3||1.4|porción (1/3):130|web
+mercadona|beb|Bebida isotónica|limón|Aquarius|18|0.0|4.3|4.3|0.0|0.0||0.05|botella:500;lata:330|web
+mercadona|beb|Bebida isotónica|sabor cítrico|Iso drink|18|0.0|4.4|4.4|0.0|0.0||0.1|botella:500|web
+eroski|emb|Pechuga de pavo lonchas finas||Eroski|102|16.0|2.7||2.8||||loncha:10|fs
+eroski|emb|Pechuga de pavo Maestro||Eroski|101|22.0|0.8||1.1||||loncha:15|fs
+eroski|emb|Pechuga de pavo||Eroski Basic|89|14.0|4.8||1.3||||loncha:10|fs
+eroski|emb|Pechuga de pavo|Sannia|Eroski Sannia|88|16.0|3.0||1.2||||loncha:10|fs
+eroski|emb|Pechuga de pavo marinada extrafina||Eroski|91|20.0|0.5||1.0||||loncha:10|fs
+eroski|emb|Pavo ahumado||Eroski|95|20.0|1.0||1.2||||loncha:15|fs
+eroski|car|Pechuga de pavo al ajillo|fresca|Eroski|104|21.0|0.7||1.7||||filete:130|fs
+eroski|pes|Rodaja de atún|fresca|Eroski|103|24.0|0.0||0.8||||ración:150|fs
+eroski|lac|Leche semidesnatada sin lactosa||Eroski|45|3.2|4.7||1.5||||vaso:250|fs
+eroski|lac|Leche desnatada||Eroski|34|3.3|4.8||0.2||||vaso:250|fs
+eroski|lac|Leche desnatada|calcio|Eroski|40|3.9|5.7||0.2||||vaso:250|fs
+eroski|lac|Leche semidesnatada|calcio|Eroski|48|3.7|4.8||1.6||||vaso:250|fs
+eroski|lac|Yogur natural 0%||Eroski|34|3.9|4.4||0.0||||unidad:125|fs
+eroski|lac|Yogur natural desnatado||Eroski Basic|39|4.4|4.9||0.0||||unidad:125|fs
+eroski|lac|Yogur de soja natural||Eroski|44|3.7|1.9||2.1||||unidad:125|fs
+eroski|cer|Copos de avena integral|Bio|Eroski|346|11.0|58.0||5.7||||ración:40|fs
+eroski|cer|Tortitas de arroz||Eroski|389|8.0|83.0||2.1||||unidad:8|fs
+eroski|cer|Arroz integral|crudo|Eroski|342|7.8|70.0||2.5||||ración en seco:80|fs
+eroski|pan|Pan de molde 100% integral||Eroski|237|10.0|40.0||2.8||||rebanada:27|fs
+eroski|pan|Pan de centeno y avena||Eroski|248|8.9|45.1||3.0||||rebanada:30|fs
+eroski|pan|Hogaza 100% integral||Eroski|259|9.9|47.0||2.4||||rebanada:40|fs
+eroski|leg|Garbanzos cocidos|Bio|Eroski|99|5.4|12.0||2.1||||ración:150|fs
+eroski|leg|Garbanzos|secos|Eroski Basic|348|21.0|46.0||5.8||||ración en seco:70|fs
+eroski|leg|Hummus clásico||Eroski|198|7.6|14.0||11.0||||cucharada:20|fs
+carrefour|lac|Queso fresco batido 0%|Proteína Plus|Carrefour|57|10.0|4.0||0.5||||ración:250|fs
+carrefour|lac|Queso fresco batido desnatado 0%||Carrefour|46|7.5|4.0||0.0||||ración:250|fs
+carrefour|lac|Yogur natural|Proteína Plus|Carrefour|53|10.0|2.8||0.5||||unidad:125|fs
+carrefour|lac|Yogur sin lactosa|natural|Carrefour|40|4.0|5.1||0.5||||unidad:125|fs
+carrefour|lac|Yogur griego natural||Carrefour|126|3.6|5.0||9.9||||unidad:125|fs
+carrefour|lac|Yogur estilo griego 0%||Carrefour|53|6.0|6.8||0.5||||unidad:125|fs
+carrefour|lac|Yogur natural de cabra||Carrefour Bio|78|4.1|3.9||5.1||||unidad:125|fs
+carrefour|lac|Leche entera sin lactosa||Carrefour|63|3.0|4.7||3.6||||vaso:250|fs
+carrefour|lac|Leche desnatada sin lactosa||Carrefour|35|3.2|4.8||0.5||||vaso:250|fs
+carrefour|que|Queso cottage|Proteína Plus|Carrefour|68|12.3|4.5||0.1||||ración:100|fs
+carrefour|que|Queso fresco 0%||Carrefour|60|10.4|3.9||0.3||||porción:60|fs
+carrefour|que|Queso blanco pasteurizado 0%||Carrefour|69|12.0|4.0||0.0||||porción:60|fs
+carrefour|que|Emmental||Carrefour|369|27.0|0.0||29.0||||loncha:20|fs
+carrefour|cer|Tortitas de arroz||Carrefour|384|7.5|85.0||1.2||||unidad:8|fs
+carrefour|leg|Garbanzos cocidos|sin sal añadida|Carrefour|97|5.7|12.0||1.9||||ración:150|fs
+carrefour|pla|Callos con garbanzos||Carrefour|144|11.0|7.0||8.0||||ración:250|fs

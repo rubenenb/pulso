@@ -1,0 +1,4 @@
+src/dist/
+src/__pycache__/
+src/tests/shots*/
+__pycache__/
