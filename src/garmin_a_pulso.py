@@ -9,6 +9,8 @@ Qué descarga:
   - Peso y % de grasa si te pesas con una báscula Garmin.
   - Tus actividades (natación, bici, carrera, fuerza…), para tener las sesiones al día
     aunque no exportes de TrainingPeaks. Pulso no las duplica con las de TrainingPeaks.
+  - El detalle de cada actividad (gráficas de FC, ritmo, potencia, altitud y cadencia, y
+    las vueltas) en la subcarpeta «actividades». Pulso lo enseña al pulsar una sesión.
 
 Todo se guarda en la carpeta Pulso (por defecto, «Pulso» dentro de tu carpeta personal),
 en garmin-pulso.json. Cada ejecución añade los días nuevos sin borrar los anteriores.
@@ -189,6 +191,75 @@ def deporte(tipo):
     return "otr"
 
 
+RESUMEN = {"maxHR": ("hrMax", 0), "elevationGain": ("up", 0), "elevationLoss": ("dn", 0), "maxSpeed": ("vMax", 2), "averageSpeed": ("v", 2),
+           "movingDuration": ("mov", 0), "elapsedDuration": ("el", 0), "averageRunningCadenceInStepsPerMinute": ("cad", 0),
+           "averageBikingCadenceInRevPerMinute": ("cad", 0), "maxPower": ("pwMax", 0), "normPower": ("np", 0), "aerobicTrainingEffect": ("te", 1),
+           "anaerobicTrainingEffect": ("ane", 1), "trainingEffectLabel": ("teLabel", None), "minTemperature": ("tmin", 0), "maxTemperature": ("tmax", 0),
+           "averageSwolf": ("swolf", 0), "activeLengths": ("lengths", 0), "poolLength": ("pool", 0), "avgStrideLength": ("stride", 2),
+           "avgGroundContactTime": ("gct", 0), "avgVerticalOscillation": ("vo", 1), "waterEstimated": ("sweat", 0), "intensityFactor": ("if", 2),
+           "avgRespirationRate": ("resp", 0), "differenceBodyBattery": ("bb", 0), "lapCount": ("laps", 0)}
+
+
+def resumen(a):
+    out = {}
+    for k, (n, dec) in RESUMEN.items():
+        v = a.get(k)
+        if isinstance(v, (int, float)) and v != 0 and n not in out:
+            out[n] = round(v, dec) if dec else round(v)
+        elif dec is None and isinstance(v, str) and v:
+            out[n] = v
+    return out
+
+
+CLAVES = {"sumDuration": "t", "directTimestamp": "ts", "directHeartRate": "hr", "directSpeed": "v", "directPower": "pw",
+          "directElevation": "alt", "directRunCadence": "cad", "directBikeCadence": "cad", "sumDistance": "d"}
+
+
+def detalle(g, aid):
+    """Series (submuestreadas a ~600 puntos) y vueltas de una actividad. Sin GPS."""
+    det = seguro(g.get_activity_details, aid, 2000, 0) or {}
+    idx = {m.get("metricsIndex"): CLAVES[m["key"]] for m in det.get("metricDescriptors") or [] if m.get("key") in CLAVES}
+    filas = [x.get("metrics") or [] for x in det.get("activityDetailMetrics") or []]
+    paso = max(1, -(-len(filas) // 600))
+    serie = {}
+    for i, k in idx.items():
+        if k in serie and k != "cad":
+            continue
+        vals = [(f[i] if i < len(f) else None) for f in filas[::paso]]
+        vals = [round(v, 2) if isinstance(v, (int, float)) else None for v in vals]
+        if any(v not in (None, 0) for v in vals):
+            serie[k] = vals
+    if "t" not in serie and "ts" in serie:
+        t0 = next((v for v in serie["ts"] if v), 0)
+        serie["t"] = [round((v - t0) / 1000) if v else None for v in serie["ts"]]
+    serie.pop("ts", None)
+    vueltas = []
+    for l in (seguro(g.get_activity_splits, aid) or {}).get("lapDTOs") or []:
+        num = lambda k, d=0: round(l[k], d) if isinstance(l.get(k), (int, float)) and l[k] else None
+        vueltas.append(limpia({"dur": num("duration"), "dist": num("distance"), "hr": num("averageHR"), "hrMax": num("maxHR"),
+                               "v": num("averageSpeed", 2), "pw": num("averagePower"), "cad": num("averageRunCadence") or num("averageBikeCadence"),
+                               "up": num("elevationGain"), "dn": num("elevationLoss")}))
+    if not serie and not vueltas:
+        return None
+    return {"id": str(aid), "s": serie, "laps": vueltas}
+
+
+def detalles(g, carpeta, ids, mostrar=True):
+    sub = carpeta / "actividades"
+    sub.mkdir(exist_ok=True)
+    nuevos = [i for i in ids if not (sub / f"{i}.json").exists()][:60]
+    for n, aid in enumerate(nuevos, 1):
+        d = detalle(g, aid)
+        if d:
+            (sub / f"{aid}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        if mostrar:
+            print(f"\r  detalle de actividades {n}/{len(nuevos)}", end="", flush=True)
+        time.sleep(0.3)
+    if mostrar and nuevos:
+        print()
+    return len(nuevos)
+
+
 def actividades(g, desde, hasta):
     lista = seguro(g.get_activities_by_date, desde, hasta) or []
     out = []
@@ -215,6 +286,7 @@ def actividades(g, desde, hasta):
             "pw": round(a["avgPower"]) if isinstance(a.get("avgPower"), (int, float)) else None,
             "load": round(a["activityTrainingLoad"]) if isinstance(a.get("activityTrainingLoad"), (int, float)) else None,
             "hz": zonas if any(zonas) else None,
+            "det": resumen(a) or None,
         }))
     return out
 
@@ -265,8 +337,10 @@ def descargar(g, dias, carpeta, mostrar=True):
     if any(isinstance(v, (int, float)) and v > 0 for v in tiempos.values()):
         o["predictions"] = limpia(dict(tiempos, date=hoy.isoformat()))
     acts = {a["id"]: a for a in o.get("activities") or [] if isinstance(a, dict) and a.get("id")}
-    for a in actividades(g, fechas[0], fechas[-1]):
+    nuevas = actividades(g, fechas[0], fechas[-1])
+    for a in nuevas:
         acts[a["id"]] = a
+    detalles(g, carpeta, [a["id"] for a in nuevas], mostrar)
     corte = (hoy - dt.timedelta(days=DIAS_GUARDADOS)).isoformat()
     o["days"] = {k: v for k, v in sorted(o["days"].items()) if k >= corte}
     o["activities"] = sorted((a for a in acts.values() if a.get("date", "") >= corte), key=lambda a: (a["date"], a.get("time", "")))
@@ -312,11 +386,11 @@ def gh(cfg, metodo, ruta, cuerpo=None):
         return e.code, None
 
 
-def gh_sube(cfg, nombre, contenido):
-    ruta = "contents/entrada/" + urllib.parse.quote(nombre)
+def gh_sube(cfg, nombre, contenido, carpeta_repo="entrada"):
+    ruta = f"contents/{carpeta_repo}/" + urllib.parse.quote(nombre)
     st, o = gh(cfg, "GET", ruta)
     sha = o.get("sha") if st == 200 and isinstance(o, dict) else None
-    cuerpo = {"message": f"Pulso · entrada/{nombre} · script", "content": base64.b64encode(contenido).decode()}
+    cuerpo = {"message": f"Pulso · {carpeta_repo}/{nombre} · script", "content": base64.b64encode(contenido).decode()}
     if sha:
         cuerpo["sha"] = sha
     st, _ = gh(cfg, "PUT", ruta, cuerpo)
@@ -357,6 +431,15 @@ def subir(carpeta):
         if f.name == ARCHIVO:
             cfg["completo"] = True
         n += 1
+    sub = carpeta / "actividades"
+    if sub.is_dir():
+        for f in sorted(sub.glob("*.json")):
+            clave = "actividades/" + f.name
+            if hechos.get(clave):
+                continue
+            gh_sube(cfg, f.name, f.read_bytes(), "actividades")
+            hechos[clave] = 1
+            n += 1
     gh_guarda(cfg)
     return n
 

@@ -747,6 +747,29 @@ details.more>.fgrid{margin-top:14px}
 .form2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 @media(max-width:520px){.form2{grid-template-columns:minmax(0,1fr)}}
 .sw-r{padding:9px 0;font-size:14px}
+.sess[data-act]{cursor:pointer;transition:background .12s}
+.sess[data-act]:hover{background:var(--surface)}
+.wchip[data-act],.pl-it[data-act]{cursor:pointer}
+.wdd-h{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.wdd-h b{display:block;font-size:17px;font-weight:600}
+.wdd-h small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:3px}
+.wdd .lks{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 22px}
+.wdd .lk-v{font-size:26px}
+.wdd-s{padding:16px 0 4px;border-top:1px solid var(--line);margin-top:6px}
+.wdd-s p{margin:6px 0;font-size:14px;line-height:1.55}
+.wdd-q{color:var(--ink-2);white-space:pre-line}
+.tsc{width:100%}
+.tsc-n{fill:var(--ink-3);font-size:12px}
+.tsc-b{fill:var(--ink);font-weight:600}
+.wz{display:flex;flex-direction:column;gap:7px}
+.wz-r{display:grid;grid-template-columns:40px minmax(0,1fr) 66px 42px;gap:10px;align-items:center;font-size:13px}
+.wz-r b{text-align:right;font-weight:500}
+.wz-r .muted{text-align:right}
+.cmp{display:flex;flex-direction:column}
+.cmp-r{display:grid;grid-template-columns:150px auto minmax(0,1fr) 20px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.cmp-r:first-child{border-top:0}
+.cmp-r>span:first-child{color:var(--ink-2)}
+@media(max-width:560px){.cmp-r{grid-template-columns:110px auto minmax(0,1fr) 18px}.wdd .lks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1202,13 +1225,14 @@ function importTPWorkouts(rows){
     if(hrs > 0 || (dist||0) > 0){
       nw.push(Object.assign(base, {id:'tp_' + date + '_' + i, min:Math.round(hrs*60), km: dist ? Math.round(dist)/1000 : '', hr: pn(r.HeartRateAverage) || '',
         rpe: pn(r.Rpe) ? clamp(Math.round(pn(r.Rpe)), 1, 10) : '', tss: pn(r.TSS) || '', kcal: sport === 'bic' && pn(r.Energy) ? Math.round(pn(r.Energy)) : '',
-        pw: pn(r.PowerAverage) || '', if: pn(r.IF) || '', notes: r.AthleteComments || '', planMin: ph ? Math.round(ph*60) : '', ex:[]}, tpZonesOf(r)));
+        pw: pn(r.PowerAverage) || '', if: pn(r.IF) || '', notes: r.AthleteComments || '', planMin: ph ? Math.round(ph*60) : '', ex:[]}, tpZonesOf(r), tpDetOf(r)));
     } else if(ph > 0 || pdist > 0 || base.title){
       np.push(Object.assign(base, {id:'tpp_' + date + '_' + i, min:Math.round(ph*60), km: pdist ? Math.round(pdist)/1000 : ''}));
     }
   });
   if(!dates.length) return null;
   dates.sort(); const lo = dates[0], hi = dates[dates.length-1];
+  nw.forEach(t => { const old = S.workouts.find(x => (x.src === 'garmin' || (x.src === 'tp' && x.gid)) && sameSession(t, x)); if(old) linkGarmin(t, old); });
   S.workouts = S.workouts.filter(w => !(w.src === 'tp' && w.date >= lo && w.date <= hi) && !(w.src === 'garmin' && nw.some(t => sameSession(t, w)))).concat(nw);
   S.plan = S.plan.filter(p => !(p.date >= lo && p.date <= hi)).concat(np);
   S.sync.tp = todayISO();
@@ -1235,8 +1259,9 @@ function importGarmin(o){
     const id = 'g_' + a.id, sp = SPORTS[a.sport] ? a.sport : 'otr', ex = S.workouts.find(w => w.id === id);
     const w = {id, src:'garmin', date:a.date, sport:sp, title:a.title || SPORTS[sp].n, min:Math.round(+a.min), km: +a.km > 0 ? Math.round(+a.km * 100) / 100 : '', hr: Math.round(+a.hr) || '', tss: +a.tss > 0 ? +a.tss : '', kcal: +a.kcal > 0 ? Math.round(+a.kcal) : '', pw: +a.pw > 0 ? Math.round(+a.pw) : '', time: /^\d{1,2}:\d{2}$/.test(a.time || '') ? a.time : ''};
     if(Array.isArray(a.hz) && a.hz.some(v => v > 0)){ w.hz = a.hz.map(v => +v || 0); w.hzm = 'g5'; }
-    if(ex){ ['min','km','hr','tss','kcal','pw','time','hz','hzm'].forEach(k => { if(w[k] !== undefined) ex[k] = w[k]; }); continue; }
-    if(S.workouts.some(x => x.src !== 'garmin' && sameSession(x, w))) continue;
+    if(ex){ ['min','km','hr','tss','kcal','pw','time','hz','hzm'].forEach(k => { if(w[k] !== undefined) ex[k] = w[k]; }); if(a.det && typeof a.det === 'object') ex.det = a.det; continue; }
+    if(a.det && typeof a.det === 'object') w.det = a.det;
+    const tw = S.workouts.find(x => x.src !== 'garmin' && sameSession(x, w)); if(tw){ linkGarmin(tw, w); continue; }
     const pi = S.plan.findIndex(p => p.date === w.date && p.sport === w.sport);
     if(pi >= 0){ const p = S.plan[pi]; w.planMin = p.min || ''; w.desc = p.desc || ''; w.coach = p.coach || ''; if(p.title) w.title = p.title; S.plan.splice(pi, 1); }
     S.workouts.push(Object.assign(w, {rpe:'', notes:'', ex:[]})); na++;
@@ -1667,7 +1692,7 @@ function pgInicio(){
 const connectCTA = t => `<div class="cta"><span class="muted">${t}</span><a class="btn sm" href="#ajustes" data-act="goto-connect">${ic('link','sm')} Conectar</a></div>`;
 function planItem({w, done}){
   const sp = SPORTS[w.sport] || SPORTS.otr;
-  return `<div class="pl-it" style="--c:${sp.hex}"><span class="pl-ic">${ic(sp.icon)}</span>
+  return `<div class="pl-it" ${done && w.id ? `data-act="wo-detail" data-id="${w.id}" title="Ver el detalle de la sesión"` : ''} style="--c:${sp.hex}"><span class="pl-ic">${ic(sp.icon)}</span>
     <div class="pl-tx"><b>${esc(w.title || sp.n)}</b><small>${fmtMin(w.min)}${w.km ? ' · ' + distStr(w) : ''}${done ? ' · ' + fk(wTSS(w)) + ' TSS' : ''}</small>${w.desc ? `<p>${esc(w.desc)}</p>` : ''}${done ? '' : fuelLine(w)}</div>
     <span class="pl-st ${done ? 'good' : ''}">${done ? ic('check','sm') + ' Hecho' : 'Pendiente'}</span></div>`;
 }
@@ -1699,7 +1724,7 @@ function weekCard(d, nav){
     const day = addD(base, i), pl = planOn(day), wo = workoutsOn(day), T = targets(day), its = dayItems(day), kc = its.length ? sumItems(its).kcal : null, w = S.well[day], cp = compliance(day);
     pAll += dayPlanMin(day); tssW += wo.reduce((a,x) => a + wTSS(x), 0);
     if(day <= t){ pMin += dayPlanMin(day); dMin += wo.reduce((a,x) => a + (x.min||0), 0); }
-    const chip = (x, st) => { const sp = SPORTS[x.sport] || SPORTS.otr; return `<div class="wchip ${st}" style="--c:${sp.hex}" title="${esc((x.title || sp.n) + (x.desc ? ' — ' + x.desc : ''))}">${ic(sp.icon,'sm')}<span>${fmtMin(x.min)}</span>${st === 'done' ? `<em>${fk(wTSS(x))}</em>` : ''}</div>`; };
+    const chip = (x, st) => { const sp = SPORTS[x.sport] || SPORTS.otr; return `<div class="wchip ${st}" ${st === 'done' ? `data-act="wo-detail" data-id="${x.id}"` : ''} style="--c:${sp.hex}" title="${esc((x.title || sp.n) + (x.desc ? ' — ' + x.desc : ''))}">${ic(sp.icon,'sm')}<span>${fmtMin(x.min)}</span>${st === 'done' ? `<em>${fk(wTSS(x))}</em>` : ''}</div>`; };
     return `<div class="wd ${day === t ? 'today' : ''} ${day > t ? 'fut' : ''}" data-act="goto-day" data-d="${day}" title="Abrir el diario de este día">
       <div class="wd-h"><span>${day === t ? 'hoy' : WD[i]}</span><b>${pISO(day).getDate()}</b>${cp ? `<i class="cp ${cp.c}" title="${cp.t}"></i>` : ''}</div>
       <div class="wd-b">${wo.map(x => chip(x, 'done')).join('')}${pl.map(x => chip(x, day < t ? 'miss' : 'plan')).join('')}${!wo.length && !pl.length ? '<div class="wd-rest">Descanso</div>' : ''}</div>
@@ -2130,7 +2155,7 @@ function pgEntreno(){
 }
 function sessRow(w){
   const sp = SPORTS[w.sport] || SPORTS.otr;
-  return `<div class="sess"><span class="bar" style="background:${sp.hex}"></span><span class="sic" style="color:${sp.hex}">${ic(sp.icon,'lg')}</span>
+  return `<div class="sess" data-act="wo-detail" data-id="${w.id}" title="Ver el detalle de la sesión"><span class="bar" style="background:${sp.hex}"></span><span class="sic" style="color:${sp.hex}">${ic(sp.icon,'lg')}</span>
     <div style="min-width:0"><div class="sess-t">${esc(w.title || sp.n)}<small>${midDate(w.date)}</small></div>
     <div class="sess-m"><span>${ic('clock','sm')} <b>${fmtMin(w.min)}</b></span>${w.km ? `<span><b>${distStr(w)}</b></span><span>${paceStr(w)}</span>` : ''}${w.hr ? `<span>FC <b>${w.hr}</b></span>` : ''}<span>RPE <b>${w.rpe||'—'}</b></span><span>TSS <b>${fk(wTSS(w))}</b>${pn(w.tss) ? '' : '<span class="muted"> est.</span>'}</span><span>${ic('flame','sm')} <b>${fk(wKcal(w))}</b> kcal</span>${w.ex && w.ex.length ? `<span>${w.ex.length} ejercicios</span>` : ''}</div>
     ${w.notes ? `<div class="hint">${esc(w.notes)}</div>` : ''}</div>
@@ -4039,6 +4064,165 @@ function habitsCard(d){
 }
 
 /* =====================================================================
+   DETALLE DE UNA SESIÓN: estadísticas, gráficas, vueltas, zonas, plan,
+   carga, comparación con sesiones parecidas, fuerza y combustible
+   ===================================================================== */
+const TE_ES = {RECOVERY:'Recuperación', BASE:'Base aeróbica', AEROBIC_BASE:'Base aeróbica', TEMPO:'Tempo', LACTATE_THRESHOLD:'Umbral', VO2MAX:'VO2máx', ANAEROBIC_CAPACITY:'Capacidad anaeróbica', SPRINT:'Sprint', NO_BENEFIT:'Sin beneficio'};
+const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function spdTxt(v, sport){ if(!(v > 0)) return '—'; return sport === 'car' ? mmss(1000 / v) + ' /km' : sport === 'nat' ? mmss(100 / v) + ' /100 m' : fmt(v * 3.6, 1) + ' km/h'; }
+const avgSpeed = w => (w.det && w.det.v) || (w.km && w.min ? w.km * 1000 / (w.min * 60) : null);
+function linkGarmin(t, g){
+  t.gid = String(g.gid || (String(g.id).startsWith('g_') ? String(g.id).slice(2) : g.id));
+  for(const k of ['time', 'hz', 'hzm']) if(!t[k] && g[k]) t[k] = g[k];
+  if(g.det) t.det = Object.assign({}, t.det || {}, g.det);
+}
+function tpDetOf(r){ const o = {}, put = (k, v) => { if(v > 0) o[k] = v; };
+  put('hrMax', pn(r.HeartRateMax)); put('pwMax', pn(r.PowerMax)); put('vMax', pn(r.VelocityMax)); put('v', pn(r.VelocityAverage)); put('cad', pn(r.CadenceAverage));
+  return Object.keys(o).length ? {det:o} : {}; }
+const garminIdOf = w => w.gid || (w.src === 'garmin' && String(w.id).startsWith('g_') ? String(w.id).slice(2) : null);
+
+/* ---- Series de la actividad: caché local, repositorio de GitHub o carpeta Pulso ---- */
+async function loadStreams(gid){
+  if(!gid) return null;
+  try{ const c = await kvGet('act:' + gid); if(c) return c; }catch(e){}
+  let o = null;
+  if(typeof GH !== 'undefined' && GH){ try{ o = JSON.parse(await ghGetRaw('actividades/' + gid + '.json', true)); }catch(e){} }
+  if(!o && typeof DIR !== 'undefined' && DIR && DIR_ST === 'granted'){ try{ const sub = await DIR.getDirectoryHandle('actividades'), fh = await sub.getFileHandle(gid + '.json'); o = JSON.parse(await (await fh.getFile()).text()); }catch(e){} }
+  if(o){ try{ await kvSet('act:' + gid, o); }catch(e){} }
+  return o;
+}
+
+/* ---- Gráfica de series por tiempo (paneles apilados con cursor común) ---- */
+function smooth(a, k){ if(k <= 1) return a; return a.map((v, i) => { if(v == null) return null; let s = 0, n = 0; for(let j = Math.max(0, i - k + 1); j <= i; j++) if(a[j] != null){ s += a[j]; n++; } return n ? s / n : null; }); }
+function pctl(a, p){ const s = a.filter(v => v != null && isFinite(v)).sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.max(0, Math.floor(p * (s.length - 1))))] : null; }
+function tsChart(el, t, pans){
+  if(!el || !pans.length) return;
+  const W = Math.max(280, el.clientWidth), PH = 78, HD = 18, GAP = 12, m = {l:40, r:12, b:22}, H = pans.length * (HD + PH + GAP) + m.b, x0 = t[0], x1 = t[t.length - 1] || 1;
+  const X = v => m.l + (v - x0) / ((x1 - x0) || 1) * (W - m.l - m.r);
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráficas de la sesión">`;
+  pans.forEach((p, i) => {
+    const btop = i * (HD + PH + GAP), top = btop + HD, lo0 = pctl(p.vals, 0.01), hi0 = pctl(p.vals, 0.99); if(lo0 == null) return;
+    const pad = (hi0 - lo0) * 0.08 || 1, lo = p.zero ? Math.min(0, lo0) : lo0 - pad, hi = hi0 + pad;
+    p.Y = v => top + (p.inv ? (v - lo) / (hi - lo) : 1 - (v - lo) / (hi - lo)) * PH; p.top = top;
+    s += `<line class="grid-l" x1="${m.l}" x2="${W - m.r}" y1="${top + PH}" y2="${top + PH}"/>`;
+    const tk = p.tick || (v => fmt(v, 0));
+    s += `<text class="ax" x="${m.l - 6}" y="${top + 9}" text-anchor="end">${tk(p.inv ? lo0 : hi0)}</text><text class="ax" x="${m.l - 6}" y="${top + PH}" text-anchor="end">${tk(p.inv ? hi0 : lo0)}</text>`;
+    let d = '', on = false; p.vals.forEach((v, j) => { if(v == null || t[j] == null){ on = false; return; } const yy = clamp(p.Y(v), top, top + PH); d += (on ? 'L' : 'M') + X(t[j]).toFixed(1) + ',' + yy.toFixed(1); on = true; });
+    if(p.area){ const pts = p.vals.map((v, j) => v != null && t[j] != null ? [X(t[j]), clamp(p.Y(v), top, top + PH)] : null).filter(Boolean);
+      if(pts.length > 1) s += `<path d="M${pts[0][0]},${top + PH}${pts.map(q => 'L' + q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('')}L${pts[pts.length - 1][0]},${top + PH}Z" fill="${p.color}" fill-opacity=".18"/>`; }
+    s += `<path d="${d}" fill="none" stroke="${p.color}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    s += `<text class="tsc-n" x="${m.l}" y="${btop + 12}"><tspan class="tsc-b">${p.name}</tspan>${p.avg != null ? ` · media ${p.fmt(p.avg)}` : ''}</text>`;
+  });
+  const span = (x1 - x0) / 60, stepM = span > 240 ? 60 : span > 120 ? 30 : span > 50 ? 15 : span > 20 ? 5 : 2;
+  for(let mn = 0; mn <= span; mn += stepM){ const x = X(x0 + mn * 60); s += `<text class="ax" x="${x}" y="${H - 6}" text-anchor="${mn === 0 ? 'start' : 'middle'}">${mn >= 60 ? Math.floor(mn / 60) + ':' + String(mn % 60).padStart(2, '0') : mn + "'"}</text>`; }
+  s += `<line class="xh" y1="0" y2="${H - m.b}" style="display:none"/><g class="hd"></g><rect class="hit" x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H - m.b}" fill="transparent"/></svg>`;
+  el.innerHTML = s;
+  const svg = el.querySelector('svg'), xh = svg.querySelector('.xh'), hd = svg.querySelector('.hd');
+  const move = ev => { const r = svg.getBoundingClientRect(), v = x0 + (ev.clientX - r.left - m.l) / (W - m.l - m.r) * (x1 - x0);
+    let bi = 0, bd = Infinity; t.forEach((x, i) => { if(x == null) return; const dd = Math.abs(x - v); if(dd < bd){ bd = dd; bi = i; } });
+    const cx = X(t[bi]); xh.setAttribute('x1', cx); xh.setAttribute('x2', cx); xh.style.display = '';
+    let dots = '', rows = ''; pans.forEach(p => { const y = p.vals[bi]; if(y == null || !p.Y) return; dots += `<circle cx="${cx}" cy="${clamp(p.Y(y), p.top, p.top + PH)}" r="4" fill="${p.color}" stroke="#0a1220" stroke-width="2"/>`; rows += `<div class="tt-r"><i style="background:${p.color}"></i>${p.name}<b>${p.fmt(y)}</b></div>`; });
+    hd.innerHTML = dots; showTip(`<div class="tt-h">${fmtMin((t[bi] - x0) / 60)}${pans.dist && pans.dist[bi] ? ' · ' + fmt(pans.dist[bi] / 1000, 2) + ' km' : ''}</div>${rows}`, ev.clientX, ev.clientY); };
+  const hit = svg.querySelector('.hit'); hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { xh.style.display = 'none'; hd.innerHTML = ''; hideTip(); });
+}
+function streamPanels(w, o){
+  const S_ = o.s || {}, n = Math.max(...Object.values(S_).map(a => a.length)), t = S_.t || Array.from({length:n}, (_, i) => i * ((w.min || 60) * 60 / n));
+  const sp = w.sport, pans = [], avg = a => { const v = a.filter(x => x != null && x > 0); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; };
+  if(S_.hr) pans.push({name:'FC', color:'#eb6263', vals:S_.hr.map(v => v > 30 ? v : null), fmt: v => Math.round(v) + ' lpm'});
+  if(S_.v){ const vv = smooth(S_.v.map(v => v > 0.4 ? v : null), 3);
+    if(sp === 'car') pans.push({name:'Ritmo', color:'#00a888', inv:true, vals:vv.map(v => v > 1.2 ? 1000 / v : null), fmt: v => mmss(v) + ' /km', tick:mmss});
+    else if(sp === 'nat') pans.push({name:'Ritmo', color:'#338ced', inv:true, vals:vv.map(v => v > 0.3 ? 100 / v : null), fmt: v => mmss(v) + ' /100 m', tick:mmss});
+    else pans.push({name:'Velocidad', color:'#338ced', vals:vv.map(v => v != null ? v * 3.6 : null), fmt: v => fmt(v, 1) + ' km/h'}); }
+  if(S_.pw) pans.push({name:'Potencia', color:'#e76624', vals:smooth(S_.pw.map(v => v != null && v >= 0 ? v : null), 3), fmt: v => Math.round(v) + ' W', zero:true});
+  if(S_.alt) pans.push({name:'Altitud', color:'#6f7c95', area:true, vals:S_.alt, fmt: v => Math.round(v) + ' m'});
+  if(S_.cad) pans.push({name:'Cadencia', color:'#9887ef', vals:S_.cad.map(v => v > 10 ? v : null), fmt: v => Math.round(v) + (sp === 'car' ? ' ppm' : ' rpm')});
+  pans.forEach(p => { p.avg = avg(p.vals); }); pans.dist = S_.d;
+  return {t, pans};
+}
+function lapsTable(w, laps){
+  if(!laps || laps.length < 2) return '';
+  const sp = w.sport, has = k => laps.some(l => l[k] != null);
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Vuelta</th><th class="num">Tiempo</th>${has('dist') ? '<th class="num">Distancia</th>' : ''}${has('v') ? `<th class="num">${sp === 'bic' ? 'Velocidad' : 'Ritmo'}</th>` : ''}${has('hr') ? '<th class="num">FC media</th>' : ''}${has('hrMax') ? '<th class="num">FC máx</th>' : ''}${has('pw') ? '<th class="num">Potencia</th>' : ''}${has('cad') ? '<th class="num">Cadencia</th>' : ''}${has('up') ? '<th class="num">Desnivel</th>' : ''}</tr></thead>
+    <tbody>${laps.map((l, i) => `<tr><td>${i + 1}</td><td class="num strong">${l.dur ? fmtMin(l.dur / 60).replace(' min', "'") : '—'}</td>${has('dist') ? `<td class="num">${l.dist ? (sp === 'nat' ? fk(l.dist) + ' m' : fmt(l.dist / 1000, 2) + ' km') : '—'}</td>` : ''}${has('v') ? `<td class="num">${spdTxt(l.v, sp)}</td>` : ''}${has('hr') ? `<td class="num">${l.hr ?? '—'}</td>` : ''}${has('hrMax') ? `<td class="num muted">${l.hrMax ?? '—'}</td>` : ''}${has('pw') ? `<td class="num">${l.pw != null ? l.pw + ' W' : '—'}</td>` : ''}${has('cad') ? `<td class="num">${l.cad ?? '—'}</td>` : ''}${has('up') ? `<td class="num">${l.up != null ? '+' + l.up + ' m' : '—'}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+}
+function zonesFull(w){
+  const z = w.hz; if(!Array.isArray(z) || !z.some(v => v > 0)) return '';
+  const tot = z.reduce((a, v) => a + (+v || 0), 0), seven = w.hzm !== 'g5' && (S.profile.tpZones || 7) === 7 && z.length > 5;
+  const lab = seven ? ['Z1', 'Z2', 'Z3', 'Z4', 'Z5a', 'Z5b', 'Z5c'] : ['Z1', 'Z2', 'Z3', 'Z4', 'Z5', 'Z6', 'Z7'];
+  const col = i => ['#338ced', '#00a888', '#e3c84b', '#f18a59', '#eb6263', '#d14b6a', '#9b3b62'][i] || '#9b3b62';
+  const z3 = zones3(w), s3 = z3 ? z3.reduce((a, v) => a + v, 0) : 0;
+  return `<div class="wz">${z.map((v, i) => v > 0 || i < 5 ? `<div class="wz-r"><span>${lab[i] || 'Z' + (i + 1)}</span><div class="pbar thin"><i style="width:${tot ? v / tot * 100 : 0}%;background:${col(i)}"></i></div><b>${fmtMin(v)}</b><span class="muted">${tot ? Math.round(v / tot * 100) : 0} %</span></div>` : '').join('')}</div>
+    ${z3 && s3 ? `<p class="muted" style="font-size:13px;margin:8px 0 0">Suave ${Math.round(z3[0] / s3 * 100)} % · moderado ${Math.round(z3[1] / s3 * 100)} % · intenso ${Math.round(z3[2] / s3 * 100)} %.</p>` : ''}`;
+}
+function similarOf(w){
+  const lo = (w.min || 0) * 0.65, hi = (w.min || 0) * 1.35;
+  return S.workouts.filter(x => x.id !== w.id && x.sport === w.sport && x.min >= lo && x.min <= hi && x.date <= w.date && diffD(x.date, w.date) <= 180);
+}
+function compareBlock(w){
+  const sim = similarOf(w); if(sim.length < 2 || w.sport === 'fue') return '';
+  const av = f => { const v = sim.map(f).filter(x => x != null && isFinite(x) && x > 0); return v.length >= 2 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const sp = w.sport, v0 = avgSpeed(w), vA = av(avgSpeed), hrA = av(x => x.hr), tA = av(wTSS), pwA = sp === 'bic' ? av(x => pn(x.pw)) : null;
+  const byPw = sp === 'bic' && pn(w.pw) && w.hr && sim.filter(x => pn(x.pw) && x.hr).length >= 2;   // misma medida en todas: vatios o velocidad por latido
+  const ef = x => { if(!x.hr) return null; if(byPw) return pn(x.pw) ? pn(x.pw) / x.hr : null; const v = avgSpeed(x); return v ? v * 60 / x.hr : null; }, efA = av(ef), ef0 = ef(w);
+  const row = (n, a, b, better) => a == null || b == null ? '' : `<div class="cmp-r"><span>${n}</span><b>${a}</b><span class="muted">${b} de media</span>${better != null ? `<i class="${better ? 'good' : 'warn'}">${ic(better ? 'arrup' : 'arrdn', 'sm')}</i>` : '<i></i>'}</div>`;
+  let ins = '';
+  if(efA && ef0){ const d = (ef0 / efA - 1) * 100; ins = `<p style="margin:10px 0 0;font-size:13.5px">${Math.abs(d) < 2 ? 'Eficiencia aeróbica en tu línea habitual' : d > 0 ? `<span class="good">Eficiencia aeróbica un ${fk(d)} % mejor</span> que tu media en sesiones parecidas` : `<span class="warn">Eficiencia aeróbica un ${fk(-d)} % peor</span> que tu media: puede ser fatiga, calor o un terreno más duro`}. <span class="muted">${byPw ? 'Vatios' : 'Metros por minuto'} por latido.</span></p>`; }
+  return `<div class="cmp">${row('Duración', fmtMin(w.min), fmtMin(av(x => x.min)))}${v0 && vA ? row(sp === 'bic' ? 'Velocidad' : 'Ritmo', spdTxt(v0, sp), spdTxt(vA, sp), v0 > vA * 1.01 ? true : v0 < vA * 0.99 ? false : null) : ''}${w.hr && hrA ? row('FC media', w.hr + ' lpm', fk(hrA) + ' lpm', null) : ''}${pn(w.pw) && pwA ? row('Potencia', pn(w.pw) + ' W', fk(pwA) + ' W', pn(w.pw) > pwA * 1.01 ? true : pn(w.pw) < pwA * 0.99 ? false : null) : ''}${row('Carga', fk(wTSS(w)) + ' TSS', fk(tA) + ' TSS', null)}</div>${ins}<p class="muted" style="font-size:12.5px;margin:6px 0 0">${sim.length} sesiones de ${SPN(w.sport)} de duración parecida en los últimos 6 meses.</p>`;
+}
+function exBlock(w){
+  const ex = (w.ex || []).filter(e => e.n); if(!ex.length) return '';
+  let vol = 0;
+  const rows = ex.map(e => { const s = pn(e.sets) || 1, r = pn(e.reps) || 0, kg = pn(e.kg) || 0, v = s * r * kg; vol += v; return `<tr><td>${esc(e.n)}</td><td class="num">${s} × ${r || '—'}</td><td class="num">${kg ? fmt(kg, 1) + ' kg' : '—'}</td><td class="num">${v ? fk(v) + ' kg' : '—'}</td><td class="num muted">${kg && r ? fk(kg * (1 + r / 30)) + ' kg' : '—'}</td></tr>`; }).join('');
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ejercicio</th><th class="num">Series × reps</th><th class="num">Peso</th><th class="num">Volumen</th><th class="num">1RM est.</th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted" style="font-size:13px;margin:8px 0 0">Volumen total <b style="color:var(--ink)">${fk(vol)} kg</b>.</p>`;
+}
+function openWoDetail(id){
+  const w = S.workouts.find(x => x.id === id); if(!w) return;
+  const sp = SPORTS[w.sport] || SPORTS.otr, D = w.det || {}, kg = latestWeight(w.date) || S.profile.refWeight || 80, gid = garminIdOf(w), K = [];
+  const k = (h, v, s) => { if(v != null && v !== '') K.push(`<div class="lk"><div class="kpi-h">${h}</div><div class="lk-v">${v}</div><div class="kpi-d"><span class="muted">${s || ''}</span></div></div>`); };
+  const v = avgSpeed(w);
+  k('Duración', fmtMin(w.min).replace(' h ', '<small>h</small> ').replace(' min', '<small>min</small>'), D.el && D.el / 60 > (w.min || 0) + 1 ? `${fmtMin(D.el / 60)} con paradas` : w.planMin ? `${fmtMin(w.planMin)} planificadas` : '');
+  if(w.km) k('Distancia', distStr(w).replace(' km', '<small>km</small>').replace(' m', '<small>m</small>'), D.laps ? D.laps + ' vueltas' : '');
+  if(v) k(w.sport === 'bic' || w.sport === 'otr' ? 'Velocidad media' : 'Ritmo medio', spdTxt(v, w.sport).replace(/ (\/.*|km\/h)$/, '<small>$1</small>'), D.vMax ? 'máx ' + spdTxt(D.vMax, w.sport) : '');
+  if(w.hr) k('FC media', w.hr + '<small>lpm</small>', D.hrMax ? 'máx ' + D.hrMax + ' lpm' : '');
+  if(pn(w.pw)) k('Potencia media', pn(w.pw) + '<small>W</small>', [D.np ? 'NP ' + D.np + ' W' : '', fmt(pn(w.pw) / kg, 2) + ' W/kg', D.pwMax ? 'máx ' + D.pwMax + ' W' : ''].filter(Boolean).join(' · '));
+  k('Carga', fk(wTSS(w)) + '<small>TSS</small>', (pn(w.tss) ? '' : 'estimada') + (pn(w.if) || D.if ? (pn(w.tss) ? '' : ' · ') + 'IF ' + fmt(pn(w.if) || D.if, 2) : ''));
+  if(D.te) k('Efecto del entreno', fmt(D.te, 1) + '<small>aeróbico</small>', [D.ane ? fmt(D.ane, 1) + ' anaeróbico' : '', D.teLabel ? TE_ES[D.teLabel] || '' : ''].filter(Boolean).join(' · '));
+  if(D.cad) k('Cadencia', D.cad + `<small>${w.sport === 'car' ? 'ppm' : 'rpm'}</small>`, '');
+  if(D.up) k('Desnivel', '+' + fk(D.up) + '<small>m</small>', D.dn ? '−' + fk(D.dn) + ' m' : '');
+  if(w.kcal) k('Energía', fk(w.kcal) + '<small>kcal</small>', '');
+  if(D.sweat) k('Sudor estimado', fmt(D.sweat / 1000, 2) + '<small>L</small>', w.min ? fmt(D.sweat / 1000 / (w.min / 60), 2) + ' L/h según Garmin' : '');
+  if(D.tmin != null || D.tmax != null) k('Temperatura', (D.tmin != null && D.tmax != null && D.tmin !== D.tmax ? D.tmin + '–' + D.tmax : (D.tmax ?? D.tmin)) + '<small>°C</small>', '');
+  if(D.swolf) k('SWOLF', D.swolf, D.lengths ? D.lengths + ' largos' + (D.pool ? ' de ' + fk(D.pool) + ' m' : '') : '');
+  if(D.gct) k('Contacto con el suelo', D.gct + '<small>ms</small>', [D.vo ? 'oscilación ' + fmt(D.vo, 1) + ' cm' : '', D.stride ? 'zancada ' + fk(D.stride) + ' cm' : ''].filter(Boolean).join(' · '));
+  if(D.bb) k('Body Battery', sgn(D.bb, 0), 'en la sesión');
+  if(w.rpe) k('Esfuerzo percibido', w.rpe + '<small>/ 10</small>', '');
+  const pm = pmc(w.date, 2), pb = pm.length > 1 ? pm[0] : null, pa = pm[pm.length - 1], wk = weekStats(w.date), F = fuelPlan(w);
+  const entC = dayItems(w.date).filter(i => i.m === 'ent').reduce((a, i) => a + nut(FOOD_MAP.get(i.f), i.g).c, 0);
+  const sec = (t, body, extra) => body ? `<div class="wdd-s"><div class="sub-h">${t}${extra || ''}</div>${body}</div>` : '';
+  const src = w.src === 'tp' ? 'TrainingPeaks' : w.src === 'garmin' ? 'Garmin' : 'Registrada a mano';
+  let h = `<div class="wdd"><div class="wdd-h"><span class="sic" style="color:${sp.hex}">${ic(sp.icon, 'lg')}</span><div><b>${esc(w.title || sp.n)}</b><small>${cap(pISO(w.date).toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long', year:'numeric'}))}${w.time ? ' · ' + w.time : ''} · ${src}${gid && w.src !== 'garmin' ? ' + Garmin' : ''}</small></div></div>
+    <div class="lks">${K.join('')}</div>`;
+  h += `<div id="wdd-streams">${gid ? '<div class="muted" style="font-size:13px;padding:6px 0">Cargando gráficas y vueltas…</div>' : ''}</div>`;
+  h += sec('Zonas de frecuencia cardiaca', zonesFull(w));
+  const planTxt = [w.planMin ? `<p>Planificado <b>${fmtMin(w.planMin)}</b> · hecho <b>${fmtMin(w.min)}</b> (${Math.round(w.min / w.planMin * 100)} %)</p>` : '', w.desc ? `<p class="wdd-q">${esc(w.desc)}</p>` : '', w.coach ? `<p><b>Tu entrenador:</b> ${esc(w.coach)}</p>` : '', w.notes ? `<p><b>Tus notas:</b> ${esc(w.notes)}</p>` : ''].join('');
+  h += sec('Plan y comentarios', planTxt);
+  h += sec('Carga y forma', pa ? `<div class="cmp">${pb ? `<div class="cmp-r"><span>Forma al empezar</span><b>${sgn(pa.tsb, 0)}</b><span class="muted">${(formZone(pa.tsb, pb.ctl) || {t:''}).t}</span><i></i></div><div class="cmp-r"><span>Fitness</span><b>${fk(pb.ctl)} → ${fk(pa.ctl)}</b><span class="muted">${sgn(pa.ctl - pb.ctl, 1)} con el día</span><i></i></div><div class="cmp-r"><span>Fatiga</span><b>${fk(pb.atl)} → ${fk(pa.atl)}</b><span class="muted">${sgn(pa.atl - pb.atl, 1)}</span><i></i></div>` : ''}<div class="cmp-r"><span>De tu semana</span><b>${wk.tss ? Math.round(wTSS(w) / wk.tss * 100) : 0} %</b><span class="muted">de ${fk(wk.tss)} TSS</span><i></i></div></div>` : '');
+  h += sec('Frente a sesiones parecidas', compareBlock(w));
+  h += sec('Fuerza', exBlock(w));
+  if(w.sport !== 'fue') h += sec('Combustible', `<p>${F.during ? `Recomendado durante: <b>${F.during.lo}–${F.during.hi} g de hidratos por hora</b> (${F.during.tot[0]}–${F.during.tot[1]} g).` : 'Sesión corta: con agua bastaba.'}${entC ? ` Apuntaste <b>${fk(entC)} g</b> en «Entreno y snacks» ese día.` : ''}</p>${D.sweat && w.min ? `<p>Garmin estima que sudaste <b>${fmt(D.sweat / 1000, 2)} L</b> (${fmt(D.sweat / 1000 / (w.min / 60), 2)} L/h). Tu tasa ${sweatRate(w.sport).n ? 'medida' : 'estimada'} es ${fmt(sweatRate(w.sport).v, 2)} L/h.</p>` : ''}`);
+  h += '</div>';
+  openModal(h, {title:'Sesión', cls:'lg', foot:`<button class="btn" data-act="wo-detail-edit" data-id="${w.id}">${ic('edit', 'sm')} Editar</button><button class="btn pri" data-act="close-modal">Cerrar</button>`});
+  if(gid) loadStreams(gid).then(o => {
+    const el = $('#wdd-streams'); if(!el) return;
+    if(!o){ el.innerHTML = `<p class="muted" style="font-size:13px;margin:4px 0 0">No encuentro el detalle de esta sesión. Llega con el script de Garmin actualizado${typeof GH !== 'undefined' && GH ? ' (se sube a tu GitHub)' : ' en la carpeta «actividades» de tu carpeta Pulso'}.</p>`; return; }
+    const {t, pans} = streamPanels(w, o);
+    el.innerHTML = (pans.length ? `<div class="wdd-s"><div class="sub-h">Gráficas<span class="muted">pasa el dedo o el ratón por encima</span></div><div class="tsc" id="wdd-ts"></div></div>` : '') + (o.laps && o.laps.length > 1 ? `<div class="wdd-s"><div class="sub-h">Vueltas</div>${lapsTable(w, o.laps)}</div>` : '');
+    if(pans.length) tsChart($('#wdd-ts'), t, pans);
+  });
+}
+
+/* =====================================================================
    ACCIONES (delegación de eventos)
    ===================================================================== */
 const ACT = {
@@ -4086,6 +4270,8 @@ const ACT = {
   'w-range': el => { UI.wRange = +el.dataset.v; render(); },
   'wo-new': () => openWorkout(null),
   'wo-edit': el => openWorkout(el.dataset.id),
+  'wo-detail': el => openWoDetail(el.dataset.id),
+  'wo-detail-edit': el => { closeModal(); openWorkout(el.dataset.id); },
   'wo-del': el => { const u = snapshotUndo('Sesión eliminada'); S.workouts = S.workouts.filter(w => w.id !== el.dataset.id); save(); render(); u(); },
   'wo-filter': el => { UI.sport = el.dataset.v; UI.sessLimit = 12; render(); },
   'wo-more': () => { UI.sessLimit += 50; render(); },
