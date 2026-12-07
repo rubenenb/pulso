@@ -20,6 +20,28 @@ def icon(size, pad, rounded):
 icon(192, .2, True).save(WEB / 'icon-192.png'); icon(512, .2, True).save(WEB / 'icon-512.png')
 icon(512, .28, False).save(WEB / 'icon-maskable.png'); icon(180, .2, False).convert('RGB').save(WEB / 'apple-touch-icon.png')
 
+# Iconos de los accesos directos (mantener pulsado el icono de la app)
+def sc_icon(kind, size=96):
+    k = 4; S = size * k; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.24), fill=NAVY); c = S / 2; w = int(S * 0.075)
+    if kind == 'comida':
+        L = S * 0.22; d.line([(c - L, c), (c + L, c)], fill=AMBER, width=w); d.line([(c, c - L), (c, c + L)], fill=AMBER, width=w)
+    elif kind == 'peso':
+        r = S * 0.26; d.rounded_rectangle([c - r, c - r, c + r, c + r], radius=int(r * 0.45), outline=AMBER, width=w)
+        d.arc([c - r * 0.55, c - r * 0.75, c + r * 0.55, c + r * 0.35], 200, 340, fill=AMBER, width=w)
+    elif kind == 'dia':
+        r = S * 0.12; d.ellipse([c - r, c - r, c + r, c + r], outline=AMBER, width=w)
+        import math
+        for i in range(8):
+            a = i * math.pi / 4; d.line([(c + math.cos(a) * S * 0.2, c + math.sin(a) * S * 0.2), (c + math.cos(a) * S * 0.29, c + math.sin(a) * S * 0.29)], fill=AMBER, width=w)
+    elif kind == 'menu':
+        r = S * 0.25; d.rounded_rectangle([c - r, c - r * 0.8, c + r, c + r], radius=int(r * 0.25), outline=AMBER, width=w)
+        d.line([(c - r, c - r * 0.25), (c + r, c - r * 0.25)], fill=AMBER, width=w)
+        for x in (c - r * 0.45, c + r * 0.45): d.line([(x, c - r * 1.1), (x, c - r * 0.55)], fill=AMBER, width=w)
+    return im.resize((size, size), Image.LANCZOS)
+SHORTCUTS = [('comida', 'Añadir comida', 'Comida'), ('peso', 'Registrar peso', 'Peso'), ('dia', 'Tu día', 'Tu día'), ('menu', 'Menú de la semana', 'Menú')]
+for k, _, _ in SHORTCUTS: sc_icon(k).save(WEB / f'sc-{k}.png')
+
 html = (ROOT / 'dist' / 'Pulso Tracker.html').read_text('utf-8')
 ver = hashlib.sha1(html.encode()).hexdigest()[:10]
 head = '''<link rel="manifest" href="manifest.webmanifest">
@@ -43,11 +65,12 @@ html = html.replace('<title>', head + '<title>', 1).replace('</body>', reg + '</
     'background_color': '#0a1220', 'theme_color': '#0a1220', 'lang': 'es',
     'icons': [{'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
               {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
-              {'src': 'icon-maskable.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]
+              {'src': 'icon-maskable.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}],
+    'shortcuts': [{'name': n, 'short_name': sn, 'url': './?a=' + k, 'icons': [{'src': f'sc-{k}.png', 'sizes': '96x96', 'type': 'image/png'}]} for k, n, sn in SHORTCUTS]
 }, ensure_ascii=False, indent=1), 'utf-8')
 (WEB / 'sw.js').write_text('''// Pulso: funciona sin conexión. Versión ''' + ver + '''
 const CACHE = 'pulso-''' + ver + '''';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'sc-comida.png', 'sc-peso.png', 'sc-dia.png', 'sc-menu.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
