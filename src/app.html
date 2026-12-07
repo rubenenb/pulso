@@ -999,6 +999,7 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
   .ph-theme{display:inline-grid;position:absolute;top:18px;right:14px;width:36px;height:36px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
   .main{position:relative}
   .ph>div:first-child{padding-right:44px}
+  .ph>.ph-r{margin-right:46px}
   .look-g{grid-template-columns:minmax(0,1fr);gap:20px}
   .look-th{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -1168,6 +1169,58 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
 .wchip[data-act="plan-detail"]{cursor:pointer}
 @media (max-width:860px){.cc-bd{padding-left:0}.cc-tag{display:none}}
 .perio{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+/* v23 · pestañas por deporte */
+.sp-tabs{display:flex;gap:4px;padding:4px;margin:0 0 30px;background:rgb(var(--fgc) / .04);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:none}
+.sp-tabs::-webkit-scrollbar{display:none}
+.dist-go{cursor:pointer;border-radius:6px}
+.dist-go:hover b{color:var(--acc-ink)}
+.sp-tabs button{--c:var(--acc-ink);flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:0;border-radius:10px;background:transparent;color:var(--ink-2);font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.sp-tabs button .ic{color:var(--c);opacity:.85}
+.sp-tabs button:hover{background:rgb(var(--fgc) / .05);color:var(--ink)}
+.sp-tabs button.on{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--c),0 1px 2px rgba(0,0,0,.18)}
+.sp-tabs button.on .ic{opacity:1}
+.s4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+.s4>div{display:flex;flex-direction:column;gap:2px;padding:10px 0 0;border-top:1px solid var(--line)}
+.s4 span{font-size:12.5px;color:var(--ink-3)}
+.s4 b{font-family:var(--f-d);font-weight:500;font-size:22px;color:var(--ink)}
+.s4 small,.s4 .good,.s4 .warn,.s4 .muted{font-size:12px}
+.rec{display:flex;flex-direction:column}
+.rec-r{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "n d";column-gap:14px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:6px}
+.rec-r:first-child{border-top:0}
+.rec-r:hover{background:rgb(var(--fgc) / .04)}
+.rec-r span{grid-area:n;color:var(--ink-2);font-size:13.5px}
+.rec-r b{grid-area:v;text-align:right;font-family:var(--f-d);font-weight:500;font-size:19px;color:var(--ink)}
+.rec-r small{grid-area:d;text-align:right;color:var(--ink-3);font-size:11.5px}
+.zb{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 16px}
+.zb i{display:block;height:100%}
+.zl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px}
+.zl>div{display:grid;grid-template-columns:10px minmax(0,1fr);column-gap:8px;align-items:center}
+.zl i{width:10px;height:10px;border-radius:3px}
+.zl span{font-size:12.5px;color:var(--ink-2)}
+.zl b{grid-column:2;font-family:var(--f-d);font-weight:500;font-size:22px;color:var(--ink)}
+.zl small{grid-column:2;color:var(--ink-3);font-size:12px}
+.zw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;height:128px;align-items:end}
+.zw-c{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.zw-b{width:100%;max-width:30px;display:flex;flex-direction:column;gap:2px;border-radius:4px 4px 0 0;overflow:hidden;min-height:2px;background:var(--track)}
+.zw-b i{display:block;min-height:2px}
+.zw-c span{font-size:11px;color:var(--ink-3)}
+.mg{display:flex;flex-direction:column;gap:12px}
+.mg-r{display:grid;grid-template-columns:76px minmax(0,1fr) 28px;gap:12px;align-items:center;font-size:13.5px;color:var(--ink-2)}
+.mg-r b{text-align:right;color:var(--ink);font-weight:600}
+.tbl.gp td{vertical-align:top}
+.tbl.gp td:nth-child(2){white-space:nowrap}
+.gp-up{color:var(--good)}
+.gp-warn{color:var(--warn)}
+.gp-same{color:var(--ink)}
+@media (max-width:760px){
+  .sp-tabs{margin:0 -4px 22px}
+  .sp-tabs{gap:2px;padding:3px;overflow:visible}
+  .sp-tabs button{flex:1 1 0;min-width:0;flex-direction:column;padding:8px 2px 7px;font-size:11.5px;gap:4px;border-radius:9px}
+  .sp-tabs button .ic{width:18px;height:18px}
+  .zl b{font-size:19px}
+  .s4 b{font-size:19px}
+}
+
 </style>
 </head>
 <body>
@@ -2001,7 +2054,7 @@ function snapshotUndo(msg){ const snap = JSON.stringify(S); return () => toast(m
    ===================================================================== */
 const NAV = [['inicio','Inicio','home','Inicio'],['dieta','Dieta','food','Dieta'],['alimentos','Alimentos','db','Alim.'],['cuerpo','Cuerpo','body','Cuerpo'],['entreno','Entreno','act','Entreno'],['recuperacion','Recuperación','moon','Recup.'],['semana','Semana','calendar','Semana'],['ajustes','Ajustes','set','Ajustes']];
 let ROUTE = 'inicio', CUR = todayISO(), AFTER = null, LAST_W = 0;
-const UI = {dietTab:'diario', mnOff:0, mnDay:null, ckEdit:false, recRange:30, wRange:90, ftQ:'', ftCat:'all', ftSort:'n', ftDir:1, foodTab:'db', sport:'all', sessLimit:8};
+const UI = {dietTab:'diario', mnOff:0, mnDay:null, ckEdit:false, recRange:30, wRange:90, ftQ:'', ftCat:'all', ftSort:'n', ftDir:1, foodTab:'db', sport:'all', sessLimit:8, trTab:(() => { try{ return sessionStorage.getItem('pulso.trTab') || 'all'; }catch(e){ return 'all'; } })()};
 function sideFoot(){
   const el = $('#side-foot'); if(!el) return;
   const a = backupAge();
@@ -2537,7 +2590,8 @@ function pgEntreno(){
   const c28 = pm.length > 28 && pl ? pl.ctl - pm[pm.length-29].ctl : null;
   const km = s => wk.by[s].km;
   const hm = m => { m = Math.round(m||0); const hh = Math.floor(m/60), mm = m % 60; return hh ? `${hh}<small class="u">h</small>${String(mm).padStart(2,'0')}` : `${mm}<small>min</small>`; };
-  let h = pageHead('Entreno', 'Semana del ' + shortDate(wk.ws) + ' al ' + shortDate(wk.we), `<button class="btn pri" data-act="wo-new">${ic('plus','sm')} Nueva sesión</button>`);
+  let h = pageHead('Entreno', 'Semana del ' + shortDate(wk.ws) + ' al ' + shortDate(wk.we), `<button class="btn pri" data-act="wo-new">${ic('plus','sm')} Nueva sesión</button>`) + spTabs();
+  if(UI.trTab && UI.trTab !== 'all' && SPORTS[UI.trTab]){ const P = sportPage(UI.trTab, d); return {html:h + P.html, after:P.after}; }
   h += `<section class="lead">
     <div class="lead-l">
       <div class="lead-k">Entrenado esta semana</div>
@@ -2547,9 +2601,9 @@ function pgEntreno(){
       <div style="max-width:460px;margin-top:8px">${weekSportBar(wk)}</div>
     </div>
     <div class="lead-r"><div class="sub-h">Distancias de la semana</div><div class="dists">
-      <div><span style="color:${SPORTS.nat.hex}">${ic('swim')}</span><span>Natación</span><b>${fmt(km('nat')*1000)} m</b></div>
-      <div><span style="color:${SPORTS.bic.hex}">${ic('bike')}</span><span>Ciclismo</span><b>${fmt(km('bic'),1)} km</b></div>
-      <div><span style="color:${SPORTS.car.hex}">${ic('run')}</span><span>Carrera</span><b>${fmt(km('car'),1)} km</b></div></div></div></section>`;
+      <div class="dist-go" data-act="tr-tab" data-v="nat" title="Ver estadísticas"><span style="color:${SPORTS.nat.hex}">${ic('swim')}</span><span>Natación</span><b>${fmt(km('nat')*1000)} m</b></div>
+      <div class="dist-go" data-act="tr-tab" data-v="bic" title="Ver estadísticas"><span style="color:${SPORTS.bic.hex}">${ic('bike')}</span><span>Ciclismo</span><b>${fmt(km('bic'),1)} km</b></div>
+      <div class="dist-go" data-act="tr-tab" data-v="car" title="Ver estadísticas"><span style="color:${SPORTS.car.hex}">${ic('run')}</span><span>Carrera</span><b>${fmt(km('car'),1)} km</b></div></div></div></section>`;
   h += `<div class="grid kpis">
     <div class="card kpi"><div class="kpi-h">Fitness · CTL ${info('Carga media de los últimos 42 días. Sube despacio cuando entrenas con constancia: es tu base aeróbica.')}</div><div class="kpi-v">${pl ? fk(pl.ctl) : '—'}</div><div class="kpi-d">${c28 != null ? `<span class="${c28 > 0.5 ? 'good' : c28 < -0.5 ? 'bad' : 'muted'}">${sgn(c28,0)}</span><span class="muted">en 4 semanas</span>` : ''}</div><div class="kpi-spark">${spark(pm.slice(-45).map(p => p.ctl), '#338ced')}</div></div>
     <div class="card kpi"><div class="kpi-h">Fatiga · ATL ${info('Carga media de los últimos 7 días. Cuando supera con mucho al fitness, la forma (TSB) baja.')}</div><div class="kpi-v">${pl ? fk(pl.atl) : '—'}</div><div class="kpi-d muted">${pl && pl.ctl ? 'ATL/CTL ' + fmt(pl.atl/pl.ctl, 2) : ''}</div><div class="kpi-spark">${spark(pm.slice(-45).map(p => p.atl), '#e76624')}</div></div>
@@ -5594,9 +5648,9 @@ function openPlanDetail(id){
   openModal(`<div class="pd-hd">${planHead(p)}</div>${planBody(p)}`, {title:'Sesión planificada', cls:'lg', foot:`<button class="btn pri" data-act="close-modal">Cerrar</button>`});
 }
 // Tarjeta en Entreno: lo que te ha puesto tu entrenador para los próximos días
-function coachCard(d){
-  const list = []; for(let i = 0; i < 8; i++){ const x = addD(d, i); planOn(x).forEach(p => list.push(p)); }
-  if(!list.length) return S.plan.length ? '' : `<div class="card sec"><h2><span class="h2l">Indicaciones de tu entrenador</span></h2><p class="muted" style="margin:0">Importa el «Workout Summary» de TrainingPeaks (Recuperación → Importar) y aquí verás cada sesión con su descripción y los comentarios de tu entrenador.</p></div>`;
+function coachCard(d, sp){
+  const list = []; for(let i = 0; i < 8; i++){ const x = addD(d, i); planOn(x).forEach(p => { if(!sp || p.sport === sp) list.push(p); }); }
+  if(!list.length) return S.plan.length || sp ? '' : `<div class="card sec"><h2><span class="h2l">Indicaciones de tu entrenador</span></h2><p class="muted" style="margin:0">Importa el «Workout Summary» de TrainingPeaks (Recuperación → Importar) y aquí verás cada sesión con su descripción y los comentarios de tu entrenador.</p></div>`;
   const anyTxt = list.some(p => (p.desc || '').trim() || (p.coach || '').trim());
   return `<div class="card sec"><h2><span class="h2l">Indicaciones de tu entrenador</span><span class="h2r muted">Próximos 7 días${anyTxt ? '' : ' · sin comentarios'}</span></h2>
     <div class="cc-l">${list.map((p, i) => `<details class="cc-it" ${i === 0 && p.date === d ? 'open' : ''}><summary>${planHead(p)}${(p.coach || '').trim() ? `<span class="cc-tag">${ic('info','sm')} Comentarios</span>` : ''}<span class="cc-ch">${ic('right','sm')}</span></summary><div class="cc-bd">${planBody(p)}</div></details>`).join('')}</div></div>`;
@@ -5629,6 +5683,214 @@ function speedNudge(){
   const ws = wsCached(), wr = weeklyRate(ws), last = ws[ws.length - 1]; if(wr == null || !last) return '';
   if(wr > -0.012 * last.tr) return '';
   return `<div class="nudge">${ic('alert')}<div>Estás bajando <b>${fmt(-wr, 2)} kg/semana</b>, más del 1 % de tu peso. A ese ritmo es fácil perder músculo y rendimiento: ${P.under ? 'quita el margen de «un poco por debajo»' : 'sube un poco las calorías'} durante una o dos semanas.</div>${P.under ? '<button class="btn sm" data-act="under-off">Quitar el margen</button>' : ''}</div>`;
+}
+
+/* =====================================================================
+   v23 · ENTRENO POR DEPORTE: pestañas Carrera · Bici · Natación · Gimnasio
+   con su volumen, ritmo/potencia, eficiencia, zonas, marcas y plan
+   ===================================================================== */
+const SP_TABS = [['all', 'General', 'home'], ['car', 'Carrera', 'run'], ['bic', 'Bici', 'bike'], ['nat', 'Natación', 'swim'], ['fue', 'Gimnasio', 'dumbbell']];
+function spTabs(){
+  const t = UI.trTab || 'all';
+  return `<div class="sp-tabs" role="tablist">${SP_TABS.map(([k, n, icn]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? 'on' : ''}" data-act="tr-tab" data-v="${k}" ${k !== 'all' ? `style="--c:${SPORTS[k].hex}"` : ''}>${ic(icn, 'sm')}<span>${n}</span></button>`).join('')}</div>`;
+}
+const tonnage = w => (w.ex || []).reduce((a, e) => a + (pn(e.sets) || 1) * (pn(e.reps) || 0) * (pn(e.kg) || 0), 0);
+const setsOf = w => (w.ex || []).reduce((a, e) => a + (pn(e.sets) || 1), 0);
+const wTime = w => (w.det && w.det.mov) || (w.min || 0) * 60;                      // segundos en movimiento
+const secKm = w => +w.km > 0 && w.min ? wTime(w) / +w.km : null;                    // s/km
+const pwOf = w => pn(w.det && w.det.np) || pn(w.pw) || null;
+let effPw = false;
+function effOf(sp, w){
+  if(!(w.hr > 0)) return null;
+  if(sp === 'bic' && effPw){ const p = pwOf(w); return p ? p / w.hr : null; }
+  const s = secKm(w); return s ? (1000 / s * 60) / w.hr : null;                    // metros por minuto por latido
+}
+const upTot = L => L.reduce((a, w) => a + (pn(w.det && w.det.up) || 0), 0);
+const upTxt = L => upTot(L) ? fk(upTot(L)) + '<small>m+</small>' : '—';
+const upSub = L => upTot(L) ? `<span class="muted">${fk(upTot(L) / 4)} m+ por semana</span>` : '<span class="muted">Llega con Garmin</span>';
+const spVol = (sp, L) => sp === 'fue' ? L.reduce((a, w) => a + tonnage(w), 0) : L.reduce((a, w) => a + (+w.km || 0), 0);
+const spVolTxt = (sp, v) => sp === 'nat' ? fk(v * 1000) + ' m' : sp === 'fue' ? fk(v) + ' kg' : fmt(v, 1) + ' km';
+const spVolBig = (sp, v) => sp === 'nat' ? `${fk(v * 1000)}<small>m</small>` : sp === 'fue' ? `${fk(v)}<small>kg</small>` : `${fmt(v, 1)}<small>km</small>`;
+function paceTxt(sp, s){ if(!(s > 0)) return '—'; return sp === 'car' ? mmss(s) + ' /km' : sp === 'nat' ? mmss(s / 10) + ' /100 m' : fmt(3600 / s, 1) + ' km/h'; }
+const avgPace = L => { const k = L.reduce((a, w) => a + (secKm(w) ? +w.km : 0), 0), t = L.reduce((a, w) => a + (secKm(w) ? wTime(w) : 0), 0); return k ? t / k : null; };
+const mean = a => { a = a.filter(v => v != null && isFinite(v)); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; };
+function chgPill(v, good, txt){ if(v == null || !isFinite(v)) return ''; return `<span class="${good == null ? 'muted' : good ? 'good' : 'warn'}">${txt}</span>`; }
+
+/* ---- Gimnasio: grupos musculares y progresión ---- */
+const MUSCLE = [['Piernas', /sentadilla|zancada|prensa|peso muerto|hip thrust|gemelo|cuadri|femoral|step|bulgara|búlgara|split/], ['Espalda', /dominada|remo|jal[oó]n|pull|face pull/], ['Pecho', /press banca|press inclinado|fondos|aperturas|flexiones|pecho/], ['Hombro', /press militar|elevacion|elevación|hombro|arnold/], ['Brazos', /curl|tr[ií]ceps|b[ií]ceps|martillo/], ['Core', /plancha|core|abdominal|pallof|rueda|dead bug|crunch|russian|hollow|bird/]];
+const muscleOf = n => { const t = norm(n); const m = MUSCLE.find(([, rx]) => rx.test(t)); return m ? m[0] : 'Otros'; };
+function gymHistory(){
+  const by = {};
+  for(const w of S.workouts.filter(w => w.sport === 'fue').sort((a, b) => a.date < b.date ? -1 : 1)) for(const e of (w.ex || [])){
+    const kg = pn(e.kg) || 0, reps = pn(e.reps) || 0, sets = pn(e.sets) || 1; if(!e.n || !reps) continue;
+    const k = norm(e.n).trim(), H = by[k] ||= {n:e.n, ss:[]}, last = H.ss[H.ss.length - 1];
+    if(last && last.d === w.date){ if(kg > last.kg || (kg === last.kg && reps > last.reps)) Object.assign(last, {kg, reps, sets}); }
+    else H.ss.push({d:w.date, kg, reps, sets, wid:w.id});
+  }
+  return Object.values(by);
+}
+function nextLoad(H){
+  const ss = H.ss, L = ss[ss.length - 1], P = ss[ss.length - 2], t = norm(H.n);
+  const inc = /sentadilla|peso muerto|prensa|hip thrust/.test(t) ? 5 : /mancuerna|lateral|curl|tr[ií]ceps|face|elevaci/.test(t) ? 2 : 2.5;
+  if(!L.kg && /plancha|isom|hollow|wall sit|sentadilla isom|puente|bird|dead bug|pallof/.test(t)) return {t:`${L.sets}×${L.reps + 5} s`, why:'Isométrico: suma 5 segundos o pasa a una variante más difícil.', c:'up'};
+  if(!L.kg) return {t:`${L.sets}×${L.reps + 1} (una rep más)`, why:'Sin peso: progresa en repeticiones.', c:'up'};
+  const stall = ss.length >= 3 && ss.slice(-3).every(x => x.kg === L.kg && x.reps <= ss[ss.length - 3].reps);
+  if(stall) return {t:`${L.sets + 1}×${L.reps} a ${fmt(L.kg, 1)} kg`, why:'Tres sesiones igual: suma una serie o haz una semana de descarga.', c:'warn'};
+  if(!P) return {t:`${L.sets}×${L.reps + 1} a ${fmt(L.kg, 1)} kg`, why:'Repite el peso y busca una rep más.', c:'same'};
+  if(L.kg > P.kg) return {t:`${L.sets}×${L.reps + 1} a ${fmt(L.kg, 1)} kg`, why:'Acabas de subir de peso: consolida con una rep más.', c:'same'};
+  if(L.kg === P.kg && L.reps >= P.reps) return {t:`${L.sets}×${L.reps} a ${fmt(L.kg + inc, 1)} kg`, why:`Hiciste las mismas reps o más: sube ${fmt(inc, 1)} kg.`, c:'up'};
+  if(L.kg === P.kg) return {t:`${L.sets}×${P.reps} a ${fmt(L.kg, 1)} kg`, why:'Te costó más que la vez anterior: repite el peso.', c:'same'};
+  return {t:`${L.sets}×${L.reps} a ${fmt(P.kg, 1)} kg`, why:'Bajaste de peso la última vez: vuelve al anterior si te ves bien.', c:'same'};
+}
+function gymCards(d){
+  const Hs = gymHistory().filter(H => diffD(H.ss[H.ss.length - 1].d, d) <= 60).sort((a, b) => b.ss[b.ss.length - 1].d.localeCompare(a.ss[a.ss.length - 1].d));
+  const prog = Hs.length ? `<div class="tbl-wrap" style="max-height:none"><table class="tbl gp"><thead><tr><th>Ejercicio</th><th>Última vez</th><th>Próxima sesión</th></tr></thead><tbody>${Hs.map(H => { const L = H.ss[H.ss.length - 1], N = nextLoad(H);
+      return `<tr><td>${esc(H.n)}<div class="muted" style="font-size:12px">${muscleOf(H.n)}</div></td><td>${L.sets}×${L.reps}${L.kg ? ' a ' + fmt(L.kg, 1) + ' kg' : ''}<div class="muted" style="font-size:12px">${shortDate(L.d)}</div></td><td><b class="gp-${N.c}">${N.t}</b><div class="muted" style="font-size:12px">${N.why}</div></td></tr>`; }).join('')}</tbody></table></div>`
+    : emptyBox('Registra sesiones de gimnasio con sus ejercicios (series × reps × kg) y te diré qué peso toca la próxima vez.');
+  const from = addD(d, -27), mg = {}; S.workouts.filter(w => w.sport === 'fue' && w.date >= from && w.date <= d).forEach(w => (w.ex || []).forEach(e => { if(e.n) mg[muscleOf(e.n)] = (mg[muscleOf(e.n)] || 0) + (pn(e.sets) || 1); }));
+  const mgs = Object.entries(mg).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...mgs.map(x => x[1]));
+  return `<div class="grid g-2-1"><div class="card"><h2><span class="h2l">Próxima sesión · cargas ${info('Progresión doble: si repites el peso con las mismas reps o más, sube el peso; si acabas de subir, consolida con una rep más; si te estancas tres sesiones, cambia el estímulo. Sube 5 kg en ejercicios grandes de pierna, 2,5 kg en barra y 2 kg en mancuernas.')}</span></h2>${prog}</div>
+    <div class="card"><h2><span class="h2l">Series por grupo · 4 semanas</span></h2>${mgs.length ? `<div class="mg">${mgs.map(([n, v]) => `<div class="mg-r"><span>${n}</span><div class="pbar"><i style="width:${v / mx * 100}%;background:${SPORTS.fue.hex}"></i></div><b>${v}</b></div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:12px 0 0">Unas 6–10 series por grupo a la semana bastan para un triatleta.</p>` : emptyBox('Sin ejercicios en las últimas 4 semanas.')}</div></div>
+    <div class="card"><h2><span class="h2l">Fuerza · mejores marcas ${info('1RM estimado con la fórmula de Epley: kg × (1 + reps / 30), con tu mejor serie de cada ejercicio.')}</span></h2>${prsTable()}</div>`;
+}
+
+/* ---- marcas por deporte ---- */
+function spRecords(sp, all){
+  const R = [], best = (L, f, cmp) => L.reduce((b, w) => { const v = f(w); return v != null && isFinite(v) && (b == null || cmp(v, b.v)) ? {v, w} : b; }, null);
+  const add = (n, r, txt) => { if(r) R.push({n, txt:txt(r.v), w:r.w}); };
+  const lo = (a, b) => a < b, hi = (a, b) => a > b;
+  if(sp === 'car'){
+    add('Tirada más larga', best(all, w => +w.km || null, hi), v => fmt(v, 1) + ' km');
+    [[5, '5 km o más'], [10, '10 km o más'], [21, 'Media o más']].forEach(([k, n]) => add('Mejor ritmo · ' + n, best(all.filter(w => +w.km >= k), secKm, lo), v => mmss(v) + ' /km'));
+    add('Más desnivel', best(all, w => pn(w.det && w.det.up) || null, hi), v => fk(v) + ' m+');
+  } else if(sp === 'bic'){
+    add('Salida más larga', best(all, w => +w.km || null, hi), v => fmt(v, 1) + ' km');
+    add('Más tiempo', best(all, w => w.min || null, hi), v => fmtMin(v));
+    add('Mejor potencia normalizada · 20 min o más', best(all.filter(w => w.min >= 20), w => pn(w.det && w.det.np) || null, hi), v => fk(v) + ' W');
+    add('Mejor potencia media · 1 h o más', best(all.filter(w => w.min >= 60), w => pn(w.pw) || null, hi), v => fk(v) + ' W');
+    add('Más desnivel', best(all, w => pn(w.det && w.det.up) || null, hi), v => fk(v) + ' m+');
+    add('Mejor velocidad media · 2 h o más', best(all.filter(w => w.min >= 120 && !/rodillo|zwift|indoor|virtual/i.test(w.title || '')), w => secKm(w) ? 3600 / secKm(w) : null, hi), v => fmt(v, 1) + ' km/h');
+    add('Más carga', best(all, w => wTSS(w) || null, hi), v => fk(v) + ' TSS');
+  } else if(sp === 'nat'){
+    add('Sesión más larga', best(all, w => +w.km || null, hi), v => fk(v * 1000) + ' m');
+    [[1, '1000 m o más'], [2, '2000 m o más']].forEach(([k, n]) => add('Mejor ritmo · ' + n, best(all.filter(w => +w.km >= k), secKm, lo), v => mmss(v / 10) + ' /100 m'));
+    add('Mejor SWOLF', best(all, w => pn(w.det && w.det.swolf) || null, lo), v => fk(v));
+  }
+  return R.length ? `<div class="rec">${R.map(r => `<div class="rec-r" data-act="wo-detail" data-id="${r.w.id}" title="Ver la sesión"><span>${r.n}</span><b>${r.txt}</b><small>${shortDate(r.w.date)}</small></div>`).join('')}</div>` : emptyBox('Aún no hay sesiones suficientes.');
+}
+function spZones(sp, d){
+  const from = addD(d, -27), tot = [0, 0, 0]; let n = 0, all = 0;
+  S.workouts.filter(w => w.sport === sp && w.date >= from && w.date <= d).forEach(w => { all++; const z = zones3(w); if(z){ n++; z.forEach((v, i) => tot[i] += v); } });
+  const T = tot.reduce((a, b) => a + b, 0);
+  if(!T) return emptyBox(all ? 'Tus sesiones de estas semanas no traen tiempo en zonas. Llega con el script de Garmin o el CSV de TrainingPeaks.' : 'Sin sesiones en las últimas 4 semanas.');
+  const pc = tot.map(v => v / T * 100), Z = [['Suave · Z1–Z2', '#2fbf71'], ['Moderada · Z3', '#e3b341'], ['Alta · Z4+', '#eb6263']];
+  const wk = []; for(let i = 7; i >= 0; i--){ const a = addD(weekStart(d), -7 * i), b = addD(a, 6), t = [0, 0, 0]; S.workouts.filter(w => w.sport === sp && w.date >= a && w.date <= b).forEach(w => { const z = zones3(w); if(z) z.forEach((v, j) => t[j] += v); }); wk.push({a, t, T: t[0] + t[1] + t[2]}); }
+  const mxT = Math.max(1, ...wk.map(x => x.T));
+  return `<div class="zb">${pc.map((p, i) => p > 0 ? `<i style="width:${p}%;background:${Z[i][1]}" title="${Z[i][0]}: ${Math.round(p)} %"></i>` : '').join('')}</div>
+    <div class="zl">${Z.map(([nm, c], i) => `<div><i style="background:${c}"></i><span>${nm}</span><b>${Math.round(pc[i])} %</b><small>${fmtMin(tot[i])}</small></div>`).join('')}</div>
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0">${pc[0] >= 75 ? 'Buen reparto: la mayor parte suave y la intensidad bien dosificada.' : pc[1] > 25 ? 'Mucho tiempo en zona media: suaviza los rodajes fáciles y aprieta de verdad en las series.' : 'Poco tiempo suave: para resistencia conviene que ~80 % sea Z1–Z2.'} ${n < all ? `(${n} de ${all} sesiones con zonas)` : ''}</p>
+    <div class="sub-h" style="margin-top:18px">Por semana · tiempo en cada zona</div>
+    <div class="zw">${wk.map(x => `<div class="zw-c" title="Semana del ${shortDate(x.a)}: ${x.T ? x.t.map((v, j) => Z[j][0] + ' ' + fmtMin(v)).join(' · ') : 'sin zonas'}"><div class="zw-b" style="height:${x.T / mxT * 100}%">${x.t.map((v, j) => v > 0 ? `<i style="flex:${v};background:${Z[j][1]}"></i>` : '').reverse().join('')}</div><span>${shortDate(x.a).split(' ')[0]}</span></div>`).join('')}</div>`;
+}
+
+/* ---- página de un deporte ---- */
+function sportPage(sp, d){
+  const SPc = SPORTS[sp], all = S.workouts.filter(w => w.sport === sp).sort((a, b) => a.date < b.date ? -1 : 1);
+  const ws = weekStart(d), we = addD(ws, 6), wk = all.filter(w => w.date >= ws && w.date <= we);
+  const l28 = all.filter(w => w.date > addD(d, -28) && w.date <= d), p28 = all.filter(w => w.date > addD(d, -56) && w.date <= addD(d, -28));
+  let pMin = 0; for(let i = 0; i < 7; i++) planOn(addD(ws, i)).filter(p => p.sport === sp).forEach(p => pMin += planMinOf(p));
+  const wMin = wk.reduce((a, w) => a + (w.min || 0), 0), wTss = wk.reduce((a, w) => a + wTSS(w), 0), lw = all.filter(w => w.date >= addD(ws, -7) && w.date < ws);
+  const avgW = v => v / 4, long = all.length ? all.reduce((b, w) => (sp === 'fue' ? tonnage(w) > tonnage(b) : (+w.km || 0) > (+b.km || 0)) ? w : b) : null;
+  let h = `<section class="lead">
+    <div class="lead-l"><div class="lead-k" style="color:${SPc.hex}">${ic(SPc.icon, 'sm')} ${SPc.n} · esta semana</div>
+      <div class="lead-n">${sp === 'fue' ? `${wk.length}<small>${wk.length === 1 ? 'sesión' : 'sesiones'}</small>` : spVolBig(sp, spVol(sp, wk))}</div>
+      ${pMin ? `<div class="lead-bar"><i style="width:${clamp(wMin / pMin * 100, 0, 100)}%;background:${SPc.hex}"></i></div>` : ''}
+      <div class="lead-s"><b>${fmtMin(wMin)}</b>${pMin ? ` de ${fmtMin(pMin)} planificadas` : ''}<span class="sep">·</span><b>${wk.length}</b> ${wk.length === 1 ? 'sesión' : 'sesiones'}<span class="sep">·</span><b>${fk(wTss)}</b> TSS${sp === 'fue' ? `<span class="sep">·</span><b>${fk(spVol(sp, wk))}</b> kg movidos` : ''}</div>
+      ${lw.length ? `<div class="lead-s muted" style="margin-top:6px">La semana pasada: <b>${sp === 'fue' ? lw.length + (lw.length === 1 ? ' sesión' : ' sesiones') + ' · ' + fk(spVol(sp, lw)) + ' kg' : spVolTxt(sp, spVol(sp, lw)) + ' · ' + fmtMin(lw.reduce((a, w) => a + (w.min || 0), 0))}</b></div>` : ''}</div>
+    <div class="lead-r"><div class="sub-h">Últimas 4 semanas</div><div class="s4">
+      <div><span>${sp === 'fue' ? 'Volumen semanal' : 'Media semanal'}</span><b>${spVolTxt(sp, avgW(spVol(sp, l28)))}</b>${chgPill(spVol(sp, p28) ? (spVol(sp, l28) / spVol(sp, p28) - 1) * 100 : null, null, `${spVol(sp, p28) ? sgn((spVol(sp, l28) / spVol(sp, p28) - 1) * 100, 0) + ' % vs 4 sem antes' : ''}`)}</div>
+      <div><span>Tiempo por semana</span><b>${fmtMin(avgW(l28.reduce((a, w) => a + (w.min || 0), 0)))}</b></div>
+      <div><span>${sp === 'fue' ? 'Duración media' : 'Sesiones por semana'}</span><b>${sp === 'fue' ? (l28.length ? fmtMin(l28.reduce((a, w) => a + (w.min || 0), 0) / l28.length) : '—') : fmt(l28.length / 4, 1)}</b></div>
+      <div><span>${sp === 'fue' ? 'Sesión con más volumen' : 'La más larga'}</span><b>${long ? (sp === 'fue' ? fk(tonnage(long)) + ' kg' : spVolTxt(sp, +long.km || 0)) : '—'}</b>${long ? `<small class="muted">${shortDate(long.date)}</small>` : ''}</div></div></div></section>`;
+  // KPI propios del deporte
+  const k = (t, v, dd, tip, sparkH) => `<div class="card kpi"><div class="kpi-h">${t}${tip ? ' ' + info(tip) : ''}</div><div class="kpi-v">${v}</div><div class="kpi-d">${dd || ''}</div>${sparkH ? `<div class="kpi-spark">${sparkH}</div>` : ''}</div>`;
+  effPw = sp === 'bic' && l28.concat(p28).filter(w => pwOf(w)).length >= 3;
+  const last12 = all.slice(-12), effL = mean(l28.map(w => effOf(sp, w))), effP = mean(p28.map(w => effOf(sp, w)));
+  const effK = k(effPw ? 'Eficiencia · W por latido' : 'Eficiencia · m por latido', effL ? fmt(effL, 2) : '—', effL && effP ? chgPill(effL - effP, Math.abs(effL / effP - 1) < 0.01 ? null : effL >= effP, `${sgn((effL / effP - 1) * 100, 1)} % vs 4 sem antes`) : '<span class="muted">Necesita FC en tus sesiones</span>',
+    effPw ? 'Potencia normalizada dividida entre la FC media. Si sube a igual esfuerzo, estás más en forma.' : (sp === 'bic' ? 'Sin potenciómetro uso la velocidad, que depende del terreno y el viento: compárala entre salidas parecidas. ' : '') + 'Metros por minuto divididos entre la FC media: cuánto avanzas por cada latido. Si sube, estás más en forma.', spark(last12.map(w => effOf(sp, w)), SPc.hex));
+  const vo = wellVals(sp === 'bic' ? 'vo2bike' : 'vo2run', d, 400);
+  let kp = '';
+  if(sp === 'car' || sp === 'nat'){
+    const pa = avgPace(l28), pb = avgPace(p28);
+    kp += k('Ritmo medio · 4 sem', pa ? (sp === 'car' ? mmss(pa) + '<small>/km</small>' : mmss(pa / 10) + '<small>/100 m</small>') : '—', pa && pb ? chgPill(pb - pa, Math.abs(pa - pb) < (sp === 'nat' ? 10 : 3) ? null : pa <= pb, `${pa <= pb ? '−' : '+'}${mmss(Math.abs(pa - pb) / (sp === 'nat' ? 10 : 1))} vs 4 sem antes`) : '', '', spark(last12.map(w => secKm(w) ? -secKm(w) : null), SPc.hex));
+    kp += effK;
+    if(sp === 'car'){ const cd = mean(l28.map(w => pn(w.det && w.det.cad) || null)); kp += k('Cadencia', cd ? fk(cd) + '<small>ppm</small>' : '—', cd ? `<span class="${cd >= 168 ? 'good' : 'muted'}">${cd >= 168 ? 'Buena' : 'Prueba a subirla un 5 %'}</span>` : '<span class="muted">Llega con Garmin</span>', 'Pasos por minuto. Entre 170 y 180 suele ser más económico y con menos impacto.'); }
+    else { const sw = mean(l28.map(w => pn(w.det && w.det.swolf) || null)), swp = mean(p28.map(w => pn(w.det && w.det.swolf) || null)); kp += k('SWOLF medio', sw ? fk(sw) : '—', sw && swp ? chgPill(swp - sw, sw <= swp, `${sgn(sw - swp, 0)} vs 4 sem antes`) : '<span class="muted">Llega con Garmin</span>', 'Brazadas + segundos por largo. Cuanto más bajo, más eficiente nadas.'); }
+    kp += sp === 'car' && vo.length ? k('VO2máx carrera', fmt(vo[vo.length - 1].y, 1), '', 'Estimado por Garmin con tus sesiones de carrera.', spark(vo.slice(-20).map(p => p.y), SPc.hex))
+      : k(sp === 'nat' ? 'Metros por sesión' : 'Desnivel · 4 sem', sp === 'nat' ? (l28.length ? fk(spVol(sp, l28) * 1000 / l28.length) + '<small>m</small>' : '—') : upTxt(l28), sp === 'nat' ? '' : upSub(l28));
+  } else if(sp === 'bic'){
+    const pwL = mean(l28.map(w => pn(w.pw) || null)), npL = mean(l28.map(w => pn(w.det && w.det.np) || null)), kg = latestWeight(d) || S.profile.refWeight || 80, pwP = mean(p28.map(w => pn(w.pw) || null));
+    const out = L => L.filter(w => !/rodillo|zwift|indoor|virtual|trainer/i.test(w.title || '')), sp4 = avgPace(out(l28)), spP = avgPace(out(p28));
+    const spdK = k('Velocidad media · exterior', sp4 ? fmt(3600 / sp4, 1) + '<small>km/h</small>' : '—', sp4 && spP ? chgPill(spP - sp4, Math.abs(3600 / sp4 - 3600 / spP) < 0.3 ? null : sp4 <= spP, sgn(3600 / sp4 - 3600 / spP, 1) + ' km/h vs 4 sem antes') : '', 'Sin contar el rodillo. Depende del terreno y del viento: úsala como referencia, no como test.', spark(out(last12).map(w => secKm(w) ? 3600 / secKm(w) : null), SPc.hex));
+    if(effPw){
+      kp += k('Potencia media · 4 sem', pwL ? fk(pwL) + '<small>W</small>' : '—', pwL ? `<span class="muted">${fmt(pwL / kg, 2)} W/kg${npL ? ' · NP ' + fk(npL) + ' W' : ''}</span>${pwP ? ' ' + chgPill(pwL - pwP, pwL >= pwP, sgn(pwL - pwP, 0) + ' W') : ''}` : '—', '', spark(last12.map(w => pn(w.pw) || null), SPc.hex));
+      kp += effK + spdK;
+    } else {
+      const lg = l28.reduce((b, w) => !b || (w.min || 0) > (b.min || 0) ? w : b, null);
+      kp += spdK + effK + k('Salida más larga · 4 sem', lg ? fmtMin(lg.min) : '—', lg ? `<span class="muted">${fmt(+lg.km || 0, 1)} km · ${shortDate(lg.date)}</span>` : '', 'La tirada larga es la base para un 70.3: unas 3–4 h en las semanas fuertes.');
+    }
+    kp += vo.length ? k('VO2máx bici', fmt(vo[vo.length - 1].y, 1), '', 'Estimado por Garmin con tus salidas con potencia.', spark(vo.slice(-20).map(p => p.y), SPc.hex)) : k('Desnivel · 4 sem', upTxt(l28), upSub(l28));
+  } else {
+    const prev = all.filter(w => w.date >= addD(ws, -7) && w.date < ws), H = gymHistory(), top = H.map(x => ({n:x.n, e1: Math.max(...x.ss.map(s => s.kg * (1 + s.reps / 30)))})).sort((a, b) => b.e1 - a.e1)[0];
+    kp += k('Volumen esta semana', fk(spVol(sp, wk)) + '<small>kg</small>', prev.length ? `<span class="muted">${fk(spVol(sp, prev))} kg la semana pasada</span>` : '', 'Suma de series × repeticiones × kilos.', sparkBars(Array.from({length:8}, (_, i) => spVol(sp, all.filter(w => w.date >= addD(ws, -7 * (7 - i)) && w.date <= addD(ws, -7 * (7 - i) + 6)))), SPc.hex));
+    kp += k('Series esta semana', fk(wk.reduce((a, w) => a + setsOf(w), 0)), `<span class="muted">${fmt(l28.reduce((a, w) => a + setsOf(w), 0) / 4, 0)} de media</span>`);
+    kp += k('Sesiones por semana', fmt(l28.length / 4, 1), `<span class="${l28.length / 4 >= 2 ? 'good' : 'muted'}">${l28.length / 4 >= 2 ? 'Bien para un triatleta' : 'Lo ideal: 2 por semana'}</span>`);
+    kp += k('Mejor 1RM estimado', top ? fk(top.e1) + '<small>kg</small>' : '—', top ? `<span class="muted">${esc(top.n)}</span>` : '');
+  }
+  h += `<div class="grid kpis">${kp}</div>`;
+  // gráficas
+  const trTitle = {car:'Ritmo por sesión', nat:'Ritmo por sesión', bic: l28.concat(p28).some(w => pn(w.pw)) || all.filter(w => pn(w.pw)).length >= 3 ? 'Potencia por sesión' : 'Velocidad por sesión', fue:'1RM estimado · tus ejercicios principales'}[sp];
+  h += `<div class="grid g-1-1"><div class="card"><h2><span class="h2l">${sp === 'fue' ? 'Volumen por semana' : 'Volumen por semana'}</span></h2><div class="chart" id="ch-sp-vol"></div></div>
+    <div class="card"><h2><span class="h2l">${trTitle}</span>${sp === 'car' || sp === 'nat' ? '<span class="h2r muted">más arriba = más rápido</span>' : sp === 'bic' && trTitle.startsWith('Potencia') ? legend([{n:'Media por sesión', c:SPc.hex}].concat(all.some(w => pn(w.det && w.det.np)) ? [{n:'NP', c:'#9887ef'}] : [])) : sp === 'fue' ? legend(gymTop(addD(d, -180)).map((x, i) => ({n:x.n, c:GYM_PAL[i]}))) : ''}</h2><div class="chart" id="ch-sp-tr"></div></div></div>`;
+  if(sp === 'fue') h += gymCards(d);
+  else h += `<div class="grid g-1-1"><div class="card"><h2><span class="h2l">Intensidad · 4 semanas ${info('Tiempo en zonas de FC agrupadas: suave (Z1–Z2), moderada (Z3) y alta (Z4 en adelante). En resistencia, lo que mejor funciona es ~80 % suave y ~20 % de calidad.')}</span></h2>${spZones(sp, d)}</div>
+    <div class="card"><h2><span class="h2l">Tus marcas</span></h2>${spRecords(sp, all)}${sp === 'car' ? runPred() : ''}</div></div>`;
+  h += coachCard(d, sp);
+  const L = all.slice().reverse(), lim = UI.sessLimit || 8;
+  h += `<div class="card"><h2><span class="h2l">Sesiones de ${SPc.n.toLowerCase()}</span><span class="h2r muted">${all.length} en total</span></h2>${L.length ? L.slice(0, lim).map(sessRow).join('') + (L.length > lim ? `<div style="padding:14px 0;text-align:center;border-top:1px solid var(--line)"><button class="btn sm" data-act="wo-more">Ver más (${L.length - lim})</button></div>` : '') : emptyBox('Aún no hay sesiones de ' + SPc.n.toLowerCase() + '.')}</div>`;
+  return {html:h, after(){ drawSpVol('#ch-sp-vol', sp, d); drawSpTrend('#ch-sp-tr', sp, d); }};
+}
+function runPred(){
+  const pr = (S.sync || {}).pred; if(!pr) return '';
+  const PR = [['t5k', '5 km', 5], ['t10k', '10 km', 10], ['half', 'Media', 21.0975], ['mar', 'Maratón', 42.195]].filter(([k]) => pr[k] > 0);
+  return PR.length ? `<div class="sub-h" style="margin-top:16px">Predicciones de Garmin</div><div class="prd">${PR.map(([k, n, km]) => `<div><span>${n}</span><b>${tmStr(pr[k])}</b><small>${tmStr(pr[k] / km)} /km</small></div>`).join('')}</div>` : '';
+}
+function drawSpVol(sel, sp, d){
+  const ws0 = weekStart(d), cats = [], vals = [], c = SPORTS[sp].hex;
+  for(let i = 11; i >= 0; i--){ const a = addD(ws0, -7 * i), b = addD(a, 6), L = S.workouts.filter(w => w.sport === sp && w.date >= a && w.date <= b);
+    cats.push({label: shortDate(a).split(' ')[0] + ' ' + shortDate(a).split(' ')[1].slice(0, 3), tip:'Semana ' + shortDate(a) + ' – ' + shortDate(b)}); vals.push(sp === 'nat' ? spVol(sp, L) * 1000 : spVol(sp, L)); }
+  const u = sp === 'nat' ? ' m' : sp === 'fue' ? ' kg' : ' km';
+  barChart(sel, {cats, series:[{key:sp, name:SPORTS[sp].n, color:c, values:vals}], height:230, maxBar:30, label:'Volumen por semana', yFmt: v => fk(v) + u, tipFmt: v => (sp === 'bic' || sp === 'car' ? fmt(v, 1) : fk(v)) + u});
+}
+function gymTop(from){ return gymHistory().map(x => ({n:x.n, data:x.ss.filter(s => s.kg && s.d >= from).map(s => ({x:s.d, y:s.kg * (1 + s.reps / 30)}))})).filter(x => x.data.length >= 2).sort((a, b) => b.data.length - a.data.length || b.data[b.data.length - 1].y - a.data[a.data.length - 1].y).slice(0, 4); }
+const GYM_PAL = ['#d28e05', '#2f8fff', '#00a888', '#e24d8b'];
+function drawSpTrend(sel, sp, d){
+  const from = addD(d, -180), L = S.workouts.filter(w => w.sport === sp && w.date >= from && w.date <= d).sort((a, b) => a.date < b.date ? -1 : 1), c = SPORTS[sp].hex;
+  const roll = arr => arr.map((p, i) => { const s = arr.slice(Math.max(0, i - 4), i + 1); return {x:p.x, y:s.reduce((a, q) => a + q.y, 0) / s.length}; });
+  if(sp === 'fue'){
+    const H = gymTop(from), pal = GYM_PAL;
+    lineChart(sel, {height:230, label:'1RM estimado', empty:'Registra el mismo ejercicio en dos sesiones o más para ver su evolución.', yFmt: v => fk(v) + ' kg', tipFmt: v => fk(v) + ' kg', series:H.map((x, i) => ({name:x.n, color:pal[i], w:2, endDot:true, data:x.data}))});
+    return;
+  }
+  if(sp === 'bic'){
+    const pw = L.filter(w => pn(w.pw)).map(w => ({x:w.date, y:pn(w.pw)})), np = L.filter(w => pn(w.det && w.det.np)).map(w => ({x:w.date, y:pn(w.det.np)}));
+    const series = pw.length ? [{name:'Potencia media', color:c, type:'dots', r:3, op:.45, data:pw}, {name:'Media de 5', color:c, w:2.5, data:roll(pw)}].concat(np.length ? [{name:'NP', color:'#9887ef', w:1.5, dash:'4 4', data:roll(np)}] : [])
+      : [{name:'Velocidad', color:c, type:'dots', r:3, op:.6, data:L.filter(secKm).map(w => ({x:w.date, y:3600 / secKm(w)}))}];
+    lineChart(sel, {height:230, label: pw.length ? 'Potencia' : 'Velocidad', empty:'Sin datos de potencia ni velocidad todavía.', yFmt: v => pw.length ? fk(v) + ' W' : fmt(v, 1) + ' km/h', tipFmt: v => pw.length ? fk(v) + ' W' : fmt(v, 1) + ' km/h', series});
+    return;
+  }
+  const div = sp === 'nat' ? 10 : 1, pts = L.filter(w => secKm(w) && (sp !== 'car' || +w.km >= 2)).map(w => ({x:w.date, y:-secKm(w) / div}));
+  lineChart(sel, {height:230, label:'Ritmo', empty:'Registra sesiones con distancia para ver tu ritmo.', yFmt: v => mmss(-v), tipFmt: v => mmss(-v) + (sp === 'nat' ? ' /100 m' : ' /km'), series:[{name:'Ritmo', color:c, type:'dots', r:3, op:.45, data:pts}, {name:'Media de 5', color:c, w:2.5, data:roll(pts)}]});
 }
 
 /* =====================================================================
@@ -5684,6 +5946,7 @@ const ACT = {
   'wo-del': el => { const u = snapshotUndo('Sesión eliminada'); S.workouts = S.workouts.filter(w => w.id !== el.dataset.id); save(); render(); u(); },
   'wo-filter': el => { UI.sport = el.dataset.v; UI.sessLimit = 8; render(); },
   'wo-more': () => { UI.sessLimit += 50; render(); },
+  'tr-tab': el => { UI.trTab = el.dataset.v; UI.sessLimit = 8; if(el.dataset.v !== 'all') UI.sport = el.dataset.v; else UI.sport = 'all'; try{ sessionStorage.setItem('pulso.trTab', UI.trTab); }catch(e){} render(); window.scrollTo({top:0}); },
   'wo-sport': el => { WO.sport = el.dataset.v; $$('#wo-sp button').forEach(b => { const on = b.dataset.v === WO.sport; b.classList.toggle('on', on); b.style.color = on ? SPORTS[b.dataset.v].hex : ''; });
     $('#wo-dist-l').textContent = 'Distancia (' + (WO.sport === 'nat' ? 'm' : 'km') + ')'; if(WO.sport === 'fue' && !WO.ex.length) WO.ex.push({n:'', sets:'', reps:'', kg:''}); woEx(); woEst(); },
   'wo-exadd': () => { WO.ex.push({n:'', sets:'', reps:'', kg:''}); woEx(); },
