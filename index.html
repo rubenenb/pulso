@@ -1177,6 +1177,7 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
 .nxs-r[data-act],.pl-it[data-act]{cursor:pointer}
 .wchip[data-act="plan-detail"]{cursor:pointer}
 @media (max-width:860px){.cc-bd{padding-left:0}.cc-tag{display:none}}
+.perio{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1299,7 +1300,7 @@ const r1 = n => Math.round(n*10)/10;
    ESTADO Y PERSISTENCIA
    ===================================================================== */
 const KEY = 'pulso.v1';
-const DEF_PROFILE = () => ({dislikes:[], noHave:{}, sex:'H', age:28, height:196, refWeight:110, targetWeight:100, activity:1.6, rateA:-0.8, rateB:-1.0, pv:2, protKg:1.8, fatKg:0.8,
+const DEF_PROFILE = () => ({perio:true, under:150, dislikes:[], noHave:{}, sex:'H', age:28, height:196, refWeight:110, targetWeight:100, activity:1.6, rateA:-0.8, rateB:-1.0, pv:2, protKg:1.8, fatKg:0.8,
   mode:'auto', manual:{kcal:3100, p:200, fat:90}, dayAdj:{descanso:-300, normal:0, duro:600}, addTraining:false, water:3000, fiber:35, sleepH:8, raceName:'', raceDate:'', raceKind:'', raceSeg:{}, wake:'06:45', wakeWe:'', mealT:{des:'07:00', mm:'10:30', alm:'13:30', mer:'17:30', cen:'21:00'}, trainT:{wd:'18:00', we:'09:30'}, morning:1, naLevel:'medio', tpZones:7});
 const DEFAULT = () => ({v:4, profile:DEF_PROFILE(), days:{}, body:{}, workouts:[], custom:[], recipes:[], favs:[], well:{}, plan:[], tpl:[], notes:[], menu:{}, check:{}, inbox:{}, sweat:[], sync:{}, lastBackup:null, demo:false});
 let S, FIRST_RUN = false, STORAGE_OK = true;
@@ -1324,6 +1325,7 @@ function migrate(o){
     if(r == null || r === -0.5){ o.profile.rateA = -0.8; o.profile.rateB = -1.0; } else { o.profile.rateA = r; o.profile.rateB = r; }
     delete o.profile.rate; o.profile.pv = 2;
   }
+  if(!(o.profile.pv >= 3)){ o.profile.perio = true; if(o.profile.under == null) o.profile.under = 150; o.profile.pv = 3; }
   for(const k of ['days','body','well','sync','menu','check','inbox']) o[k] = o[k] && typeof o[k]==='object' && !Array.isArray(o[k]) ? o[k] : {};
   for(const k of ['workouts','custom','recipes','favs','plan','tpl','notes','sweat']) o[k] = Array.isArray(o[k]) ? o[k] : [];
   return o;
@@ -1481,12 +1483,20 @@ function targets(d, forceType, live){
   const dt = forceType ? {t:forceType, auto:false} : dayType(d), adj = P.dayAdj[dt.t] || 0;
   const adapt = P.mode === 'adapt', A = adapt ? adaptAt(weekStart(d)) : null;
   const trainK = P.addTraining && !adapt ? workoutsOn(d).reduce((a,x) => a + wKcal(x), 0) : 0;
-  let kcal, p, fat, wkAdj = 0;
-  if(P.mode === 'manual'){ kcal = (+P.manual.kcal||0) + adj + trainK; p = +P.manual.p||0; fat = +P.manual.fat||0; }
+  let kcal, p, fat, wkAdj = 0, perio = null;
+  if(P.perio && P.mode !== 'manual'){
+    // Tu objetivo medio de siempre (gasto real o fórmula + ritmo) se reparte según el entreno de cada día frente a tu entreno habitual
+    const def = rateBand().mid * 7700 / 7, avg = (adapt && A ? A.est : tdee) + def, trK = dayTrainK(d, bmr, w), hist = avgTrainK(d, bmr), ref = hist > 50 ? hist : weekPlanAvg(d, bmr, w);
+    // Un día con entreno nunca baja más de 250 kcal de tu media (para que rindas); uno de descanso, como mucho 600
+    const delta = clamp(PERIO_K * (trK - ref), trK > 0 ? -250 : -600, 900), und = underFor(dt, w), man = dt.auto ? 0 : adj;
+    kcal = avg + delta - und + man; p = P.protKg * w; fat = P.fatKg * w;
+    perio = {avg, delta, trK, ref, def, und, man, src: adapt && A ? 'real' : 'formula'};
+  }
+  else if(P.mode === 'manual'){ kcal = (+P.manual.kcal||0) + adj + trainK; p = +P.manual.p||0; fat = +P.manual.fat||0; }
   else { wkAdj = adapt ? weekAdjMean(d) : 0; kcal = (A ? A.est : tdee) + rateBand().mid*7700/7 - wkAdj + adj + trainK; p = P.protKg * w; fat = P.fatKg * w; }
-  kcal = Math.max(adapt ? bmr : 1200, kcal);
+  kcal = Math.max(perio ? (perio.trK > 0 ? bmr : bmr - 300) : adapt ? bmr : 1200, kcal);
   const c = Math.max(0, (kcal - p*4 - fat*9) / 4);
-  return {kcal, p, c, fat, fib:P.fiber, water:P.water, bmr, tdee, w, type:dt.t, auto:dt.auto, adj, trainK, A, wkAdj, mode:P.mode};
+  return {kcal, p, c, fat, fib:P.fiber, water:P.water, bmr, tdee, w, type:dt.t, auto:dt.auto, adj: perio ? perio.man : adj, trainK: perio ? 0 : trainK, A, wkAdj, mode:P.mode, perio};
 }
 function pmc(endDate, days){
   const loads = {}; for(const w of S.workouts) loads[w.date] = (loads[w.date]||0) + wTSS(w);
@@ -2041,6 +2051,8 @@ const TSB_INFO = 'Forma (TSB) = fitness (CTL, carga media de 42 días) − fatig
 const PMC_LEG = () => legend([{n:'Fitness (CTL)',c:'#338ced',t:'ln'},{n:'Fatiga (ATL)',c:'#e76624',t:'ln'},{n:'Forma (TSB)',c:'#00a888',t:'ln'}]);
 const weightLegend = () => legend([{n:'Pesada',c:COL.ink3,t:'dt'},{n:'Tendencia',c:COL.ink,t:'ln'},{n:'Plan ' + rateTxt().replace('perder ','−').replace('ganar ','+'),c:COL.ink2,t:'band'},{n:'Objetivo',c:COL.ink3,t:'ln'}]);
 function kcalInfo(T){
+  if(T.perio){ const X = T.perio;
+    return `Objetivo del día: <b>${fk(T.kcal)} kcal</b> · P ${fk(T.p)} · HC ${fk(T.c)} · G ${fk(T.fat)} g.<br><br>Se ajusta a tu entreno de cada día:<br>· Tu objetivo medio (${X.src === 'real' ? 'gasto real' : 'fórmula'} y ${rateTxt()}): <b>${fk(X.avg)}</b> kcal<br>· Hoy entrenas ${X.delta >= 0 ? 'más' : 'menos'} que en un día normal tuyo (${fk(X.trK)} frente a ${fk(X.ref)} kcal de entreno): <b>${X.delta >= 0 ? '+' : '−'}${fk(Math.abs(X.delta))}</b> kcal${X.und ? `<br>· Un poco por debajo: <b>−${fk(X.und)}</b> kcal${T.type === 'duro' ? ' (la mitad, por ser día duro)' : ''}` : ''}${X.man ? `<br>· Día ${DAYTYPES[T.type].toLowerCase()} elegido a mano: ${X.man > 0 ? '+' : '−'}${fk(Math.abs(X.man))} kcal` : ''}<br><br>Las kcal extra de los días de entreno van sobre todo a hidratos; la proteína se mantiene. Los días con entreno nunca bajan de tu metabolismo basal (${fk(T.bmr)} kcal); los de descanso, como mucho 300 kcal por debajo.`; }
   return `Objetivo del día: <b>${fk(T.kcal)} kcal</b> · P ${fk(T.p)} · HC ${fk(T.c)} · G ${fk(T.fat)} g.<br>Día <b>${DAYTYPES[T.type].toLowerCase()}</b>${T.auto ? ' (automático según tus sesiones)' : ''}${T.adj ? ': ' + (T.adj > 0 ? '+' : '−') + fk(Math.abs(T.adj)) + ' kcal sobre un día normal' : ''}.${T.trainK ? ' Incluye ' + fk(T.trainK) + ' kcal de entreno.' : ''}<br>${T.mode === 'adapt' ? (T.A ? `Sale de tu gasto real estimado (<b>${fk(T.A.est)} kcal/día</b>, fiabilidad ${confTxt(T.A.conf)}) y del ritmo que has elegido (${rateTxt()}).${T.wkAdj ? ' Los días duros y de descanso se compensan para que la media de la semana cumpla el ritmo.' : ''} Nunca baja de tu metabolismo basal (${fk(T.bmr)} kcal).` : 'Modo gasto real: aún faltan datos, así que de momento se usa la fórmula.') : T.mode === 'manual' ? 'Modo manual: tus cifras mandan.' : `Sale de tu metabolismo, tu actividad y el ritmo que has elegido (${rateTxt()}).`}`;
 }
 function readyInfo(rd, lv){
@@ -2066,7 +2078,7 @@ function pgInicio(){
   const goalNeg = rateBand().mid <= 0, wr = weeklyRate(ws);
   let h = pageHead('Inicio', longDate(d), `<button class="btn" data-act="morning">${ic('sun','sm')} Tu día</button><a class="btn" href="#cuerpo">${ic('body','sm')} Peso</a><a class="btn" href="#entreno">${ic('act','sm')} Sesión</a><a class="btn pri" href="#dieta">${ic('plus','sm')} Comida</a>`) + banners();
   if(hasData()) h += heroDials(d);
-  { const nz = syncNudges() + adaptNudge(d) + hitoNudge() + reviewNudge(); if(nz) h += `<div class="nudges">${nz}</div>`; }
+  { const nz = syncNudges() + speedNudge() + adaptNudge(d) + hitoNudge() + reviewNudge(); if(nz) h += `<div class="nudges">${nz}</div>`; }
   if(!hasData()) h += welcome();
   h += leadHoy(d) + checkBlock(d) + habitsRow(d);
   const d7 = last ? last.tr - (trendAt(ws, addD(last.d, -7)) ?? last.tr) : null;
@@ -2746,7 +2758,11 @@ function pgAjustes(){
         ${fld('dayAdj.descanso','Día descanso (kcal)','type="number" step="50"', P.dayAdj.descanso, 'Ajuste sobre tu objetivo base los días sin entreno.')}${fld('dayAdj.normal','Día normal (kcal)','type="number" step="50"', P.dayAdj.normal)}${fld('dayAdj.duro','Día duro (kcal)','type="number" step="50"', P.dayAdj.duro, 'Las kcal extra de los días duros van a hidratos.')}
         ${fld('water','Agua (ml/día)','type="number" step="250" min="0"')}${fld('fiber','Fibra (g/día)','type="number" min="0"')}${fld('sleepH','Sueño objetivo (h)','type="number" step="0.25" min="5" max="11"')}
       </div>
-      <label class="switch" style="margin-top:16px"><input type="checkbox" data-ch="prof-train" ${P.addTraining?'checked':''}> Sumar al objetivo las kcal de las sesiones del día ${info('Si lo activas, baja el nivel de actividad a «Ligera» o «Sedentaria» para no contar el entreno dos veces.')}</label></div></div>`;
+      ${P.mode !== 'manual' ? `<div class="perio">
+        <label class="switch"><input type="checkbox" data-ch="prof-perio" ${P.perio ? 'checked' : ''}> Ajustar las calorías de cada día a tus entrenos ${info('Cada día suma lo que gastas en las sesiones que tienes (hechas o planificadas en TrainingPeaks) a tu gasto sin entreno, y le resta el déficit de tu ritmo. Los días largos comes más (sobre todo hidratos) y los de descanso menos; la media de la semana sigue cuadrando con tu objetivo.')}</label>
+        ${P.perio ? `<div class="fld" style="margin-top:12px"><label>Ir un poco por debajo ${info('Resta estas kcal cada día para bajar algo más rápido. En los días duros solo se aplica la mitad, para que rindas y recuperes, y nunca deja que el total pase de perder un 1 % de tu peso a la semana.')}</label><span class="seg">${[[0, 'No'], [100, '−100'], [150, '−150'], [250, '−250']].map(([v, n]) => `<button class="${(+P.under || 0) === v ? 'on' : ''}" data-act="set-under" data-v="${v}">${n}</button>`).join('')}</span><span class="muted" style="font-size:12.5px;margin-left:8px">kcal/día</span></div>` : ''}
+      </div>` : ''}
+      ${P.perio && P.mode !== 'manual' ? '' : `<label class="switch" style="margin-top:16px"><input type="checkbox" data-ch="prof-train" ${P.addTraining?'checked':''}> Sumar al objetivo las kcal de las sesiones del día ${info('Si lo activas, baja el nivel de actividad a «Ligera» o «Sedentaria» para no contar el entreno dos veces.')}</label>`}</div></div>`;
   const tf = (k, lab, val, tip) => `<div class="fld"><label>${lab}${tip ? ' ' + info(tip) : ''}</label><input class="inp" type="time" value="${esc(val || '')}" data-ch="prof" data-k="${k}" data-t="1"></div>`;
   h += `<div class="card sec" id="rutina"><h2><span class="h2l">Tu rutina ${info('Sirve para repartir los hidratos por comida según la hora de tus entrenos y para calcular a qué hora acostarte. Si una sesión trae la hora de Garmin, se usa esa.')}</span></h2>
     <div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
@@ -5597,6 +5613,35 @@ function coachCard(d){
 }
 
 /* =====================================================================
+   v22 · CALORÍAS SEGÚN EL ENTRENO DE CADA DÍA (+ margen para ir un poco por debajo)
+   base sin entreno + kcal del entreno del día (hecho o planificado) − déficit del ritmo − margen
+   ===================================================================== */
+const PERIO_K = 0.7;  // parte de la diferencia de entreno que se traslada a la comida del día
+function netTrainK(w, bmr){ const h = (w.min || 0) / 60; return Math.max(0, wKcal(w) - bmr / 24 * h); }
+function planTrainK(p, bmr, kg){ const sp = SPORTS[p.sport] || SPORTS.otr, h = planMinOf(p) / 60; return Math.max(0, sp.met * kg * h - bmr / 24 * h); }
+// Entreno del día: lo hecho y, de lo planificado, lo que aún no está hecho (por deporte)
+function dayTrainK(d, bmr, kg){
+  const wo = workoutsOn(d), done = new Set(wo.map(w => w.sport));
+  return wo.reduce((a, w) => a + netTrainK(w, bmr), 0) + planOn(d).filter(p => !done.has(p.sport)).reduce((a, p) => a + planTrainK(p, bmr, kg), 0);
+}
+function weekPlanAvg(d, bmr, kg){ return adCache('wp|' + weekStart(d) + '|' + Math.round(bmr), () => { let s = 0; for(let i = 0; i < 7; i++) s += dayTrainK(addD(weekStart(d), i), bmr, kg); return s / 7; }); }
+function avgTrainK(d, bmr){
+  return adCache('tk|' + weekStart(d) + '|' + Math.round(bmr), () => { let s = 0; for(let i = 1; i <= 28; i++) workoutsOn(addD(weekStart(d), -i)).forEach(w => { s += netTrainK(w, bmr); }); return s / 28; });
+}
+// Margen «un poco por debajo»: entero en días suaves, la mitad en días duros; nunca más de un 1 % del peso a la semana en total
+function underFor(dt, w){
+  const u = +S.profile.under || 0; if(!u) return 0;
+  const def = -rateBand().mid * 7700 / 7, maxDef = 0.01 * w * 7700 / 7;
+  return Math.max(0, Math.min(dt.t === 'duro' ? u / 2 : u, maxDef - def));
+}
+function speedNudge(){
+  const P = S.profile; if(P.mode === 'manual') return '';
+  const ws = wsCached(), wr = weeklyRate(ws), last = ws[ws.length - 1]; if(wr == null || !last) return '';
+  if(wr > -0.012 * last.tr) return '';
+  return `<div class="nudge">${ic('alert')}<div>Estás bajando <b>${fmt(-wr, 2)} kg/semana</b>, más del 1 % de tu peso. A ese ritmo es fácil perder músculo y rendimiento: ${P.under ? 'quita el margen de «un poco por debajo»' : 'sube un poco las calorías'} durante una o dos semanas.</div>${P.under ? '<button class="btn sm" data-act="under-off">Quitar el margen</button>' : ''}</div>`;
+}
+
+/* =====================================================================
    ACCIONES (delegación de eventos)
    ===================================================================== */
 const ACT = {
@@ -5707,6 +5752,8 @@ const ACT = {
   'mn-diary': el => mnToDiary(el.dataset.d),
   'mn-copy': el => openMnCopy(el.dataset.d),
   'mn-prop': () => mnProposeDay(),
+  'set-under': el => { S.profile.under = +el.dataset.v; save(); render(); },
+  'under-off': () => { S.profile.under = 0; save(); render(); toast(ic('check','sm') + ' Margen quitado: vuelves a tu ritmo objetivo'); },
   'plan-detail': el => openPlanDetail(el.dataset.id),
   'mn-eaten': el => mnEaten(UI.mnDay, el.dataset.meal),
   'mn-prop-wk': () => mnProposeWeek(),
@@ -5815,6 +5862,7 @@ const CH = {
   'tx-food': el => { const r = TX && TX.rows[+el.dataset.i], f = FOOD_MAP.get(el.value); if(r && f){ r.f = f; r.g = Math.round(gramsFor(f, r.q, r.u)); txRender(); } },
   'tx-g': el => { const r = TX && TX.rows[+el.dataset.i], g = pn(el.value); if(r && g != null && g >= 0){ r.g = g; txRender(); } },
   'prof-train': el => { S.profile.addTraining = el.checked; save(); drawCalc(); },
+  'prof-perio': el => { S.profile.perio = el.checked; save(); render(); },
 };
 function fillBody(d){ const ex = S.body[d] || {}; for(const [k] of BODY){ const i = $('#bd-' + k); if(i) i.value = ex[k] ?? ''; } }
 document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if(t && ACT[t.dataset.act]){ if(t.tagName === 'A') e.preventDefault(); ACT[t.dataset.act](t, e); } });
