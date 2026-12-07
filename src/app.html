@@ -1054,6 +1054,31 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
   .meal-h .mm{order:5;flex-basis:100%}
   .meal-h .btn.sm{padding:6px 9px}
 }
+
+/* v14 · cantidad + unidad */
+.qty{display:inline-flex;align-items:center;width:156px;flex:none;height:32px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);overflow:hidden;max-width:100%}
+.qty.auto{border-style:dashed;background:transparent}
+.qty:focus-within{border-color:var(--amber);border-style:solid}
+.it-g .qty .qu-i{width:50px;height:100%;border:0;border-radius:0;background:transparent;text-align:right;padding:0 6px;font-size:13.5px;color:var(--ink);outline:none}
+.qty.auto .qu-i{color:var(--ink-2)}
+.qty .qu-s{flex:1;min-width:0;width:0;height:100%;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12.5px;padding:0 4px 0 6px;cursor:pointer;outline:none;text-overflow:ellipsis}
+.qty .qu-i{flex:none}
+.qty .qu-s:hover{color:var(--ink)}
+.qty .qu-g{padding:0 10px 0 2px;color:var(--ink-3);font-size:12.5px}
+.item.q2{grid-template-columns:minmax(0,1fr) 200px 60px 30px}
+.item.q2.mnr{grid-template-columns:minmax(0,1fr) 200px 56px 30px 30px}
+.item.q2 .it-g{justify-content:flex-start}
+@media (max-width:860px){
+  .item.q2,.item.q2.mnr{grid-template-columns:minmax(0,1fr) auto 30px;row-gap:6px;column-gap:10px}
+  .item.q2 .it-n{grid-column:1;grid-row:1}
+  .item.q2 .it-g{grid-column:1;grid-row:2;justify-content:flex-start}
+  .item.q2 .it-k{grid-column:2;grid-row:1 / span 2}
+  .item.q2 .del,.item.q2.mnr .swp{grid-column:3;grid-row:1 / span 2}
+  .qty{height:34px}
+  .it-g .qty .qu-i{width:56px;font-size:15px}
+  .qty .qu-s{font-size:14px}
+  .qty{width:180px}
+}
 </style>
 </head>
 <body>
@@ -2108,7 +2133,7 @@ function pgDieta(){
   const CP = carbPlan(d);
   h += `<div class="meals">` + MEALS.map(m => {
     const its = items.filter(i => i.m === m.id), t = sumItems(its), cr = CP.rows.find(r => r.m === m.id);
-    return `<section class="card meal"><div class="meal-h"><h3>${m.n}</h3>${cr ? `<span class="cc" style="--c:${CARB_LV[cr.lv].c}" title="${cr.why ? 'Más hidratos: ' + cr.why : 'Hidratos objetivo de esta comida'}"><i></i>HC ${its.length ? `<b>${fk(t.c)}</b> / ` : ''}<b>${cr.g} g</b> · ${CARB_LV[cr.lv].t}</span>` : m.id === 'ent' && CP.ent ? `<span class="cc" style="--c:${COL.c}"><i></i>Durante el entreno <b>${CP.ent} g</b></span>` : ''}${its.length ? `<span class="mk">${fk(t.kcal)}<small>kcal</small></span><span class="mm">P ${fk(t.p)} · HC ${fk(t.c)} · G ${fk(t.fat)}</span>` : ''}<button class="btn sm ghost" data-act="add-food" data-meal="${m.id}">${ic('plus','sm')} Añadir</button></div>
+    return `<section class="card meal"><div class="meal-h"><h3>${m.n}</h3>${cr ? `<span class="cc" style="--c:${CARB_LV[cr.lv].c}" title="${cr.why ? 'Más hidratos: ' + cr.why : 'Hidratos objetivo de esta comida'}"><i></i>HC ${its.length ? `<b>${fk(t.c)}</b> / ` : ''}<b>${cr.g} g</b> · ${CARB_LV[cr.lv].t}</span>` : m.id === 'ent' && CP.ent ? `<span class="cc" style="--c:${COL.c}"><i></i>Durante el entreno <b>${CP.ent} g</b></span>` : ''}${its.length ? `<span class="mk">${fk(t.kcal)}<small>kcal</small></span><span class="mm">P ${fk(t.p)} · HC ${fk(t.c)} · G ${fk(t.fat)}</span>` : ''}<button class="btn sm ghost" data-act="add-food" data-meal="${m.id}" aria-label="Añadir a ${m.n.toLowerCase()}">${ic('plus','sm')}<span class="bl"> Añadir</span></button></div>
       <div class="items">${its.length ? its.map(itemRow).join('') : mealEmpty(m.id)}</div>
       ${its.length > 1 ? `<div class="meal-add"><button class="btn sm ghost" data-act="tpl-save" data-meal="${m.id}">${ic('copy','sm')} Guardar como plantilla</button><button class="btn sm ghost" data-act="meal-recipe" data-meal="${m.id}">${ic('book','sm')} Guardar como receta</button></div>` : ''}</section>`;
   }).join('') + `</div>` + microCard(d);
@@ -2125,8 +2150,9 @@ function mealEmpty(meal){
 function suggestMeal(){ const hr = new Date().getHours(); return hr < 10 ? 'des' : hr < 12.5 ? 'mm' : hr < 16 ? 'alm' : hr < 19.5 ? 'mer' : 'cen'; }
 function itemRow(it){
   const f = FOOD_MAP.get(it.f), n = nut(f, it.g);
-  return `<div class="item"><div class="it-n" title="${esc(fname(f))}">${esc(f ? f.n : 'Alimento eliminado')}<small>${esc(f && f.v ? f.v + ' · ' : '')}P ${fg(n.p)} · HC ${fg(n.c)} · G ${fg(n.fat)}</small></div>
-    <div class="it-g"><input class="inp" type="number" min="0" step="any" value="${r1(it.g)}" data-ch="item-g" data-id="${it.id}" aria-label="Gramos">g</div>
+  const u = f ? itemUnit(it, f, it.g) : null;
+  return `<div class="item q2"><div class="it-n" title="${esc(fname(f))}">${esc(f ? f.n : 'Alimento eliminado')}<small>${esc(f && f.v ? f.v + ' · ' : '')}${u ? fg(it.g) + ' g · ' : ''}P ${fg(n.p)} · HC ${fg(n.c)} · G ${fg(n.fat)}</small></div>
+    <div class="it-g">${f ? qtyCtl(it.id, f, it.g, u, 'item-g') : `<input class="inp" type="number" min="0" step="any" value="${r1(it.g)}" data-ch="item-g" data-id="${it.id}" aria-label="Gramos">g`}</div>
     <div class="it-k">${fk(n.kcal)}<small>kcal</small></div>
     <button class="icon-btn del" data-act="item-del" data-id="${it.id}" aria-label="Quitar">${ic('x')}</button></div>`;
 }
@@ -2200,12 +2226,13 @@ function pkSelect(id){
   pkDet();
   if(innerWidth <= 860){ const d = $('#pk-det'); if(d) d.scrollIntoView({block:'nearest', behavior:'smooth'}); }
 }
+function pkUnitName(){ const f = FOOD_MAP.get(PK.sel); if(PK.unit === 'g' || !f || !f.u || !f.u[+PK.unit]) return 'g'; return unitNorm(f.u[+PK.unit][0], f.u[+PK.unit][1]).n; }
 function pkAdd(){
-  if(!PK.sel) return; const g = pkGrams();
-  if(PK.menu){ mnPush(PK.menu, PK.meal, PK.sel, g > 0 ? r1(g) : null); save(); PK.added++; toast(ic('check','sm') + ' ' + esc(fname(FOOD_MAP.get(PK.sel))) + (g > 0 ? ' · ' + fg(g) + ' g fijos' : ' · cantidad automática')); pkList(); const q = $('#pk-q'); if(q && innerWidth > 860){ q.focus(); q.select(); } return; }
+  if(!PK.sel) return; const g = pkGrams(), un = pkUnitName();
+  if(PK.menu){ mnPush(PK.menu, PK.meal, PK.sel, g > 0 ? r1(g) : null); if(g > 0 && un !== 'g'){ const its = S.menu[PK.menu].items; its[its.length - 1].u = un; } save(); PK.added++; toast(ic('check','sm') + ' ' + esc(fname(FOOD_MAP.get(PK.sel))) + (g > 0 ? ' · ' + fg(g) + ' g fijos' : ' · cantidad automática')); pkList(); const q = $('#pk-q'); if(q && innerWidth > 860){ q.focus(); q.select(); } return; }
   if(!(g > 0)){ toast('Indica una cantidad mayor que 0'); return; }
   const day = S.days[CUR] ||= {items:[]}; day.items ||= [];
-  day.items.push({id:uid('i'), m:PK.meal, f:PK.sel, g:r1(g)}); save();
+  day.items.push(Object.assign({id:uid('i'), m:PK.meal, f:PK.sel, g:r1(g)}, un !== 'g' ? {u:un} : {})); save();
   PK.added++; toast(ic('check','sm') + ' ' + esc(fname(FOOD_MAP.get(PK.sel))) + ' · ' + fg(g) + ' g');
   pkList(); const q = $('#pk-q'); if(q && innerWidth > 860){ q.focus(); q.select(); }
 }
@@ -3168,7 +3195,7 @@ function shiftDay(n){
 /* =====================================================================
    MENÚ SEMANAL: tú eliges los alimentos, Pulso calcula las cantidades
    ===================================================================== */
-const COUNT_RX = /unidad|rebanada|loncha|tarrina|yogur|pieza|huevo|sobre|barrita|\bgel\b|scoop|cacito|tortita|biscote|galleta|filete|bolsita|onza/i;
+const COUNT_RX = /unidad|rebanada|loncha|tarrina|yogur|pieza|huevo|sobre|barrita|\bgel\b|scoop|cacito|tortita|biscote|galleta|filete|bolsita|onza|rodaja|tajada|\blata\b|botella|tercio|muslo|\btaco\b|\bcopa\b|\bbola\b|arepa|lata escurrida/i;
 const PCAP = {sup:[30,10,60], fse:[25,10,60], que:[40,15,120], emb:[60,20,150], dul:[30,10,80], sal:[30,5,80], gra:[10,3,40], hue:[110,50,330], beb:[330,100,1000]};
 function portionInfo(f){
   const k = f.kcal || 0; let g0, lo, hi;
@@ -3180,7 +3207,7 @@ function portionInfo(f){
   else { g0 = 150; lo = 30; hi = 500; }
   const c = PCAP[f.cat]; if(c) [g0, lo, hi] = c;
   if(f.cat === 'lac' && /leche|bebida/i.test(f.n)){ g0 = 250; lo = 100; hi = 600; }
-  const u = (f.u || [])[0], cnt = u && COUNT_RX.test(u[0]) && u[1] >= 8 && u[1] <= 300 ? {n:u[0], g:u[1]} : null;
+  const cu = fUnits(f).find(x => x.cnt && x.g >= 8 && x.g <= 400), cnt = cu ? {n:cu.n, g:cu.g} : null;
   if(cnt) lo = Math.min(lo, cnt.g);
   return {g0, lo, hi, cnt};
 }
@@ -3234,12 +3261,12 @@ function solveDay0(date, over){
   const flex = its.map(x => FLEX[x.f.cat] || 1);
   qp(A, TG, W, g, g0, lo, hi, free, MN_LAM, flex);
   const free2 = free.slice();
-  its.forEach((x, i) => { const c = P[i].cnt; if(free[i] && c){ g[i] = clamp(Math.round(g[i] / c.g), 1, Math.max(1, Math.floor(hi[i] / c.g))) * c.g; free2[i] = false; } });
+  its.forEach((x, i) => { const u = itemUnit(x.it, x.f); if(free[i] && u){ const st = u.g >= 100 ? 0.5 : 1; g[i] = clamp(Math.round(g[i] / u.g / st) * st, st, Math.max(st, Math.floor(hi[i] / u.g / st) * st)) * u.g; free2[i] = false; } });
   if(free2.some(Boolean)) qp(A, TG, W, g, g0, lo, hi, free2, MN_LAM, flex);
   capKcal(K, T.kcal, g, lo, free2);
   its.forEach((x, i) => { if(free2[i]) g[i] = g[i] < 30 ? Math.round(g[i]) : Math.round(g[i] / 5) * 5; });
   trimOver(K, T.kcal, g, lo, free2);
-  const rows = its.map((x, i) => ({it:x.it, f:x.f, g:g[i], auto:free[i], cnt:P[i].cnt}));
+  const rows = its.map((x, i) => ({it:x.it, f:x.f, g:g[i], auto:free[i], cnt:P[i].cnt, u:itemUnit(x.it, x.f, g[i])}));
   return {T, rows, tot:sumItems(rows.map(r => ({f:r.it.f, g:r.g})))};
 }
 function menuChecks(sol){
@@ -3269,11 +3296,12 @@ function sugFoods(kind, have){
   for(const q of SUG[kind]){ if(out.length >= 4) break; const f = searchFoods(q, 'all')[0]; if(f && !seen.has(f.id) && SUG_OK[kind](f)){ out.push(f); seen.add(f.id); } }
   return out;
 }
-const unitTxt = (g, c) => { const u = g / c.g, n = fmt(u, u % 1 ? 1 : 0); return c.n === 'unidad' ? n + (u === 1 ? ' unidad' : ' unidades') : n + ' × ' + c.n; };
+const unitTxt = (g, c) => uQty(g, {n:c.n, pl:unitPl(c.n), g:c.g});
+const unitTxtOld = (g, c) => { const u = g / c.g, n = fmt(u, u % 1 ? 1 : 0); return c.n === 'unidad' ? n + (u === 1 ? ' unidad' : ' unidades') : n + ' × ' + c.n; };
 function mnRow(r){
   const f = r.f, n = nut(f, r.g);
-  return `<div class="item mnr"><div class="it-n" title="${esc(fname(f))}">${esc(f.n)}<small>${esc(f.v ? f.v + ' · ' : '')}${r.cnt ? unitTxt(r.g, r.cnt) + ' · ' : ''}P ${fg(n.p)} · HC ${fg(n.c)} · G ${fg(n.fat)}</small></div>
-    <div class="it-g"><input class="inp ${r.auto ? 'auto' : ''}" type="text" inputmode="decimal" value="${fg(r.g)}" data-ch="mn-g" data-id="${r.it.id}" aria-label="Gramos de ${esc(f.n)}" title="${r.auto ? 'Calculado por Pulso. Escribe otra cantidad para fijarla.' : 'Cantidad fija'}">g${r.auto ? '' : `<button class="icon-btn lk" data-act="mn-unlock" data-id="${r.it.id}" title="Cantidad fija: pulsa para que la calcule Pulso" aria-label="Volver a cantidad automática">${ic('lock','sm')}</button>`}</div>
+  return `<div class="item mnr q2"><div class="it-n" title="${esc(fname(f))}">${esc(f.n)}<small>${esc(f.v ? f.v + ' · ' : '')}${r.u ? fg(r.g) + ' g · ' : ''}P ${fg(n.p)} · HC ${fg(n.c)} · G ${fg(n.fat)}</small></div>
+    <div class="it-g">${qtyCtl(r.it.id, f, r.g, r.u, 'mn-g', r.auto, r.auto ? 'Calculado por Pulso. Escribe otra cantidad para fijarla.' : 'Cantidad fija')}${r.auto ? '' : `<button class="icon-btn lk" data-act="mn-unlock" data-id="${r.it.id}" title="Cantidad fija: pulsa para que la calcule Pulso" aria-label="Volver a cantidad automática">${ic('lock','sm')}</button>`}</div>
     <div class="it-k">${fk(n.kcal)}<small>kcal</small></div>
     <button class="icon-btn swp" data-act="mn-swap" data-id="${r.it.id}" aria-label="Cambiar ${esc(f.n)}" title="Cambiar por otra cosa">${ic('swap')}</button><button class="icon-btn del" data-act="mn-del" data-id="${r.it.id}" aria-label="Quitar ${esc(f.n)}">${ic('x')}</button></div>`;
 }
@@ -4668,17 +4696,8 @@ function mnEval(d, items, newIt){
     .map(x => `${esc(x.r.f.n.toLowerCase())} ${fg(x.g0)} → <b>${fg(x.r.g)} g</b>`);
   return {lvl, row, msgs, changes, after, before};
 }
-function qtyTxt(r){
-  if(!r) return ''; if(!r.cnt) return fg(r.g) + ' g';
-  const m = r.cnt.n.match(/^(\d+)\s+(.+)/);
-  if(m){ const k = r.g / r.cnt.g * +m[1], w = k === 1 ? m[2].replace(/s$/, '') : m[2]; return fmt(k, k % 1 ? 1 : 0) + ' ' + w + ' (' + fg(r.g) + ' g)'; }
-  return unitTxt(r.g, r.cnt) + ' (' + fg(r.g) + ' g)';
-}
-function unitG(f){
-  const us = f.u || []; let alt = null;
-  for(const [lab, g] of us){ const m = String(lab).match(/^(\d+)\s/); if(m) return g / +m[1]; if(COUNT_RX.test(lab)) return g; if(alt == null) alt = g; }
-  return alt;
-}
+function qtyTxt(r){ if(!r) return ''; const u = r.u || (r.it ? itemUnit(r.it, r.f, r.g) : null); return u ? uQty(r.g, u) + ' (' + fg(r.g) + ' g)' : fg(r.g) + ' g'; }
+function unitG(f){ const U = fUnits(f), u = U.find(x => x.cnt) || U[0]; return u ? u.g : null; }
 const fitPill = lvl => `<span class="fitp ${lvl}">${FIT_T[lvl]}</span>`;
 const dayLine = ev => `el día queda en <b>${fk(ev.after.tot.kcal)}</b> de ${fk(ev.after.T.kcal)} kcal · proteína <b>${fk(ev.after.tot.p)}</b> de ${fk(ev.after.T.p)} g`;
 
@@ -4898,7 +4917,7 @@ function openMealSwap(m){
     const C = rankMeals(d, m, d + m + MMS.seed).filter(c => c.key !== cur).slice(0, 12);
     MMS.opts = C.map(c => { const its = c.fids.map(f => ({id:uid('n'), m, f, g:null, lock:false})), ev = mnEval(d, keep.concat(its), null); ev.rows = ev.after.rows.filter(r => its.includes(r.it)); return {c, its, ev}; })
       .sort((a, b) => FIT_O[a.ev.lvl] - FIT_O[b.ev.lvl]).slice(0, 5);
-    $('#mms').innerHTML = MMS.opts.length ? `<div class="swp-l">${MMS.opts.map((o, i) => `<div class="swp-o"><div class="swp-on"><b>${esc(o.c.n)}</b><small>${o.ev.rows.map(r => esc(r.f.n.split(/[,(]/)[0].trim().toLowerCase()) + ' ' + fg(r.g) + ' g').join(' · ')}</small><small class="muted">${o.c.src === 'tpl' ? 'Tu plantilla' : o.c.src === 'hist' ? 'Lo has comido antes' : o.c.src === 'menu' ? 'De otro menú tuyo' : 'Idea de Pulso'}${o.ev.msgs.length ? ' · ' + o.ev.msgs[0] : ''}</small></div>${fitPill(o.ev.lvl)}<button class="btn sm ${o.ev.lvl === 'no' ? 'ghost' : ''}" data-act="mms-use" data-i="${i}">Usar</button></div>`).join('')}</div>`
+    $('#mms').innerHTML = MMS.opts.length ? `<div class="swp-l">${MMS.opts.map((o, i) => `<div class="swp-o"><div class="swp-on"><b>${esc(o.c.n)}</b><small>${o.ev.rows.map(r => esc(r.f.n.split(/[,(]/)[0].trim().toLowerCase()) + ' ' + (r.u ? uQty(r.g, r.u) : fg(r.g) + ' g')).join(' · ')}</small><small class="muted">${o.c.src === 'tpl' ? 'Tu plantilla' : o.c.src === 'hist' ? 'Lo has comido antes' : o.c.src === 'menu' ? 'De otro menú tuyo' : 'Idea de Pulso'}${o.ev.msgs.length ? ' · ' + o.ev.msgs[0] : ''}</small></div>${fitPill(o.ev.lvl)}<button class="btn sm ${o.ev.lvl === 'no' ? 'ghost' : ''}" data-act="mms-use" data-i="${i}">Usar</button></div>`).join('')}</div>`
       : '<p class="muted">No tengo otras opciones para esta comida todavía. Cuantas más comidas registres, más ideas tendré.</p>';
   };
   openModal(`<p class="ink2" style="margin:0 0 12px">Opciones para ${esc(MEALS.find(x => x.id === m).n.toLowerCase())} del ${esc(midDate(d).toLowerCase())}. Las cantidades ya están ajustadas a tu día.</p><div id="mms"></div>`,
@@ -4962,6 +4981,44 @@ function mnPrefsHTML(d){
     ${nh.length ? `<div class="sub-h" ${dl.length ? 'style="margin-top:10px"' : ''}>No tienes esta semana</div><div class="chips">${nh.map(f => chip(f, 'mn-unnohave')).join('')}</div>` : ''}</div>`;
 }
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target && e.target.id === 'swp-q'){ e.preventDefault(); swpCheck(); } });
+
+/* =====================================================================
+   v14 · UNIDADES: rebanadas, unidades, lonchas, huevos… en vez de gramos
+   ===================================================================== */
+const UNIT_ADJ = /^(escurrid[ao]|deshuesad[ao]|median[ao]|grande|pequeñ[ao])$/i;
+function plw(w){ if(/^scoop$/i.test(w)) return w + 's'; if(/ón$/.test(w)) return w.slice(0, -2) + 'ones'; if(/[aeiouáéíóú]$/i.test(w)) return w + 's'; if(/z$/.test(w)) return w.slice(0, -1) + 'ces'; return w + 'es'; }
+function unitPl(lab){ const m = String(lab).match(/^([^(]*?)(\s*\(.*\))?$/), ws = m[1].trim().split(' '); ws[0] = plw(ws[0]); if(ws[1] && UNIT_ADJ.test(ws[1])) ws[1] = plw(ws[1]); return ws.join(' ') + (m[2] || ''); }
+// «2 huevos: 110 g» → 1 huevo = 55 g; quita aclaraciones como «(≈50 g)»
+function unitNorm(lab0, g0){
+  let n = String(lab0).replace(/\s*\((?:≈|aprox)[^)]*\)/gi, '').trim(), g = g0;
+  const m = n.match(/^(\d+)\s+(.+)$/);
+  if(m && +m[1] > 1){ g = g0 / +m[1]; n = m[2].replace(/^(\S+?)([aeiou])s\b/, '$1$2').replace(/^(\S+?[^aeiou])es\b/, '$1'); }
+  return {n, g};
+}
+function fUnits(f){
+  if(!f) return []; if(f._U) return f._U;
+  const out = [];
+  for(const [lab0, g0] of (f.u || [])){ if(!(g0 > 0)) continue; const u = unitNorm(lab0, g0); if(out.some(x => x.n === u.n)) continue; out.push({n:u.n, pl:unitPl(u.n), g:u.g, cnt:COUNT_RX.test(u.n)}); }
+  try{ Object.defineProperty(f, '_U', {value:out, enumerable:false, configurable:true}); }catch(e){}
+  return out;
+}
+const nearMult = (g, ug) => { const k = g / ug * 2; return Math.abs(k - Math.round(k)) < 0.12 && g >= ug * 0.45; };
+// Unidad en la que se muestra y se redondea un alimento (null = gramos)
+function itemUnit(it, f, g){
+  const U = fUnits(f); if(it && it.u === 'g') return null;
+  if(it && it.u){ const u = U.find(x => x.n === it.u); if(u) return u; }
+  const cu = U.find(x => x.cnt && x.g >= 8 && x.g <= 400); if(!cu) return null;
+  return g == null || nearMult(g, cu.g) ? cu : null;
+}
+const fmtU = k => Math.abs(k - Math.round(k)) < 0.03 ? String(Math.round(k)) : fmt(k, 1);
+const uShort = t => String(t).replace(/\s*\(.*\)\s*$/, '');
+function uQty(g, u){ const k = g / u.g, one = Math.abs(k - 1) < 0.03; return fmtU(k) + ' ' + uShort(one ? u.n : u.pl); }
+// Cantidad + selector de unidad (gramos, rebanadas, unidades, lonchas, cucharadas…)
+function qtyCtl(id, f, g, u, ch, auto, title){
+  const U = fUnits(f), k = u ? g / u.g : g, one = u && Math.abs(k - 1) < 0.03;
+  const opts = U.length ? `<select class="qu-s" data-ch="${ch}-u" data-id="${id}" aria-label="Unidad de ${esc(f.n)}"><option value="g" ${u ? '' : 'selected'}>g</option>${U.map(x => `<option value="${esc(x.n)}" ${u && u.n === x.n ? 'selected' : ''}>${esc(uShort(u && u.n === x.n && one ? x.n : x.pl))}</option>`).join('')}</select>` : '<span class="qu-g">g</span>';
+  return `<div class="qty ${auto ? 'auto' : ''}" title="${esc(title || '')}"><input class="qu-i" type="text" inputmode="decimal" value="${g > 0 ? (u ? fmtU(k) : fg(g)) : ''}" data-ch="${ch}" data-id="${id}" data-ug="${u ? u.g : 1}" aria-label="Cantidad de ${esc(f.n)}">${opts}</div>`;
+}
 
 /* =====================================================================
    ACCIONES (delegación de eventos)
@@ -5149,9 +5206,11 @@ const IN = {
 };
 const CH = {
   'swp-wk': el => { if(SWP) SWP.week = el.checked; },
-  'mn-g': el => { const it = mnItem(el.dataset.id), g = pn(el.value); if(!it) return; if(g == null || g <= 0){ it.lock = false; it.g = null; } else { it.lock = true; it.g = r1(g); } save(); render(); },
+  'mn-g-u': el => { const it = mnItem(el.dataset.id); if(!it) return; it.u = el.value; save(); render(); },
+  'mn-g': el => { const it = mnItem(el.dataset.id), v = pn(el.value), g = v == null ? null : v * (+el.dataset.ug || 1); if(!it) return; if(g == null || g <= 0){ it.lock = false; it.g = null; } else { it.lock = true; it.g = r1(g); } save(); render(); },
   'day-set': el => { if(el.value){ CUR = el.value; render(); } },
-  'item-g': el => { const d = S.days[CUR], it = d && d.items.find(i => i.id === el.dataset.id); const g = pn(el.value); if(it && g != null && g >= 0){ it.g = g; save(); render(); } },
+  'item-g-u': el => { const d = S.days[CUR], it = d && d.items.find(i => i.id === el.dataset.id); if(it){ it.u = el.value; save(); render(); } },
+  'item-g': el => { const d = S.days[CUR], it = d && d.items.find(i => i.id === el.dataset.id); const v = pn(el.value), g = v == null ? null : r1(v * (+el.dataset.ug || 1)); if(it && g != null && g >= 0){ it.g = g; save(); render(); } },
   'pk-meal': el => { PK.meal = el.value; pkDet(); },
   'pk-unit': el => { const f = FOOD_MAP.get(PK.sel), g = pkGrams(); PK.unit = el.value; PK.qty = PK.unit === 'g' ? r1(g) : 1; $('#pk-qty').value = PK.qty; pkPrev(); },
   'ft-cat': el => { UI.ftCat = el.value; ftBody(); },
