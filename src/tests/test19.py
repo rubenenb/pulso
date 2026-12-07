@@ -1,0 +1,28 @@
+# Indicaciones del entrenador en Entreno, en la semana y en Inicio
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+URL = 'file://' + str(Path('dist/Pulso Tracker.html').resolve())
+errs = []; SH = 'shots19'; Path(SH).mkdir(exist_ok=True)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    ctx = b.new_context(viewport={'width': 1440, 'height': 900}); ctx.add_init_script("try{localStorage.setItem('pulso.guide','1')}catch(e){}")
+    pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+    pg.goto(URL + '#entreno'); pg.wait_for_timeout(500)
+    pg.set_input_files('#file-import', '/tmp/zt/WorkoutExport-Coach.zip'); pg.wait_for_timeout(900); print('import:', pg.inner_text('.modal').replace('\n', ' ')[:160]); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    pg.evaluate("location.hash='#inicio'"); pg.wait_for_timeout(200); pg.evaluate("location.hash='#entreno'"); pg.wait_for_timeout(500)
+    print('natación hoy:', pg.evaluate("planOn(todayISO()).map(p => p.title + ' · ' + p.min + ' min · est=' + !!p.estMin)"))
+    print('chips semana:', [t.replace('\n', ' ') for t in pg.locator('.wd.today .wchip').all_inner_texts()])
+    card = pg.locator('.card', has_text='Indicaciones de tu entrenador')
+    print('tarjeta:', card.count(), '|', card.inner_text().replace('\n', ' | ')[:600])
+    card.scroll_into_view_if_needed(); pg.wait_for_timeout(200); pg.screenshot(path=f'{SH}/d-entreno.png')
+    pg.click('.wd.today .wchip[data-act=plan-detail]'); pg.wait_for_timeout(400)
+    print('modal:', pg.inner_text('.modal').replace('\n', ' | ')[:300]); pg.screenshot(path=f'{SH}/d-modal.png'); pg.keyboard.press('Escape')
+    pg.evaluate("location.hash='#inicio'"); pg.wait_for_timeout(500)
+    print('inicio aviso:', pg.locator('.pl-co').count(), '| próximas clicables:', pg.locator('.nxs-r[data-act=plan-detail]').count())
+    m = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); m.add_init_script("try{localStorage.setItem('pulso.guide','1')}catch(e){}")
+    mp = m.new_page(); mp.goto(URL + '#entreno'); mp.wait_for_timeout(400)
+    mp.set_input_files('#file-import', '/tmp/zt/WorkoutExport-Coach.zip'); mp.wait_for_timeout(900); mp.keyboard.press('Escape'); mp.wait_for_timeout(200)
+    mp.evaluate("location.hash='#inicio'"); mp.wait_for_timeout(200); mp.evaluate("location.hash='#entreno'"); mp.wait_for_timeout(500)
+    mp.locator('.card', has_text='Indicaciones de tu entrenador').scroll_into_view_if_needed(); mp.wait_for_timeout(300); mp.screenshot(path=f'{SH}/m-entreno.png')
+    b.close()
+print('errores:', errs)

@@ -1143,9 +1143,40 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
 .rm-fx .muted{margin-right:2px}
 
 .swp-more{margin-top:8px}
+.r90{display:inline-flex;transform:rotate(90deg)}
+.r90.up{transform:rotate(-90deg)}
 .swp-flt{margin:4px 0 10px}
 .swp-l{max-height:none}
 .swp-tag{display:inline-block;font-size:11px;font-weight:600;color:var(--acc-ink);background:color-mix(in srgb, var(--amber) 14%, transparent);padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
+
+/* v21 · indicaciones del entrenador */
+.ct p{margin:0 0 6px;line-height:1.55}
+.ct p.ct-h{font-weight:600;margin-top:10px}
+.ct ul{margin:0 0 8px;padding-left:18px;line-height:1.55}
+.ct li{margin:2px 0}
+.pd-hd,.cc-it summary{display:flex;align-items:center;gap:12px}
+.pd-hd{margin-bottom:6px}
+.pd-i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--surface-2);flex:none}
+.pd-hd b,.cc-it summary b{display:block;font-weight:600;font-size:15px}
+.pd-hd small,.cc-it summary small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:1px}
+.pd-b{margin-top:16px;font-size:14px}
+.pd-b .sub-h{margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.pd-fuel:empty{display:none}
+.cc-l{display:flex;flex-direction:column}
+.cc-it{border-top:1px solid var(--line)}
+.cc-it:first-child{border-top:0}
+.cc-it summary{list-style:none;cursor:pointer;padding:12px 0}
+.cc-it summary::-webkit-details-marker{display:none}
+.cc-it summary>div{flex:1;min-width:0}
+.cc-tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--acc-ink);background:color-mix(in srgb, var(--amber) 14%, transparent);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.cc-ch{display:inline-flex;color:var(--ink-3);transition:transform .15s;transform:rotate(90deg)}
+.cc-it[open] .cc-ch{transform:rotate(-90deg)}
+.cc-bd{padding:0 0 16px 50px}
+.cc-bd .pd-b:first-child{margin-top:0}
+.pl-co{display:flex;align-items:center;gap:6px;color:var(--acc-ink)!important;font-size:12.5px!important}
+.nxs-r[data-act],.pl-it[data-act]{cursor:pointer}
+.wchip[data-act="plan-detail"]{cursor:pointer}
+@media (max-width:860px){.cc-bd{padding-left:0}.cc-tag{display:none}}
 </style>
 </head>
 <body>
@@ -1606,7 +1637,8 @@ function importTPWorkouts(rows){
         rpe: pn(r.Rpe) ? clamp(Math.round(pn(r.Rpe)), 1, 10) : '', tss: pn(r.TSS) || '', kcal: sport === 'bic' && pn(r.Energy) ? Math.round(pn(r.Energy)) : '',
         pw: pn(r.PowerAverage) || '', if: pn(r.IF) || '', notes: r.AthleteComments || '', planMin: ph ? Math.round(ph*60) : '', ex:[]}, tpZonesOf(r), tpDetOf(r)));
     } else if(ph > 0 || pdist > 0 || base.title){
-      np.push(Object.assign(base, {id:'tpp_' + date + '_' + i, min:Math.round(ph*60), km: pdist ? Math.round(pdist)/1000 : ''}));
+      const est = !(ph > 0) && pdist > 0 ? estPlanMin(sport, pdist) : 0;
+      np.push(Object.assign(base, {id:'tpp_' + date + '_' + i, min:Math.round(ph*60) || est, km: pdist ? Math.round(pdist)/1000 : ''}, est ? {estMin:true} : {}));
     }
   });
   if(!dates.length) return null;
@@ -2070,8 +2102,8 @@ function pgInicio(){
 const connectCTA = t => `<div class="cta"><span class="muted">${t}</span><a class="btn sm" href="#ajustes" data-act="goto-connect">${ic('link','sm')} Conectar</a></div>`;
 function planItem({w, done}){
   const sp = SPORTS[w.sport] || SPORTS.otr;
-  return `<div class="pl-it" ${done && w.id ? `data-act="wo-detail" data-id="${w.id}" title="Ver el detalle de la sesión"` : ''} style="--c:${sp.hex}"><span class="pl-ic">${ic(sp.icon)}</span>
-    <div class="pl-tx"><b>${esc(w.title || sp.n)}</b><small>${fmtMin(w.min)}${w.km ? ' · ' + distStr(w) : ''}${done ? ' · ' + fk(wTSS(w)) + ' TSS' : ''}</small>${w.desc ? `<p>${esc(w.desc)}</p>` : ''}${done ? '' : fuelLine(w)}</div>
+  return `<div class="pl-it" ${done && w.id ? `data-act="wo-detail" data-id="${w.id}" title="Ver el detalle de la sesión"` : w.id && planById(w.id) ? `data-act="plan-detail" data-id="${w.id}" title="Ver las indicaciones de tu entrenador"` : ''} style="--c:${sp.hex}"><span class="pl-ic">${ic(sp.icon)}</span>
+    <div class="pl-tx"><b>${esc(w.title || sp.n)}</b><small>${done ? fmtMin(w.min) : (w.min && !w.estMin ? '' : '≈ ') + fmtMin(planMinOf(w))}${w.km ? ' · ' + distStr(w) : ''}${done ? ' · ' + fk(wTSS(w)) + ' TSS' : ''}</small>${w.desc ? `<p>${esc(w.desc)}</p>` : ''}${!done && (w.coach || '').trim() ? `<p class="pl-co">${ic('info','sm')} Tiene indicaciones de tu entrenador</p>` : ''}${done ? '' : fuelLine(w)}</div>
     <span class="pl-st ${done ? 'good' : ''}">${done ? ic('check','sm') + ' Hecho' : 'Pendiente'}</span></div>`;
 }
 function leadHoy(d){
@@ -2099,7 +2131,7 @@ function weekCard(d, nav){
     const day = addD(base, i), pl = planOn(day), wo = workoutsOn(day), T = targets(day), its = dayItems(day), kc = its.length ? sumItems(its).kcal : null, w = S.well[day], cp = compliance(day);
     pAll += dayPlanMin(day); tssW += wo.reduce((a,x) => a + wTSS(x), 0);
     if(day <= t){ pMin += dayPlanMin(day); dMin += wo.reduce((a,x) => a + (x.min||0), 0); }
-    const chip = (x, st) => { const sp = SPORTS[x.sport] || SPORTS.otr; return `<div class="wchip ${st}" ${st === 'done' ? `data-act="wo-detail" data-id="${x.id}"` : ''} style="--c:${sp.hex}" title="${esc((x.title || sp.n) + (x.desc ? ' — ' + x.desc : ''))}">${ic(sp.icon,'sm')}<span>${fmtMin(x.min)}</span>${st === 'done' ? `<em>${fk(wTSS(x))}</em>` : ''}</div>`; };
+    const chip = (x, st) => { const sp = SPORTS[x.sport] || SPORTS.otr, mm = st === 'done' ? x.min : planMinOf(x); return `<div class="wchip ${st}" ${st === 'done' ? `data-act="wo-detail" data-id="${x.id}"` : x.id && planById(x.id) ? `data-act="plan-detail" data-id="${x.id}"` : ''} style="--c:${sp.hex}" title="${esc((x.title || sp.n) + (x.desc ? ' — ' + x.desc : ''))}">${ic(sp.icon,'sm')}<span>${mm ? (st !== 'done' && (!x.min || x.estMin) ? '≈' : '') + fmtMin(mm) : distStr(x) || '—'}</span>${st === 'done' ? `<em>${fk(wTSS(x))}</em>` : ''}</div>`; };
     return `<div class="wd ${day === t ? 'today' : ''} ${day > t ? 'fut' : ''}" data-act="goto-day" data-d="${day}" title="Abrir el diario de este día">
       <div class="wd-h"><span>${day === t ? 'hoy' : WD[i]}</span><b>${pISO(day).getDate()}</b>${cp ? `<i class="cp ${cp.c}" title="${cp.t}"></i>` : ''}</div>
       <div class="wd-b">${wo.map(x => chip(x, 'done')).join('')}${pl.map(x => chip(x, day < t ? 'miss' : 'plan')).join('')}${!wo.length && !pl.length ? '<div class="wd-rest">Descanso</div>' : ''}</div>
@@ -2521,7 +2553,7 @@ function pgEntreno(){
     <div class="card kpi"><div class="kpi-h">Fatiga · ATL ${info('Carga media de los últimos 7 días. Cuando supera con mucho al fitness, la forma (TSB) baja.')}</div><div class="kpi-v">${pl ? fk(pl.atl) : '—'}</div><div class="kpi-d muted">${pl && pl.ctl ? 'ATL/CTL ' + fmt(pl.atl/pl.ctl, 2) : ''}</div><div class="kpi-spark">${spark(pm.slice(-45).map(p => p.atl), '#e76624')}</div></div>
     <div class="card kpi"><div class="kpi-h">Forma · TSB ${info(TSB_INFO)}</div><div class="kpi-v">${pl ? sgn(pl.tsb,0) : '—'}</div><div class="kpi-d"><span class="${fl.c}">${fl.t}</span></div><div class="kpi-spark">${spark(pm.slice(-45).map(p => p.tsb), '#00a888')}</div></div>
     <div class="card kpi"><div class="kpi-h">Carga semanal</div><div class="kpi-v">${fk(wk.tss)}<small>TSS</small></div><div class="kpi-d muted">${fk(prev.tss)} la semana pasada</div><div class="kpi-spark">${sparkBars(tss8, COL.slate)}</div></div></div>`;
-  h += weekCard(d, true);
+  h += weekCard(d, true) + coachCard(d);
   h += `<div class="grid g-1-1"><div class="card"><h2><span class="h2l">Horas por semana</span>${legend(Object.values(SPORTS).map(s => ({n:s.n, c:s.hex})))}</h2><div class="chart" id="ch-vol"></div></div>
     <div class="card"><h2><span class="h2l">Carga y forma ${info(TSB_INFO)}</span><span class="h2r">${PMC_LEG()}<button class="btn sm ghost" data-act="note-open">${ic('flag','sm')} Notas</button></span></h2><div class="chart" id="ch-pmc2"></div></div></div>`;
   { const vo = vo2Card(d); h += loadCard(d) + (vo ? `<div class="grid g-1-1">${intensityCard(d)}${vo}</div>` : intensityCard(d)) + fuelCard(d); }
@@ -4911,12 +4943,12 @@ function swpGroupHTML(g){
   const C = SWP.cands[g], open = SWP.open[g], n = SWP_N[g];
   if(!open){
     const top = C.slice(0, n + 4).map(swpEv).sort((a, b) => FIT_O[a.lvl] - FIT_O[b.lvl]).slice(0, n);
-    return `<div class="swp-l">${top.map(swpOpt).join('')}</div>${C.length > n ? `<button class="btn sm ghost swp-more" data-act="swp-more" data-g="${g}">Ver las ${C.length} opciones ${ic('down','sm')}</button>` : ''}`;
+    return `<div class="swp-l">${top.map(swpOpt).join('')}</div>${C.length > n ? `<button class="btn sm ghost swp-more" data-act="swp-more" data-g="${g}">Ver las ${C.length} opciones <span class="r90">${ic('right','sm')}</span></button>` : ''}`;
   }
   const q = norm(SWP.flt[g] || '').trim(), L = C.filter(x => !q || x._s.includes(q)).slice().sort((a, b) => a.n.localeCompare(b.n, 'es'));
   return `<div class="search swp-flt">${ic('search')}<input class="inp" data-in="swp-flt" data-g="${g}" placeholder="Buscar entre ${C.length}…" value="${esc(SWP.flt[g] || '')}" autocomplete="off"></div>
     <div class="swp-l" id="swp-gl-${g}">${swpListHTML(L)}</div>
-    <button class="btn sm ghost swp-more" data-act="swp-more" data-g="${g}">Ver menos ${ic('up','sm')}</button>`;
+    <button class="btn sm ghost swp-more" data-act="swp-more" data-g="${g}">Ver menos <span class="r90 up">${ic('right','sm')}</span></button>`;
 }
 const swpListHTML = L => L.length ? L.map(x => swpOpt(swpEv(x))).join('') : '<div class="swp-o"><span class="muted">Nada con ese nombre en este grupo.</span></div>';
 const WNUM = {un:1, una:1, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, medio:0.5, media:0.5};
@@ -5114,7 +5146,7 @@ function hoyTrainHTML(d, items, min){
     : `<div class="rest"><span class="rest-i">${ic('moon')}</span><div><b>${S.plan.length || S.workouts.length ? 'Día de descanso' : 'Sin plan de entreno'}</b><span>${S.plan.length || S.workouts.length ? 'Aprovecha para recuperar: movilidad suave, comida de calidad y ' + fmtMin(SN.need) + ' de sueño esta noche.' : 'Importa el plan de TrainingPeaks o apunta tus sesiones para ver aquí lo que toca cada día.'}</span></div></div>`;
   return `<div class="lead-r hoy-r">
     <div class="blk"><div class="sub-h">Entreno de hoy${items.length ? `<span class="muted">${fmtMin(min)}</span>` : ''}</div>${today}</div>
-    ${nxt.length ? `<div class="blk"><div class="sub-h">Próximas sesiones</div><div class="nxs">${nxt.map(({d:x, p}) => { const sp = SPORTS[p.sport] || SPORTS.otr; return `<div class="nxs-r" title="${esc(p.desc || '')}"><span class="nxs-d">${dayLbl(x)}</span><span class="nxs-i" style="color:${sp.hex}">${ic(sp.icon,'sm')}</span><span class="nxs-t">${esc(p.title || sp.n)}</span><span class="muted">${fmtMin(p.min || 0)}</span></div>`; }).join('')}</div></div>` : ''}
+    ${nxt.length ? `<div class="blk"><div class="sub-h">Próximas sesiones</div><div class="nxs">${nxt.map(({d:x, p}) => { const sp = SPORTS[p.sport] || SPORTS.otr; return `<div class="nxs-r" data-act="plan-detail" data-id="${p.id}" title="Ver las indicaciones de tu entrenador"><span class="nxs-d">${dayLbl(x)}</span><span class="nxs-i" style="color:${sp.hex}">${ic(sp.icon,'sm')}</span><span class="nxs-t">${esc(p.title || sp.n)}</span><span class="muted">${planMinOf(p) ? (p.min && !p.estMin ? '' : '≈ ') + fmtMin(planMinOf(p)) : distStr(p)}</span></div>`; }).join('')}</div></div>` : ''}
     ${raceBlock()}
     <div class="blk"><div class="sub-h">Esta semana<span class="muted">${fmtMin(WT.dM)} de ${fmtMin(WT.pM)}${WT.pT ? ' · ' + fk(WT.dT) + ' de ' + fk(WT.pT) + ' TSS' : ''}</span></div><div class="pbar"><i style="width:${WT.pM ? clamp(WT.dM / WT.pM * 100, 0, 100) : 0}%;background:var(--strain, #2f8fff)"></i></div></div>
     <div class="hoy-b"><a class="btn sm" href="#entreno">${ic('plus','sm')} Registrar sesión</a><a class="btn sm ghost" href="#semana">Ver la semana ${ic('right','sm')}</a></div>
@@ -5521,6 +5553,50 @@ async function expandArchives(files){
 }
 
 /* =====================================================================
+   v21 · INDICACIONES DEL ENTRENADOR: descripción y comentarios de cada
+   sesión planificada (TrainingPeaks), en Entreno y al pulsar una sesión
+   ===================================================================== */
+const EST_PACE = {nat:2.0, car:6.0, bic:2.1};   // min por 100 m (natación), min/km (carrera), min/km a ~28 km/h (bici)
+function estPlanMin(sport, meters){ if(!(meters > 0)) return 0; return Math.round(sport === 'nat' ? meters / 100 * EST_PACE.nat : (EST_PACE[sport] || 6) * meters / 1000); }
+const planMinOf = p => p.min || estPlanMin(p.sport, (p.km || 0) * 1000);
+// Texto del entrenador con saltos de línea y viñetas («.Calentamiento.», «-Yogur…»)
+function coachTxt(t){
+  const ls = String(t || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  if(!ls.length) return '';
+  let html = '', ul = false;
+  for(const l of ls){
+    const b = l.match(/^[-•·*]\s*(.+)$/) || l.match(/^\.(?!\d)\s*(.+)$/);
+    if(b){ if(!ul){ html += '<ul>'; ul = true; } html += `<li>${esc(b[1].replace(/\.$/, ''))}</li>`; }
+    else { if(ul){ html += '</ul>'; ul = false; } html += /:$/.test(l) ? `<p class="ct-h">${esc(l)}</p>` : `<p>${esc(l)}</p>`; }
+  }
+  return `<div class="ct">${html}${ul ? '</ul>' : ''}</div>`;
+}
+const planById = id => S.plan.find(p => p.id === id);
+function planHead(p){
+  const sp = SPORTS[p.sport] || SPORTS.otr, m = planMinOf(p);
+  return `<span class="pd-i" style="color:${sp.hex}">${ic(sp.icon)}</span><div><b>${esc(p.title || sp.n)}</b><small>${cap(midDate(p.date))} · ${m ? (p.min && !p.estMin ? '' : '≈ ') + fmtMin(m) : 'sin duración'}${p.km ? ' · ' + distStr(p) : ''}${m ? ' · ~' + fk(planTSS(Object.assign({}, p, {min:m}))) + ' TSS' : ''}</small></div>`;
+}
+function planBody(p){
+  const d = p.desc && p.desc.trim(), c = p.coach && p.coach.trim();
+  return `${d ? `<div class="pd-b"><div class="sub-h">Sesión</div>${coachTxt(d)}</div>` : ''}
+    ${c ? `<div class="pd-b"><div class="sub-h">${ic('info','sm')} Indicaciones del entrenador</div>${coachTxt(c)}</div>` : ''}
+    ${!d && !c ? '<p class="muted" style="margin:0">Tu entrenador no ha puesto descripción ni comentarios en esta sesión.</p>' : ''}
+    <div class="pd-b pd-fuel">${fuelLine(Object.assign({}, p, {min:planMinOf(p)}))}</div>`;
+}
+function openPlanDetail(id){
+  const p = planById(id); if(!p) return;
+  openModal(`<div class="pd-hd">${planHead(p)}</div>${planBody(p)}`, {title:'Sesión planificada', cls:'lg', foot:`<button class="btn pri" data-act="close-modal">Cerrar</button>`});
+}
+// Tarjeta en Entreno: lo que te ha puesto tu entrenador para los próximos días
+function coachCard(d){
+  const list = []; for(let i = 0; i < 8; i++){ const x = addD(d, i); planOn(x).forEach(p => list.push(p)); }
+  if(!list.length) return S.plan.length ? '' : `<div class="card sec"><h2><span class="h2l">Indicaciones de tu entrenador</span></h2><p class="muted" style="margin:0">Importa el «Workout Summary» de TrainingPeaks (Recuperación → Importar) y aquí verás cada sesión con su descripción y los comentarios de tu entrenador.</p></div>`;
+  const anyTxt = list.some(p => (p.desc || '').trim() || (p.coach || '').trim());
+  return `<div class="card sec"><h2><span class="h2l">Indicaciones de tu entrenador</span><span class="h2r muted">Próximos 7 días${anyTxt ? '' : ' · sin comentarios'}</span></h2>
+    <div class="cc-l">${list.map((p, i) => `<details class="cc-it" ${i === 0 && p.date === d ? 'open' : ''}><summary>${planHead(p)}${(p.coach || '').trim() ? `<span class="cc-tag">${ic('info','sm')} Comentarios</span>` : ''}<span class="cc-ch">${ic('right','sm')}</span></summary><div class="cc-bd">${planBody(p)}</div></details>`).join('')}</div></div>`;
+}
+
+/* =====================================================================
    ACCIONES (delegación de eventos)
    ===================================================================== */
 const ACT = {
@@ -5631,6 +5707,7 @@ const ACT = {
   'mn-diary': el => mnToDiary(el.dataset.d),
   'mn-copy': el => openMnCopy(el.dataset.d),
   'mn-prop': () => mnProposeDay(),
+  'plan-detail': el => openPlanDetail(el.dataset.id),
   'mn-eaten': el => mnEaten(UI.mnDay, el.dataset.meal),
   'mn-prop-wk': () => mnProposeWeek(),
   'mn-copy-wk': () => openWeekCopy(),
