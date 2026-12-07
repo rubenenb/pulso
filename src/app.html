@@ -1125,6 +1125,12 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
 .bc-x b{display:block;font-weight:600;margin-bottom:3px}
 .bc-x span{color:var(--ink-2);line-height:1.45}
 @media (max-width:860px){.bc-r{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.bc-r>span.muted{grid-column:1 / -1;font-size:12px}}
+
+.swp-res.ok,.swp-res.warn,.swp-res.no{color:var(--ink)}
+.swp-res.warn ul,.swp-res.no ul{color:var(--ink)}
+.rm-fx{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rm-fx>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.rm-fx .muted{margin-right:2px}
 </style>
 </head>
 <body>
@@ -4682,12 +4688,13 @@ function mealFreq(m){
 }
 const eSplit = x => { const k = (x.p||0)*4 + (x.c||0)*4 + (x.fat||0)*9 || 1; return [(x.p||0)*4/k, (x.c||0)*4/k, (x.fat||0)*9/k]; };
 // Alternativas parecidas (mismo papel en el plato, perfil de macros parecido), primero las que ya comes
-function altFoods(f, m, d, excl, k = 6){
+function altFoods(f, m, d, excl, k = 6, mode){
   const role = fRole(f), st = cookSt(f), bl = mnBlocked(d), rec = new Set(recentIds(200)), fav = new Set(S.favs), mf = mealFreq(m), e0 = eSplit(f), out = [];
   for(const x of FOOD_MAP.values()){
     if(x.id === f.id || (excl && excl.has(x.id)) || bl.has(x.id)) continue;
     if(x.st && !rec.has(x.id) && !fav.has(x.id)) continue;
-    if(fRole(x) !== role) continue;
+    if(mode === 'same' ? x.cat !== f.cat : fRole(x) !== role) continue;
+    if(mode === 'other' && x.cat === f.cat) continue;
     if(x.cat === 'sup' && f.cat !== 'sup') continue;
     const nx = norm(x.n); if(BAD_ALT.test(nx) && !BAD_ALT.test(norm(f.n))) continue;
     const s2 = cookSt(x); if(st && s2 && st !== s2) continue;
@@ -4853,9 +4860,13 @@ function openSwap(id){
   const cur = solveDay(d).rows.find(r => r.it.id === id);
   SWP = {d, id, f:it.f, m:it.m, why:'apetece', q:'', res:null, week:false, g0: cur ? cur.g : null};
   const items = mnItems(d), excl = new Set(items.filter(i => i.m === it.m).map(i => i.f));
-  SWP.opts = altFoods(f, it.m, d, excl, 8).map(x => swpTry(x.id)).sort((a, b) => FIT_O[a.lvl] - FIT_O[b.lvl]).slice(0, 5);
+  const byFit = (a, b) => FIT_O[a.lvl] - FIT_O[b.lvl];
+  const same = altFoods(f, it.m, d, excl, 8, 'same').map(x => Object.assign(swpTry(x.id), {grp:'same'})).sort(byFit).slice(0, 5);
+  same.forEach(o => excl.add(o.f.id));
+  const other = ['ver', 'fru', 'gra', 'sal', 'beb'].includes(f.cat) ? [] : altFoods(f, it.m, d, excl, 5, 'other').map(x => Object.assign(swpTry(x.id), {grp:'other'})).sort(byFit).slice(0, 3);
+  SWP.opts = same.concat(other);
   openModal(`<div id="swp"></div>`, {title:'Cambiar ' + esc(f.n.toLowerCase()), cls:'lg', cleanup:() => { SWP = null; },
-    foot:`<button class="btn ghost" data-act="swp-del">${ic('trash','sm')} Quitar del menú</button><button class="btn" data-act="close-modal">Cerrar</button>`});
+    foot:`<button class="btn" data-act="close-modal">Cerrar</button>`});
   swpRender();
 }
 function swpRender(){
@@ -4865,13 +4876,17 @@ function swpRender(){
     <div class="swp-why"><span class="seg" role="group" aria-label="Motivo">${SWP_WHY.map(([k, n]) => `<button class="${SWP.why === k ? 'on' : ''}" data-act="swp-why" data-v="${k}">${n}</button>`).join('')}</span>
       <span class="muted">${SWP.why === 'gusta' ? 'No volverá a salir en las propuestas.' : SWP.why === 'tengo' ? 'No saldrá en las propuestas hasta el domingo.' : 'Solo lo cambio esta vez.'}</span></div>
     ${oth.length ? `<label class="swp-wk"><input type="checkbox" data-ch="swp-wk" ${SWP.week ? 'checked' : ''}> Cambiarlo también en ${oth.length === 1 ? 'el ' + midDate(oth[0]).toLowerCase() : 'los otros ' + oth.length + ' días de esta semana'}</label>` : ''}
-    <div class="sub-h" style="margin-top:16px">Te propongo otra ${ROLE_N[role] === 'alimento' ? 'opción' : 'fuente de ' + ROLE_N[role]}</div>
-    ${SWP.opts.length ? `<div class="swp-l">${SWP.opts.map((o, i) => `<div class="swp-o"><div class="swp-on"><b>${esc(fname(o.f))}</b><small>${qtyTxt(o.row)}${o.msgs.length ? ' · ' + o.msgs[0] : ''}</small></div>${fitPill(o.lvl)}<button class="btn sm ${o.lvl === 'no' ? 'ghost' : ''}" data-act="swp-use" data-i="${i}">Usar</button></div>`).join('')}</div>`
-      : '<p class="muted">No encuentro alternativas parecidas. Escribe abajo qué te apetece.</p>'}
+    ${[['same', 'Del mismo grupo · ' + (CATS[f.cat] || 'parecidos')], ['other', 'Otras fuentes de ' + (ROLE_N[role] === 'alimento' ? 'energía' : ROLE_N[role])]].map(([g, title]) => { const L = SWP.opts.map((o, i) => [o, i]).filter(([o]) => o.grp === g); return L.length ? `<div class="sub-h" style="margin-top:16px">${esc(title)}</div><div class="swp-l">${L.map(([o, i]) => swpOpt(o, i)).join('')}</div>` : ''; }).join('')}
+    ${SWP.opts.length ? '' : '<p class="muted" style="margin-top:14px">No encuentro alternativas parecidas. Escribe abajo qué te apetece.</p>'}
+    ${0 ? `<div class="swp-l">${SWP.opts.map((o, i) => `<div class="swp-o"><div class="swp-on"><b>${esc(fname(o.f))}</b><small>${qtyTxt(o.row)}${o.msgs.length ? ' · ' + o.msgs[0] : ''}</small></div>${fitPill(o.lvl)}<button class="btn sm ${o.lvl === 'no' ? 'ghost' : ''}" data-act="swp-use" data-i="${i}">Usar</button></div>`).join('')}</div>`
+      : ''}
     <div class="sub-h" style="margin-top:18px">O dime por qué lo cambias</div>
     <div class="swp-q"><input class="inp" id="swp-q" type="text" autocomplete="off" placeholder="Cámbialo por… (salmón, 2 huevos, arroz con pollo)" value="${esc(SWP.q)}"><button class="btn pri" data-act="swp-check">Comprobar</button></div>
-    <div id="swp-res">${SWP.res ? swpResHTML() : ''}</div>`;
+    <div id="swp-res">${SWP.res ? swpResHTML() : ''}</div>
+    <div class="sub-h" style="margin-top:18px">¿No quieres nada?</div>
+    <div id="swp-rm">${SWP.rm ? rmHTML(rmAnalysis(SWP.d, SWP.id)) : `<button class="btn" data-act="swp-del">${ic('trash','sm')} Quitarlo sin cambiarlo por nada</button><span class="muted" style="margin-left:10px;font-size:12.5px">Te digo si puedes y con qué compensarlo.</span>`}</div>`;
 }
+const swpOpt = (o, i) => `<div class="swp-o"><div class="swp-on"><b>${esc(fname(o.f))}</b><small>${qtyTxt(o.row)}${o.msgs.length ? ' · ' + o.msgs[0] : ''}</small></div>${fitPill(o.lvl)}<button class="btn sm ${o.lvl === 'no' ? 'ghost' : ''}" data-act="swp-use" data-i="${i}">Usar</button></div>`;
 const WNUM = {un:1, una:1, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, medio:0.5, media:0.5};
 function parseWant(txt){
   let s = norm(txt).replace(/^(cambialo|cambiar|cambia|ponme|pon|quiero|mejor|por)\s+/g, '').replace(/^(por|mejor)\s+/, '').trim(), g = null, n = null, m;
@@ -5355,6 +5370,73 @@ function runShortcut(){
 }
 
 /* =====================================================================
+   v19 · QUITAR CON CRITERIO: qué aporta el alimento, si puedes quitarlo
+   y con qué compensarlo
+   ===================================================================== */
+const NEED_N = {fib:'fibra', k:'potasio', ca:'calcio', fe:'hierro', mg:'magnesio', vd:'vitamina D', vc:'vitamina C', ver:'verdura', prot:'proteína', hc:'hidratos', kcal:'energía'};
+const fmtMi = (v, u) => u === 'µg' ? fmt(v, 1) : v >= 100 ? fk(v) : fmt(v, 1);
+function bestMealFor(x, m){
+  const a = (MEAL_AFF[m] || {})[x.cat] || 0; if(a >= 0) return m;
+  let best = m, bs = -99; MEAL_SHARE.forEach(([mm]) => { const s = (MEAL_AFF[mm] || {})[x.cat] || 0; if(s > bs){ bs = s; best = mm; } }); return best;
+}
+// Alimentos que reponen lo que se pierde (fibra o un micronutriente), en raciones normales
+function needFoods(need, f0, m, d, excl, k = 3){
+  if(need === 'kcal'){ const bl = mnBlocked(d); return [...mealFreq(m).entries()].filter(([id]) => !excl.has(id) && !bl.has(id) && FOOD_MAP.has(id) && id !== f0.id && (FOOD_MAP.get(id).kcal || 0) >= 90 && !['sal', 'beb'].includes(FOOD_MAP.get(id).cat)).sort((a, b) => b[1] - a[1]).slice(0, k).map(([id]) => ({f:FOOD_MAP.get(id), m})).concat(altFoods(f0, m, d, excl, k).map(x => ({f:x, m}))).slice(0, k); }
+  if(['ver', 'prot', 'hc'].includes(need)) return altFoods(f0, m, d, excl, k, need === 'ver' ? 'same' : undefined).map(x => ({f:x, m}));
+  const bl = mnBlocked(d), rec = new Set(recentIds(200)), mf = mealFreq(m), idx = MI_K.indexOf(need), tg = need === 'fib' ? (targets(d).fib || 30) : (MICRO.find(r => r[0] === need) || [])[3] || 1;
+  const val = x => need === 'fib' ? (x.fib || 0) : (x.mi ? x.mi[idx] || 0 : 0), out = [];
+  for(const x of FOOD_MAP.values()){
+    if(x.id === f0.id || excl.has(x.id) || bl.has(x.id) || (x.st && !rec.has(x.id)) || !(x.kcal > 15) || !(val(x) > 0)) continue;
+    if(['sup', 'beb', 'sal', 'dul', 'gra', 'rec', 'pla'].includes(x.cat) || BAD_ALT.test(norm(x.n))) continue;
+    if(cookSt(x) === 'raw' && !['ver', 'fru', 'fse'].includes(x.cat)) continue;
+    const g = realPortion(x).g0, per = val(x) * g / 100 / tg * 100, kc = (x.kcal || 0) * g / 100;
+    out.push({x, s: per - kc / 40 + (mf.get(x.id) ? 12 : 0) + (rec.has(x.id) ? 5 : 0) + (x.cat === f0.cat ? 15 : 0) + ((MEAL_AFF[m] || {})[x.cat] || 0)});
+  }
+  out.sort((a, b) => b.s - a.s);
+  const res = [], seen = new Set(); for(const o of out){ const key = norm(o.x.n); if(seen.has(key)) continue; seen.add(key); res.push({f:o.x, m:bestMealFor(o.x, m)}); if(res.length >= k) break; }
+  return res;
+}
+function rmAnalysis(d, id){
+  const items = mnItems(d), it = items.find(i => i.id === id); if(!it) return null;
+  const f = FOOD_MAP.get(it.f), before = solveDay(d), row = before.rows.find(r => r.it.id === id), g = row ? row.g : (it.g || 0), n = nut(f, g);
+  const rest = items.filter(i => i.id !== id), ev = mnEval(d, rest, null), after = ev.after, T = after.T;
+  const mb = microSum(before.rows.map(r => ({f:r.it.f, g:r.g}))), ma = microSum(after.rows.map(r => ({f:r.it.f, g:r.g})));
+  const losses = [], mname = MEALS.find(x => x.id === it.m).n.toLowerCase(), role = fRole(f), R = mealRoles(rest.filter(i => i.m === it.m).map(i => i.f));
+  if(role === 'ver' && isMain(it.m) && !R.has('ver')) losses.push({need:'ver', t:`${cap(mname)} se queda sin verdura`});
+  if(role === 'prot' && isMain(it.m) && !R.has('prot')) losses.push({need:'prot', t:`${cap(mname)} se queda sin proteína`});
+  if((role === 'hc' || role === 'plato') && !R.has('hc') && carbLv(d, it.m) === 'alto') losses.push({need:'hc', t:`Pierdes los hidratos de ${mname}, una comida clave por tu entreno`});
+  if(n.fib >= 1.5 && after.tot.fib < T.fib * 0.9) losses.push({need:'fib', t:`La fibra baja a <b>${fg(after.tot.fib)} de ${fk(T.fib)} g</b> (aportaba ${fg(n.fib)} g)`});
+  if(f.mi) MICRO.forEach(([k, name, u, tg]) => { if(!tg) return; const v = (f.mi[MI_K.indexOf(k)] || 0) * g / 100, sh = mb[k] ? v / mb[k] : 0;
+    if(sh >= 0.15 && ma[k] < tg * 0.9) losses.push({need:k, t:`${cap(name)}: aportaba el ${Math.round(sh * 100)} % del día y bajas a <b>${fmtMi(ma[k], u)} de ${fmtMi(tg, u)} ${u}</b>`}); });
+  if(T.kcal - after.tot.kcal > T.kcal * 0.05 && after.tot.kcal < before.tot.kcal - 40) losses.push({need:'kcal', t:`Te faltarían <b>${fk(T.kcal - after.tot.kcal)} kcal</b> para tu objetivo`});
+  ev.msgs.forEach(t => { if(!losses.some(l => l.t.toLowerCase().includes(t.slice(3, 15)))) losses.push({need:null, t:cap(t)}); });
+  const excl = new Set(rest.map(i => i.f).concat([it.f])), used = new Set(), fixes = [];
+  losses.filter(l => l.need).slice(0, 3).forEach(l => { const c = needFoods(l.need, f, it.m, d, excl, 4).filter(o => !used.has(o.f.id)).slice(0, 3); c.forEach(o => used.add(o.f.id)); if(c.length) fixes.push({need:l.need, c}); });
+  return {d, id, it, f, g, n, ev, losses, fixes};
+}
+function rmHTML(A){
+  if(!A) return '';
+  const what = `${esc(A.f.n.split(/[,(]/)[0].trim())} (${A.it.m && A.g ? (itemUnit(A.it, A.f, A.g) ? uQty(A.g, itemUnit(A.it, A.f, A.g)) : fg(A.g) + ' g') : ''}) aporta <b>${fk(A.n.kcal)} kcal</b> · P ${fg(A.n.p)} · HC ${fg(A.n.c)} · G ${fg(A.n.fat)}${A.n.fib >= 1 ? ' · fibra ' + fg(A.n.fib) + ' g' : ''}`;
+  const ok = !A.losses.length;
+  return `<div class="swp-res ${ok ? 'ok' : 'warn'}"><div class="swp-v">${ic(ok ? 'check' : 'info', 'sm')} <b>${ok ? 'Puedes quitarlo sin problema' : 'Puedes quitarlo, pero tendrías que compensar'}</b></div>
+    <p>${what}.</p>
+    ${ok ? `<p>${A.ev.changes.length ? 'Reparto sus kcal entre el resto del día: ' + A.ev.changes.join(' · ') + '.' : 'El resto del día ya cubre lo que aporta.'}</p>`
+      : `<ul>${A.losses.map(l => `<li>${l.t}.</li>`).join('')}</ul>`}
+    ${A.fixes.length ? `<div class="rm-fx">${A.fixes.map(x => `<div><span class="muted">Para ${NEED_N[x.need]}:</span>${x.c.map(o => `<button class="chip" data-act="rm-add" data-d="${A.d}" data-id="${A.id}" data-f="${o.f.id}" data-m="${o.m}" title="Quitar ${esc(A.f.n)} y añadir ${esc(o.f.n)}">+ ${esc(o.f.n.split(/[,(]/)[0].trim())}${o.m !== A.it.m ? ` <span class="muted">· ${MEALS.find(z => z.id === o.m).n.toLowerCase()}</span>` : ''}</button>`).join('')}</div>`).join('')}</div>` : ''}
+    <div class="swp-b"><button class="btn ${ok ? 'pri' : 'ghost'}" data-act="rm-go" data-d="${A.d}" data-id="${A.id}">${ic('trash', 'sm')} ${ok ? 'Quitar' : 'Quitar sin compensar'}</button></div></div>`;
+}
+function openRemove(id){
+  const A = rmAnalysis(UI.mnDay, id); if(!A) return;
+  openModal(`<div id="rm">${rmHTML(A)}</div>`, {title:'Quitar ' + esc(A.f.n.toLowerCase()), foot:`<button class="btn" data-act="close-modal">Cancelar</button>`});
+}
+function rmApply(d, id, addF, addM){
+  const M = S.menu[d]; if(!M) return; const it = M.items.find(i => i.id === id), f = it && FOOD_MAP.get(it.f), a = addF && FOOD_MAP.get(addF);
+  const u = snapshotUndo(`${f ? f.n : 'Alimento'} quitado${a ? ' · añadido ' + a.n.split(/[,(]/)[0].trim().toLowerCase() : ''}`);
+  M.items = M.items.filter(i => i.id !== id); if(a) M.items.push({id:uid('n'), m:addM || (it && it.m), f:addF, g:null, lock:false});
+  save(); closeModal(true); render(); u();
+}
+
+/* =====================================================================
    ACCIONES (delegación de eventos)
    ===================================================================== */
 const ACT = {
@@ -5456,7 +5538,9 @@ const ACT = {
   'mn-wk': el => { const v = +el.dataset.v; UI.mnOff = v === 0 ? 0 : (UI.mnOff || 0) + v; UI.mnDay = null; render(); },
   'mn-day': el => { UI.mnDay = el.dataset.d; render(); },
   'mn-add': el => openPicker(el.dataset.meal, null, UI.mnDay),
-  'mn-del': el => { const M = S.menu[UI.mnDay]; if(!M) return; M.items = M.items.filter(i => i.id !== el.dataset.id); save(); render(); },
+  'mn-del': el => openRemove(el.dataset.id),
+  'rm-go': el => rmApply(el.dataset.d, el.dataset.id),
+  'rm-add': el => rmApply(el.dataset.d, el.dataset.id, el.dataset.f, el.dataset.m),
   'mn-unlock': el => { const it = mnItem(el.dataset.id); if(it){ it.lock = false; it.g = null; save(); render(); } },
   'mn-sug': el => { mnPush(UI.mnDay, el.dataset.m, el.dataset.f); save(); render(); toast(ic('check','sm') + ' ' + esc(fname(FOOD_MAP.get(el.dataset.f))) + ' añadido · cantidades recalculadas'); },
   'mn-type': el => { const d = S.days[UI.mnDay] ||= {items:[]}; if(d.type === el.dataset.v) delete d.type; else d.type = el.dataset.v; delete d.tgt; save(); render(); },
@@ -5474,7 +5558,7 @@ const ACT = {
   'swp-check': () => swpCheck(),
   'swp-pick': el => swpCheck(el.dataset.f),
   'swp-go': el => { if(SWP && SWP.res && SWP.res.ev) swpApply(SWP.res.ev.f.id, el.dataset.auto ? null : SWP.res.g); },
-  'swp-del': () => swpDel(),
+  'swp-del': () => { if(!SWP) return; SWP.rm = true; const el = $('#swp-rm'); if(el){ el.innerHTML = rmHTML(rmAnalysis(SWP.d, SWP.id)); el.scrollIntoView({block:'nearest', behavior:'smooth'}); } },
   'mms-use': el => mmsUse(+el.dataset.i),
   'mms-check': () => mmsCheck(),
   'mms-go': () => mmsGo(),
