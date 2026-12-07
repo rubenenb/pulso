@@ -1,5 +1,5 @@
-// Pulso: funciona sin conexión. Versión 7fba172bb4
-const CACHE = 'pulso-7fba172bb4';
+// Pulso: funciona sin conexión. Versión b0cacd00ee
+const CACHE = 'pulso-b0cacd00ee';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'sc-comida.png', 'sc-peso.png', 'sc-dia.png', 'sc-menu.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

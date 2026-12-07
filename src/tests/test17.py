@@ -1,0 +1,36 @@
+# Muchas más opciones al cambiar: lista corta, «ver todas», buscador
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+URL = 'file://' + str(Path('dist/Pulso Tracker.html').resolve())
+errs = []; SH = 'shots18'; Path(SH).mkdir(exist_ok=True)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    ctx = b.new_context(viewport={'width': 1440, 'height': 900}); ctx.add_init_script("try{localStorage.setItem('pulso.guide','1')}catch(e){}")
+    pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+    pg.goto(URL + '#dieta'); pg.wait_for_timeout(500)
+    pg.evaluate("UI.dietTab='menu'; UI.mnOff=1; UI.mnDay=null; render()"); pg.wait_for_timeout(200)
+    d = pg.evaluate("UI.mnDay")
+    pg.evaluate(f"""S.menu['{d}'] = {{items:[]}}; [['des','copos-de-avena'],['des','leche-semidesnatada'],['des','platano'],['alm','arroz-blanco__cocido'],['alm','pollo-pechuga__a-la-plancha'],['alm','brocoli__cocido'],['alm','aceite-de-oliva-virgen-extra'],['mer','yogur-natural'],['mer','kiwi'],['cen','merluza__a-la-plancha'],['cen','patata-papa__cocida'],['cen','judias-verdes-vainitas__cocidas']].forEach(([m,f]) => mnPush('{d}', m, f)); save(); render()""")
+    pg.wait_for_timeout(300)
+    for food in ['brocoli__cocido', 'platano', 'pollo-pechuga__a-la-plancha', 'arroz-blanco__cocido']:
+        iid = pg.evaluate(f"mnItems('{d}').find(i => i.f === '{food}').id")
+        pg.click(f'[data-act=mn-swap][data-id="{iid}"]'); pg.wait_for_timeout(400)
+        print(food, '→', pg.locator('#swp .sub-h').all_inner_texts()[:3], '| visibles:', pg.locator('#swp .swp-o').count())
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+    iid = pg.evaluate(f"mnItems('{d}').find(i => i.f === 'brocoli__cocido').id")
+    pg.click(f'[data-act=mn-swap][data-id="{iid}"]'); pg.wait_for_timeout(400)
+    pg.click('[data-act=swp-more][data-g=same]'); pg.wait_for_timeout(500)
+    names = [t.split('\n')[0] for t in pg.locator('#swp-gl-same .swp-o').all_inner_texts()]
+    print('todas las verduras:', len(names), names[:40])
+    pg.screenshot(path=f'{SH}/d-todas.png')
+    pg.fill('[data-in=swp-flt][data-g=same]', 'esp'); pg.wait_for_timeout(200)
+    print('buscar «esp»:', [t.split('\n')[0] for t in pg.locator('#swp-gl-same .swp-o').all_inner_texts()])
+    pg.click('#swp-gl-same [data-act=swp-use] >> nth=0'); pg.wait_for_timeout(300)
+    print('almuerzo ahora:', pg.evaluate(f"mnItems('{d}').filter(i => i.m === 'alm').map(i => FOOD_MAP.get(i.f).n)"))
+    m = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); m.add_init_script("try{localStorage.setItem('pulso.guide','1')}catch(e){}")
+    mp = m.new_page(); mp.goto(URL + '#dieta'); mp.wait_for_timeout(400); mp.evaluate("UI.dietTab='menu'; UI.mnOff=1; UI.mnDay=null; render()"); mp.click('[data-act=mn-prop]'); mp.wait_for_timeout(300)
+    mp.evaluate("document.querySelector('.toast')?.remove()")
+    mp.click('.item.mnr [data-act=mn-swap] >> nth=2'); mp.wait_for_timeout(300); mp.click('[data-act=swp-more][data-g=same]'); mp.wait_for_timeout(400)
+    mp.evaluate("document.querySelector('#swp-g-same').scrollIntoView()"); mp.wait_for_timeout(200); mp.screenshot(path=f'{SH}/m-todas.png')
+    b.close()
+print('errores:', errs)

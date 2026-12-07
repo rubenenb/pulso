@@ -1141,6 +1141,11 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
 .rm-fx{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .rm-fx>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
 .rm-fx .muted{margin-right:2px}
+
+.swp-more{margin-top:8px}
+.swp-flt{margin:4px 0 10px}
+.swp-l{max-height:none}
+.swp-tag{display:inline-block;font-size:11px;font-weight:600;color:var(--acc-ink);background:color-mix(in srgb, var(--amber) 14%, transparent);padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -4707,8 +4712,8 @@ function altFoods(f, m, d, excl, k = 6, mode){
     if(mode === 'other' && x.cat === f.cat) continue;
     if(x.cat === 'sup' && f.cat !== 'sup') continue;
     const nx = norm(x.n); if(BAD_ALT.test(nx) && !BAD_ALT.test(norm(f.n))) continue;
-    const s2 = cookSt(x); if(st && s2 && st !== s2) continue;
-    if(s2 === 'raw' && st !== 'raw' && role !== 'ver' && role !== 'fru') continue;
+    const s2 = cookSt(x), vf = mode === 'same' && (f.cat === 'ver' || f.cat === 'fru'); if(!vf && st && s2 && st !== s2) continue;
+    if(!vf && s2 === 'raw' && st !== 'raw' && role !== 'ver' && role !== 'fru') continue;
     const e = eSplit(x);
     let sc = 100 - 100 * (Math.abs(e[0]-e0[0]) + Math.abs(e[1]-e0[1]) + Math.abs(e[2]-e0[2])) - Math.abs((x.kcal||0) - (f.kcal||0)) / 25;
     const n = mf.get(x.id) || 0; if(n) sc += 14 + Math.min(10, n);
@@ -4871,10 +4876,11 @@ function openSwap(id){
   SWP = {d, id, f:it.f, m:it.m, why:'apetece', q:'', res:null, week:false, g0: cur ? cur.g : null};
   const items = mnItems(d), excl = new Set(items.filter(i => i.m === it.m).map(i => i.f));
   const byFit = (a, b) => FIT_O[a.lvl] - FIT_O[b.lvl];
-  const same = altFoods(f, it.m, d, excl, 8, 'same').map(x => Object.assign(swpTry(x.id), {grp:'same'})).sort(byFit).slice(0, 5);
-  same.forEach(o => excl.add(o.f.id));
-  const other = ['ver', 'fru', 'gra', 'sal', 'beb'].includes(f.cat) ? [] : altFoods(f, it.m, d, excl, 5, 'other').map(x => Object.assign(swpTry(x.id), {grp:'other'})).sort(byFit).slice(0, 3);
-  SWP.opts = same.concat(other);
+  SWP.cands = {same: altFoods(f, it.m, d, excl, 120, 'same')};
+  SWP.cands.same.forEach(x => excl.add(x.id));
+  SWP.cands.other = ['ver', 'fru', 'gra', 'sal', 'beb'].includes(f.cat) ? [] : altFoods(f, it.m, d, excl, 60, 'other');
+  SWP.ev = new Map(); SWP.open = {}; SWP.flt = {};
+  SWP.opts = SWP.cands.same.concat(SWP.cands.other).map(x => ({f:x}));
   openModal(`<div id="swp"></div>`, {title:'Cambiar ' + esc(f.n.toLowerCase()), cls:'lg', cleanup:() => { SWP = null; },
     foot:`<button class="btn" data-act="close-modal">Cerrar</button>`});
   swpRender();
@@ -4886,7 +4892,7 @@ function swpRender(){
     <div class="swp-why"><span class="seg" role="group" aria-label="Motivo">${SWP_WHY.map(([k, n]) => `<button class="${SWP.why === k ? 'on' : ''}" data-act="swp-why" data-v="${k}">${n}</button>`).join('')}</span>
       <span class="muted">${SWP.why === 'gusta' ? 'No volverá a salir en las propuestas.' : SWP.why === 'tengo' ? 'No saldrá en las propuestas hasta el domingo.' : 'Solo lo cambio esta vez.'}</span></div>
     ${oth.length ? `<label class="swp-wk"><input type="checkbox" data-ch="swp-wk" ${SWP.week ? 'checked' : ''}> Cambiarlo también en ${oth.length === 1 ? 'el ' + midDate(oth[0]).toLowerCase() : 'los otros ' + oth.length + ' días de esta semana'}</label>` : ''}
-    ${[['same', 'Del mismo grupo · ' + (CATS[f.cat] || 'parecidos')], ['other', 'Otras fuentes de ' + (ROLE_N[role] === 'alimento' ? 'energía' : ROLE_N[role])]].map(([g, title]) => { const L = SWP.opts.map((o, i) => [o, i]).filter(([o]) => o.grp === g); return L.length ? `<div class="sub-h" style="margin-top:16px">${esc(title)}</div><div class="swp-l">${L.map(([o, i]) => swpOpt(o, i)).join('')}</div>` : ''; }).join('')}
+    ${[['same', 'Del mismo grupo · ' + (CATS[f.cat] || 'parecidos')], ['other', 'Otras fuentes de ' + (ROLE_N[role] === 'alimento' ? 'energía' : ROLE_N[role])]].map(([g, title]) => SWP.cands[g].length ? `<div class="sub-h" style="margin-top:16px">${esc(title)}<span class="muted">${SWP.cands[g].length} ${SWP.cands[g].length === 1 ? 'opción' : 'opciones'}</span></div><div id="swp-g-${g}">${swpGroupHTML(g)}</div>` : '').join('')}
     ${SWP.opts.length ? '' : '<p class="muted" style="margin-top:14px">No encuentro alternativas parecidas. Escribe abajo qué te apetece.</p>'}
     ${0 ? `<div class="swp-l">${SWP.opts.map((o, i) => `<div class="swp-o"><div class="swp-on"><b>${esc(fname(o.f))}</b><small>${qtyTxt(o.row)}${o.msgs.length ? ' · ' + o.msgs[0] : ''}</small></div>${fitPill(o.lvl)}<button class="btn sm ${o.lvl === 'no' ? 'ghost' : ''}" data-act="swp-use" data-i="${i}">Usar</button></div>`).join('')}</div>`
       : ''}
@@ -4896,7 +4902,22 @@ function swpRender(){
     <div class="sub-h" style="margin-top:18px">¿No quieres nada?</div>
     <div id="swp-rm">${SWP.rm ? rmHTML(rmAnalysis(SWP.d, SWP.id)) : `<button class="btn" data-act="swp-del">${ic('trash','sm')} Quitarlo sin cambiarlo por nada</button><span class="muted" style="margin-left:10px;font-size:12.5px">Te digo si puedes y con qué compensarlo.</span>`}</div>`;
 }
-const swpOpt = (o, i) => `<div class="swp-o"><div class="swp-on"><b>${esc(fname(o.f))}</b><small>${qtyTxt(o.row)}${o.msgs.length ? ' · ' + o.msgs[0] : ''}</small></div>${fitPill(o.lvl)}<button class="btn sm ${o.lvl === 'no' ? 'ghost' : ''}" data-act="swp-use" data-i="${i}">Usar</button></div>`;
+const swpOpt = o => `<div class="swp-o"><div class="swp-on"><b>${esc(fname(o.f))}${mealFreq(SWP.m).get(o.f.id) ? ' <span class="swp-tag">la sueles comer</span>' : ''}</b><small>${qtyTxt(o.row)}${o.msgs.length ? ' · ' + o.msgs[0] : ''}</small></div>${fitPill(o.lvl)}<button class="btn sm ${o.lvl === 'no' ? 'ghost' : ''}" data-act="swp-use" data-f="${o.f.id}">Usar</button></div>`;
+const SWP_N = {same:6, other:3};
+function swpEv(x){ let e = SWP.ev.get(x.id); if(!e){ e = swpTry(x.id); SWP.ev.set(x.id, e); } return e; }
+// Lista corta (las mejores que encajan) o completa (todas, en orden alfabético y con buscador)
+function swpGroupHTML(g){
+  const C = SWP.cands[g], open = SWP.open[g], n = SWP_N[g];
+  if(!open){
+    const top = C.slice(0, n + 4).map(swpEv).sort((a, b) => FIT_O[a.lvl] - FIT_O[b.lvl]).slice(0, n);
+    return `<div class="swp-l">${top.map(swpOpt).join('')}</div>${C.length > n ? `<button class="btn sm ghost swp-more" data-act="swp-more" data-g="${g}">Ver las ${C.length} opciones ${ic('down','sm')}</button>` : ''}`;
+  }
+  const q = norm(SWP.flt[g] || '').trim(), L = C.filter(x => !q || x._s.includes(q)).slice().sort((a, b) => a.n.localeCompare(b.n, 'es'));
+  return `<div class="search swp-flt">${ic('search')}<input class="inp" data-in="swp-flt" data-g="${g}" placeholder="Buscar entre ${C.length}…" value="${esc(SWP.flt[g] || '')}" autocomplete="off"></div>
+    <div class="swp-l" id="swp-gl-${g}">${swpListHTML(L)}</div>
+    <button class="btn sm ghost swp-more" data-act="swp-more" data-g="${g}">Ver menos ${ic('up','sm')}</button>`;
+}
+const swpListHTML = L => L.length ? L.map(x => swpOpt(swpEv(x))).join('') : '<div class="swp-o"><span class="muted">Nada con ese nombre en este grupo.</span></div>';
 const WNUM = {un:1, una:1, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, medio:0.5, media:0.5};
 function parseWant(txt){
   let s = norm(txt).replace(/^(cambialo|cambiar|cambia|ponme|pon|quiero|mejor|por)\s+/g, '').replace(/^(por|mejor)\s+/, '').trim(), g = null, n = null, m;
@@ -5138,6 +5159,7 @@ function kpiWeekTrain(d){
    propuestas equilibradas y según el entreno, «lo he comido»
    ===================================================================== */
 const CAP2 = {car:[150, 60, 300], pes:[150, 60, 300], mar:[150, 50, 250]};
+const NAME_CAP = [[/^ajo\b/, [6, 2, 15]], [/aceituna/, [30, 10, 60]], [/^limon/, [15, 5, 40]], [/perejil|cilantro|albahaca/, [5, 1, 15]], [/aguacate/, [70, 30, 160]], [/datil/, [24, 10, 72]], [/pasas|orejones|ciruelas pasas|higos secos/, [30, 10, 60]], [/coco rallado|semillas|sesamo/, [15, 5, 30]], [/cebolla|puerro/, [60, 20, 150]]];
 const COUNT_MAX = [[/lata/, 3], [/filete/, 2], [/huevo/, 6], [/rebanada/, 6], [/loncha/, 8], [/yogur|tarrina/, 2], [/scoop|cacito/, 2], [/barrita/, 2], [/\bgel\b/, 4], [/muslo/, 3], [/arepa/, 3], [/unidad/, 4]];
 let TYPG = {v:-1, m:null};
 // Ración habitual (mediana de lo que registras) de cada alimento
@@ -5155,6 +5177,7 @@ function realPortion(f){
   let {g0, lo, hi} = P;
   if(CAP2[f.cat] && k < 300) [g0, lo, hi] = CAP2[f.cat];
   if(f.cat === 'leg' && k < 200) [g0, lo, hi] = [200, 60, 350];
+  { const nc = NAME_CAP.find(([rx]) => rx.test(norm(f.n))); if(nc) [g0, lo, hi] = nc[1]; }
   if(P.cnt){ const cm = COUNT_MAX.find(([rx]) => rx.test(P.cnt.n)); if(cm) hi = Math.max(P.cnt.g, Math.min(hi, P.cnt.g * cm[1])); lo = Math.min(lo, P.cnt.g); }
   const t = typicalG(f.id);
   if(t){ g0 = clamp(t, lo, hi); lo = Math.max(lo, Math.round(t * 0.5)); hi = Math.max(lo + 5, Math.min(hi, Math.round(t * 1.8))); if(P.cnt) lo = Math.min(lo, P.cnt.g); }
@@ -5564,7 +5587,8 @@ const ACT = {
   'mn-meal-swap': el => openMealSwap(el.dataset.meal),
   'mn-meal-prop': el => { const d = UI.mnDay, m = el.dataset.meal, u = snapshotUndo(MEALS.find(x => x.id === m).n + ' propuesto'); UI.mnSeed = (UI.mnSeed || 0) + 1; if(mnFillMeal(d, m, d + m + UI.mnSeed)){ save(); render(); u(); } else toast('Aún no tengo ideas para esta comida: añade algo y aprenderé de lo que comes'); },
   'swp-why': el => { if(!SWP) return; const inp = $('#swp-q'); if(inp) SWP.q = inp.value; SWP.why = el.dataset.v; SWP.week = SWP.why !== 'apetece'; swpRender(); },
-  'swp-use': el => { if(SWP && SWP.opts[+el.dataset.i]) swpApply(SWP.opts[+el.dataset.i].f.id); },
+  'swp-use': el => { if(SWP && el.dataset.f) swpApply(el.dataset.f); },
+  'swp-more': el => { if(!SWP) return; const g = el.dataset.g; SWP.open[g] = !SWP.open[g]; const box = $('#swp-g-' + g); if(box){ box.innerHTML = swpGroupHTML(g); if(SWP.open[g]){ const i = box.querySelector('input'); if(i && innerWidth > 860) i.focus(); } else box.scrollIntoView({block:'nearest'}); } },
   'swp-check': () => swpCheck(),
   'swp-pick': el => swpCheck(el.dataset.f),
   'swp-go': el => { if(SWP && SWP.res && SWP.res.ev) swpApply(SWP.res.ev.f.id, el.dataset.auto ? null : SWP.res.g); },
@@ -5628,6 +5652,7 @@ const ACT = {
 };
 let TX_T = null;
 const IN = {
+  'swp-flt': el => { if(!SWP) return; const g = el.dataset.g; SWP.flt[g] = el.value; const q = norm(el.value).trim(), L = SWP.cands[g].filter(x => !q || x._s.includes(q)).slice().sort((a, b) => a.n.localeCompare(b.n, 'es')); const box = $('#swp-gl-' + g); if(box) box.innerHTML = swpListHTML(L); },
   'pk-q': el => { PK.q = el.value; pkList(); },
   'tx-in': () => { clearTimeout(TX_T); TX_T = setTimeout(txPreview, 220); },
   'pk-qty': el => { PK.qty = el.value; pkPrev(); },
