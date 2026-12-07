@@ -780,6 +780,152 @@ details.more>.fgrid{margin-top:14px}
 .cmp-r:first-child{border-top:0}
 .cmp-r>span:first-child{color:var(--ink-2)}
 @media(max-width:560px){.cmp-r{grid-template-columns:110px auto minmax(0,1fr) 18px}.wdd .lks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ====================================================================
+   v11 · ESTILO PRO (inspirado en WHOOP)
+   Negro profundo con matiz navy, tarjetas redondeadas, anillos por métrica
+   (recuperación verde/amarillo/rojo, carga azul, sueño violeta) y ámbar
+   solo para la acción principal y tu número de calorías.
+   ==================================================================== */
+:root{
+  --bg:#05070b; --surface:#0e1219; --surface-2:#151a23; --surface-3:#1d2330;
+  --line:rgba(255,255,255,.055); --line-2:rgba(255,255,255,.1);
+  --grid:#131922; --axis:#232b37; --track:#19202b;
+  --ink:#f4f6f9; --ink-2:#98a2b2; --ink-3:#5d6879;
+  --good:#16d47b; --bad:#ff4d5e; --warn:#f6c445; --serious:#ff8a4c;
+  --rec-g:#16d47b; --rec-y:#f6c445; --rec-r:#ff4d5e; --strain:#2f8fff; --sleep:#8b93ff;
+  --r-card:20px;
+}
+html,body{background:var(--bg)}
+body{background:radial-gradient(1200px 600px at 70% -200px, rgba(47,143,255,.06), transparent 60%), var(--bg);background-attachment:fixed}
+
+/* estructura */
+.side{background:rgba(5,7,11,.9);border-right:1px solid var(--line)}
+.nav a{border-radius:12px;padding:9px 12px}
+.nav a.on{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.main{padding:34px 44px 100px}
+.ph h1{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.ph .sub{font-size:13px}
+
+/* tarjetas */
+.grid{gap:16px;margin-bottom:16px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.018),rgba(255,255,255,0)) ,var(--surface);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:var(--r-card);padding:20px 22px}
+.card.sec{margin-bottom:16px}
+.card h2{font-size:15px;font-weight:600;margin-bottom:16px}
+.grid.kpis{gap:12px;border-top:0}
+.kpis>.card,.kpis>.card:first-child{padding:18px 20px;border:1px solid var(--line)!important}
+.kpis>.card+.card{border-left:1px solid var(--line)}
+.kpi-v{font-weight:600;font-size:34px;letter-spacing:-.005em}
+.kpi-h{font-size:12.5px;color:var(--ink-2)}
+.card.meal{padding:18px 20px}
+.meals{gap:16px!important}
+.g-2-1>.card+.card,.g-1-2>.card+.card,.g-3>.card+.card,.g-1-1>.card+.card{margin-top:0!important}
+
+/* bloque principal (lead) en tarjetas */
+.lead{gap:16px;margin-bottom:16px}
+.lead-l,.lead-r{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:22px 24px}
+.lead-n{font-weight:600;font-size:84px;letter-spacing:-.01em}
+.lead-bar{height:8px;border-radius:4px}
+.lead-bar>i{border-radius:4px;box-shadow:0 0 18px rgba(245,166,35,.35)}
+
+/* avisos: tarjetas compactas en rejilla (escritorio) o carrusel (móvil) */
+.nudges{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin:0 0 16px}
+.nudges .nudge{margin:0;height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;gap:10px 12px}
+.nudges .nudge>.btn{grid-column:2;justify-self:start}
+.nudge{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.banner{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:0 0 16px}
+
+/* controles */
+.btn{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-weight:500}
+.btn:hover{background:var(--surface-3);border-color:var(--line-2)}
+.btn.pri{box-shadow:0 6px 22px -8px rgba(245,166,35,.55)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.sm{border-radius:10px}
+.seg{background:var(--surface-2);border-radius:999px;padding:3px}
+.seg button{border-radius:999px;padding:5px 12px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.chip{background:var(--surface-2);border-color:transparent}
+.chip.on{background:var(--ink);color:var(--bg)}
+.inp{border-radius:12px!important}
+.icon-btn{border-radius:10px}
+
+/* modales y hojas */
+.modal-bg{background:rgba(2,4,8,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal{background:var(--surface);border:1px solid var(--line-2);border-radius:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7)}
+.modal-h,.modal-f{border-color:var(--line)}
+.modal .inp{background:var(--surface-2)}
+
+/* anillos */
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 16px}
+.dial{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 12px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.dial:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.dial-r{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.dial-r svg{position:absolute;inset:0;width:100%;height:100%}
+.rg-t{fill:none;stroke:var(--track)}
+.rg-a{fill:none;filter:drop-shadow(0 0 6px var(--rc))}
+.dial-c{position:relative;display:flex;align-items:baseline;gap:3px;font-family:var(--f-d);font-weight:600}
+.dial-c b{font-size:38px;line-height:1;font-weight:600;letter-spacing:-.01em}
+.dial-c small{font-family:var(--f-b);font-size:13px;color:var(--ink-2);font-weight:500}
+.dial-l{font-size:14px;font-weight:600;margin-top:6px}
+.dial-s{font-size:12.5px;color:var(--ink-2);text-align:center}
+.rec-ring{position:relative;width:176px;height:176px;display:grid;place-items:center;margin:4px 0 6px}
+.rec-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.rec-ring .dial-c b{font-size:56px}
+.mr .rec-ring{width:150px;height:150px}
+.mr-top.rec-hero{align-items:center}
+.mr .rec-ring .dial-c b{font-size:46px}
+
+/* detalles */
+.lvl{font-weight:600}
+.pbar{border-radius:999px}
+.pbar>i{border-radius:999px}
+.tbl th{color:var(--ink-3);font-weight:500}
+.ck,.hb{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 20px!important;margin:0 0 16px!important}
+.ck.done{padding:14px 20px!important}
+.fab{box-shadow:0 10px 30px -6px rgba(245,166,35,.55)}
+
+@media (max-width:1180px){
+  .main{padding:28px 28px 90px}
+  .kpis>.card:nth-child(odd){padding-left:20px}
+  .kpis>.card:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:860px){
+  .side{background:rgba(6,8,12,.82);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px);border-top:1px solid var(--line)}
+  .nav a{font-size:10.5px;padding:7px 2px;border-radius:12px}
+  .nav a.on{background:none;box-shadow:none;color:var(--ink)}
+  .nav a.on .ic{color:var(--amber)}
+  .main{padding:18px 14px 110px}
+  .ph h1{font-size:26px}
+  .dials{gap:8px}
+  .dial{padding:14px 4px 12px;border-radius:18px}
+  .dial-r{width:94px;height:94px}
+  .dial-c b{font-size:26px}
+  .dial-c small{font-size:11px}
+  .dial-l{font-size:12.5px;margin-top:2px}
+  .dial-s{font-size:11px;line-height:1.3}
+  .nudges{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -14px 16px;padding:0 14px;scrollbar-width:none}
+  .nudges::-webkit-scrollbar{display:none}
+  .nudges .nudge{flex:0 0 86%;scroll-snap-align:center;flex-wrap:wrap}
+  .lead-l,.lead-r{padding:18px}
+  .lead-n{font-size:68px}
+  .card{padding:16px;border-radius:18px}
+  .grid.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpis>.card,.kpis>.card:first-child{padding:14px!important}
+  .kpi-v{font-size:28px}
+}
+@media (max-width:600px){
+  .kpis>.card+.card{border-top:1px solid var(--line)}
+  .kpi-spark{height:40px;padding-top:8px}
+}
+
+.lead-n{color:var(--ink)}
+.lead-n.kc{color:var(--amber)}
+.lead-n.kc.bad,.lead-n.bad{color:var(--bad)}
+.rec-hero{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.rec-hero .rec-ring{margin:0;flex:none}
+.rec-hero>div:last-child{flex:1 1 200px;min-width:0}
+.lead{align-items:stretch}
+@media (max-width:860px){.rec-hero>div:last-child{flex-basis:130px}.rec-hero{gap:16px}.rec-hero .rec-ring{width:140px;height:140px}.rec-hero .rec-ring .dial-c b{font-size:44px}}
 </style>
 </head>
 <body>
@@ -1663,7 +1809,8 @@ function pgInicio(){
   const pm = pmc(d, 90), pl = pm[pm.length-1], fl = formLabel(pl ? pl.tsb : null, pl && pl.ctl), SN = sleepNeed(d);
   const goalNeg = rateBand().mid <= 0, wr = weeklyRate(ws);
   let h = pageHead('Inicio', longDate(d), `<button class="btn" data-act="morning">${ic('sun','sm')} Tu día</button><a class="btn" href="#cuerpo">${ic('body','sm')} Peso</a><a class="btn" href="#entreno">${ic('act','sm')} Sesión</a><a class="btn pri" href="#dieta">${ic('plus','sm')} Comida</a>`) + banners();
-  h += syncNudges() + adaptNudge(d) + hitoNudge() + reviewNudge();
+  if(hasData()) h += heroDials(d);
+  { const nz = syncNudges() + adaptNudge(d) + hitoNudge() + reviewNudge(); if(nz) h += `<div class="nudges">${nz}</div>`; }
   if(!hasData()) h += welcome();
   h += leadHoy(d) + checkBlock(d) + habitsRow(d);
   const d7 = last ? last.tr - (trendAt(ws, addD(last.d, -7)) ?? last.tr) : null;
@@ -1714,7 +1861,7 @@ function leadHoy(d){
   return `<section class="lead">
     <div class="lead-l">
       <div class="lead-k">${rem >= 0 ? 'Te quedan hoy' : 'Por encima del objetivo'} ${info(kcalInfo(T))}</div>
-      <div class="lead-n ${rem < 0 ? 'bad' : ''}">${rem < 0 ? '+' : ''}${fk(Math.abs(rem))}<small>kcal</small></div>
+      <div class="lead-n kc ${rem < 0 ? 'bad' : ''}">${rem < 0 ? '+' : ''}${fk(Math.abs(rem))}<small>kcal</small></div>
       <div class="lead-bar ${rem < 0 ? 'bad' : ''}"><i style="width:${clamp(pct,0,100)}%"></i></div>
       <div class="lead-s"><b>${fk(tot.kcal)}</b> de ${fk(T.kcal)} kcal<span class="sep">·</span>día ${DAYTYPES[T.type].toLowerCase()}</div>
       <div style="margin-top:12px;max-width:520px">${mxRow('Proteína', COL.p, tot.p, T.p)}${mxRow('Hidratos', COL.c, tot.c, T.c)}${mxRow('Grasa', COL.f, tot.fat, T.fat)}</div>
@@ -1809,7 +1956,7 @@ function pgDieta(){
   h += `<section class="lead">
     <div class="lead-l">
       <div class="lead-k">${rem >= 0 ? 'Te quedan' : 'Por encima del objetivo'} ${info(kcalInfo(T) + (n7 ? `<br><br>Media de los últimos 7 días con registro: <b>${fk(k7/n7)} kcal</b> (${n7} días).` : ''))}</div>
-      <div class="lead-n ${rem < 0 ? 'bad' : ''}">${rem < 0 ? '+' : ''}${fk(Math.abs(rem))}<small>kcal</small></div>
+      <div class="lead-n kc ${rem < 0 ? 'bad' : ''}">${rem < 0 ? '+' : ''}${fk(Math.abs(rem))}<small>kcal</small></div>
       <div class="lead-bar ${rem < 0 ? 'bad' : ''}"><i style="width:${clamp(pct,0,100)}%"></i></div>
       <div class="lead-s"><b>${fk(tot.kcal)}</b> de ${fk(T.kcal)} kcal${n7 ? `<span class="sep">·</span>media 7 días ${fk(k7/n7)}` : ''}</div>
       <span class="seg" role="group" aria-label="Tipo de día">${Object.entries(DAYTYPES).map(([k,v]) => `<button class="${dt.t===k?'on':''}" data-act="day-type" data-v="${k}" title="${(S.profile.dayAdj[k]>0?'+':'') + S.profile.dayAdj[k]} kcal sobre tu objetivo base">Día ${v.toLowerCase()}</button>`).join('')}</span>
@@ -2253,10 +2400,8 @@ function pgRecuperacion(){
   h += `<section class="lead">
     <div class="lead-l">
       <div class="lead-k">Preparación de hoy ${rd ? info('Fuente: <b>' + rd.src + '</b>.' + (rd.src.startsWith('Garmin') ? ' Cálculo propio de Pulso con los mismos factores: ' + rd.own + '/100.' : ' Compara tu VFC, FC en reposo, sueño y forma (TSB) con tus valores habituales.') + (rd.wd && rd.wd !== d ? '<br>Datos del ' + shortDate(rd.wd) + '.' : '')) : ''}</div>
-      <div class="lead-n">${rd ? rd.score : '—'}<small>/ 100</small></div>
-      ${scaleBar(rd ? rd.score : null)}
-      <div class="lvl ${lv.c}" style="margin-top:8px">${lv.t}</div>
-      <div class="lead-s" style="max-width:54ch">${lv.rec}</div>
+      <div class="rec-hero">${recRing(rd)}<div><div class="lvl ${lv.c}" style="font-size:22px;font-family:var(--f-d)">${lv.t}</div>
+      <div class="lead-s" style="max-width:40ch;margin-top:6px">${lv.rec}</div></div></div>
       ${rd ? `<div class="facs" style="margin-top:4px">${rd.parts.map(p => `<span class="fac" title="Aporta ${sgn(p.d,0)} puntos">${p.n} <b>${p.v}</b><i class="${p.d > 1 ? 'good' : p.d < -1 ? 'bad' : 'muted'}">${ic(p.d > 1 ? 'arrup' : p.d < -1 ? 'arrdn' : 'minus','sm')}</i></span>`).join('')}</div>` : ''}
     </div>
     <div class="lead-r"><div class="sub-h">Lo que dicen tus datos</div>${insHTML(insightsList(d))}</div></section>`;
@@ -3805,7 +3950,7 @@ function morningHTML(d){
   const rd = readiness(d), lv = readyLevel(rd ? rd.score : null), lw = lastWellDate(d, 1), W = lw ? S.well[lw] : null, b = lw ? hrvBase(lw) : null;
   const lr = dayLoadRec(d), sn = sleepNeed(d), prev = sleepNeed(addD(d, -1)), T = targets(d), cp = carbPlan(d);
   const ses = workoutsOn(d).map(w => ({w, done:true})).concat(planOn(d).map(p => ({w:p, done:false})));
-  let h = `<div class="mr"><div class="mr-top"><div><div class="lead-k">Recuperación</div><div class="mr-n">${rd ? rd.score : '—'}<small>/ 100</small></div>${scaleBar(rd ? rd.score : null)}<div class="lvl ${lv.c}" style="margin-top:6px">${lv.t}</div></div><p class="mr-rec">${lv.rec}</p></div>`;
+  let h = `<div class="mr"><div class="mr-top rec-hero">${recRing(rd, 150)}<div><div class="lead-k">Recuperación</div><div class="lvl ${lv.c}" style="font-size:22px;font-family:var(--f-d);margin-top:2px">${lv.t}</div><p class="mr-rec" style="margin-top:6px">${lv.rec}</p></div></div>`;
   if(rd) h += `<div class="facs">${rd.parts.map(p => `<span class="fac">${p.n} <b>${p.v}</b><i class="${p.d > 1 ? 'good' : p.d < -1 ? 'bad' : 'muted'}">${ic(p.d > 1 ? 'arrup' : p.d < -1 ? 'arrdn' : 'minus', 'sm')}</i></span>`).join('')}</div>`;
   if(W && W.sleepMin) h += mrRow('moon', 'Anoche', `<b>${fmtMin(W.sleepMin)}</b> de ${fmtMin(prev.need)} que necesitabas${W.sleepScore != null ? ` · puntuación ${W.sleepScore}` : ''}${W.hrv != null ? ` · VFC <b>${fk(W.hrv)} ms</b>${b ? (W.hrv < b.lo ? ' <span class="warn">por debajo de tu rango</span>' : W.hrv > b.hi ? ' <span class="good">por encima de tu rango</span>' : ' <span class="muted">en tu rango</span>') : ''}` : ''}`);
   h += mrRow('act', 'Entreno de hoy', (ses.length ? ses.map(({w, done}) => { const sp = SPORTS[w.sport] || SPORTS.otr; return `<div class="mr-s"><b style="color:${sp.hex}">${esc(w.title || sp.n)}</b> · ${fmtMin(w.min)}${done ? ' · <span class="good">hecho</span>' : ''}${w.desc ? `<div class="muted">${esc(w.desc.length > 220 ? w.desc.slice(0, 219) + '…' : w.desc)}</div>` : ''}${!done ? fuelLine(w) : ''}</div>`; }).join('') : '<span class="muted">Descanso.</span>')
@@ -4230,6 +4375,34 @@ function openWoDetail(id){
     el.innerHTML = (pans.length ? `<div class="wdd-s"><div class="sub-h">Gráficas<span class="muted">pasa el dedo o el ratón por encima</span></div><div class="tsc" id="wdd-ts"></div></div>` : '') + (o.laps && o.laps.length > 1 ? `<div class="wdd-s"><div class="sub-h">Vueltas</div>${lapsTable(w, o.laps)}</div>` : '');
     if(pans.length) tsChart($('#wdd-ts'), t, pans);
   });
+}
+
+/* =====================================================================
+   v11 · ANILLOS (recuperación, carga y sueño) al estilo WHOOP
+   ===================================================================== */
+const RING_C = {good:'#16d47b', warn:'#f6c445', serious:'#ff8a4c', bad:'#ff4d5e', '':'#3a4352'};
+function ringSVG(pct, color, size = 132, stroke = 10, ghost){
+  const r = (size - stroke) / 2 - 2, c = 2 * Math.PI * r, p = clamp(pct || 0, 0, 100) / 100, h = size / 2, g = clamp(ghost || 0, 0, 100) / 100;
+  return `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle class="rg-t" cx="${h}" cy="${h}" r="${r}" stroke-width="${stroke}"/>${g > p ? `<circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${color}" stroke-opacity=".22" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(c * g).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${h} ${h})"/>` : ''}${p > 0 ? `<circle class="rg-a" cx="${h}" cy="${h}" r="${r}" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${Math.max(0.1, c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${h} ${h})" style="--rc:${color}55"/>` : ''}</svg>`;
+}
+const fmtHM = m => Math.floor(m / 60) + ':' + String(Math.round(m % 60)).padStart(2, '0');
+function dial(o){
+  return `<a class="dial" href="${o.href}" aria-label="${o.label}: ${stripTags(String(o.val))} ${o.unit || ''}"><div class="dial-r">${ringSVG(o.pct, o.color, 132, 10, o.ghost)}<div class="dial-c"><b>${o.val}</b>${o.unit ? `<small>${o.unit}</small>` : ''}</div></div><div class="dial-l">${o.label}</div><div class="dial-s">${o.sub}</div></a>`;
+}
+function recRing(rd, size){
+  const lv = readyLevel(rd ? rd.score : null), col = RING_C[lv.c] || RING_C[''];
+  return `<div class="rec-ring">${ringSVG(rd ? rd.score : 0, col, size || 176, size && size < 160 ? 11 : 13)}<div class="dial-c"><b>${rd ? rd.score : '—'}</b>${rd ? '<small>%</small>' : ''}</div></div>`;
+}
+function heroDials(d){
+  const rd = readiness(d), lv = readyLevel(rd ? rd.score : null), lr = dayLoadRec(d);
+  const done = Math.round(workoutsOn(d).reduce((a, w) => a + wTSS(w), 0)), planned = Math.round(planOn(d).reduce((a, p) => a + planTSS(p), 0));
+  const lw = lastWellDate(d, 1), W = lw ? S.well[lw] : null, need = sleepNeed(addD(d, -1)).need, sl = W && W.sleepMin ? W.sleepMin : null;
+  const hi = lr ? lr.hi : Math.max(planned, 1);
+  return `<section class="dials">
+    ${dial({href:'#recuperacion', pct: rd ? rd.score : 0, color: RING_C[lv.c] || RING_C[''], val: rd ? rd.score : '—', unit: rd ? '%' : '', label:'Recuperación', sub: rd ? lv.t : 'Sin datos de Garmin'})}
+    ${dial({href:'#entreno', pct: done / hi * 100, ghost: (done + planned) / hi * 100, color:'#2f8fff', val: done, unit:'TSS', label:'Carga de hoy', sub: lr ? `Recomendado ${lr.lo}–${lr.hi}${planned ? ` · plan ~${planned}` : ''}` : planned ? `Plan ~${planned} TSS` : 'Descanso'})}
+    ${dial({href:'#recuperacion', pct: sl ? sl / need * 100 : 0, color:'#8b93ff', val: sl ? fmtHM(sl) : '—', unit: sl ? 'h' : '', label:'Sueño', sub: sl ? `${Math.round(sl / need * 100)} % de ${fmtMin(need)}` : 'Sin datos de Garmin'})}
+  </section>`;
 }
 
 /* =====================================================================
