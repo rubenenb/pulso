@@ -1162,7 +1162,7 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
   <main class="main" id="main"></main>
 </div>
 <div id="tip"></div>
-<input type="file" id="file-import" accept=".json,.csv,application/json,text/csv" multiple class="hide">
+<input type="file" id="file-import" accept=".json,.csv,.zip,.gz,application/json,text/csv,application/zip" multiple class="hide">
 <button class="fab" data-act="quick" aria-label="Registrar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
 <div id="drop"><div><b>Suelta aquí</b><span>CSV de TrainingPeaks · JSON de Garmin · copia de Pulso</span></div></div>
 <script>
@@ -1662,6 +1662,7 @@ function importRecipesPack(o){
 function readFile(f){ return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsText(f); }); }
 async function importFiles(files, opt = {}){
   const lines = [];
+  { const X = await expandArchives([...files]); files = X.files; if(!opt.silent) lines.push(...X.notes); }
   if(S.demo){ const P = S.profile, C = S.custom, Rr = S.recipes, B = S.lastBackup; const isBackup = await (async () => { for(const f of files){ try{ const t = (await readFile(f)).trim(); if(t.startsWith('{') && JSON.parse(t).profile) return true; }catch(e){} } return false; })();
     if(!isBackup){ S = DEFAULT(); S.profile = P; S.custom = C; S.recipes = Rr; S.lastBackup = B; lines.push('Datos de ejemplo borrados: a partir de ahora ves solo lo tuyo.'); } }
   for(const f of files){
@@ -3614,7 +3615,7 @@ function exportMenuJSON(){
    Necesita Chrome o Edge en el ordenador (File System Access API).
    ===================================================================== */
 const FS_OK = typeof window.showDirectoryPicker === 'function';
-const SYNC_RX = /^(garmin-pulso\.json|pulso-menu[^/]*\.json|[^/]+\.csv)$/i;
+const SYNC_RX = /^(garmin-pulso\.json|pulso-menu[^/]*\.json|[^/]+\.csv|[^/]+\.zip)$/i;
 let DIR = null, DIR_ST = 'none', SYNCING = false, IDB_DB = null;
 function idb(){ return new Promise((ok, ko) => { if(IDB_DB) return ok(IDB_DB); const r = indexedDB.open('pulso', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(IDB_DB = r.result); r.onerror = () => ko(r.error); }); }
 async function kvGet(k){ const db = await idb(); return new Promise((ok, ko) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); }); }
@@ -3843,7 +3844,7 @@ async function ghInbox(root){
   const files = (await ghList('entrada')).filter(e => e.type === 'file' && SYNC_RX.test(e.name) && (S.inbox || {})[e.name] !== e.sha);
   let lines = [];
   if(files.length){
-    const fl = []; for(const e of files) fl.push(new File([await ghGetRaw('entrada/' + e.name, true)], e.name));
+    const fl = []; for(const e of files) fl.push(new File([await ghGetRaw('entrada/' + e.name, !/\.(zip|gz)$/i.test(e.name))], e.name));
     lines = (await importFiles(fl, {silent:true})) || [];
     S.inbox ||= {}; files.forEach(e => { S.inbox[e.name] = e.sha; });
     save(); rebuildFoods(); refreshSync(); GH_AGAIN = true;
@@ -5467,6 +5468,56 @@ function rmApply(d, id, addF, addM){
   const u = snapshotUndo(`${f ? f.n : 'Alimento'} quitado${a ? ' · añadido ' + a.n.split(/[,(]/)[0].trim().toLowerCase() : ''}`);
   M.items = M.items.filter(i => i.id !== id); if(a) M.items.push({id:uid('n'), m:addM || (it && it.m), f:addF, g:null, lock:false});
   save(); closeModal(true); render(); u();
+}
+
+/* =====================================================================
+   v20 · IMPORTAR ZIP y .gz (los exportes de TrainingPeaks vienen comprimidos)
+   ===================================================================== */
+async function inflateBytes(data, fmt){
+  if(typeof DecompressionStream === 'undefined') throw new Error('nozip');
+  const s = new Blob([data]).stream().pipeThrough(new DecompressionStream(fmt));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+function zipEntries(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), out = []; let e = -1;
+  for(let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if(dv.getUint32(i, true) === 0x06054b50){ e = i; break; }
+  if(e < 0) throw new Error('zip');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  for(let k = 0; k < n; k++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen)); p += 46 + nlen + xlen + clen;
+    if(name.endsWith('/') || /(^|\/)__MACOSX\//.test(name)) continue;
+    const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+    out.push({name, method, data:u8.subarray(start, start + csize)});
+  }
+  return out;
+}
+const isZipHead = async f => { try{ const b = new Uint8Array(await f.slice(0, 4).arrayBuffer()); return b[0] === 0x50 && b[1] === 0x4b && b[2] === 3 && b[3] === 4; }catch(e){ return false; } };
+// Abre ZIP y .gz y devuelve los CSV/JSON de dentro como archivos normales
+async function expandArchives(files){
+  const out = [], notes = [];
+  for(const f of files){
+    const gz = /\.gz$/i.test(f.name);
+    if(!(/\.zip$/i.test(f.name) || gz || await isZipHead(f))){ out.push(f); continue; }
+    try{
+      if(gz){ const b = await inflateBytes(new Uint8Array(await f.arrayBuffer()), 'gzip'); out.push(new File([b], f.name.replace(/\.gz$/i, ''))); continue; }
+      const es = zipEntries(await f.arrayBuffer()), other = []; let got = 0;
+      for(const e of es){
+        let nm = e.name.split('/').pop(), b = e.method === 0 ? e.data : e.method === 8 ? await inflateBytes(e.data, 'deflate-raw') : null; if(!b) continue;
+        if(/\.gz$/i.test(nm)){ try{ b = await inflateBytes(b, 'gzip'); nm = nm.replace(/\.gz$/i, ''); }catch(x){} }
+        if(/\.(csv|json|txt)$/i.test(nm)){ out.push(new File([b], nm)); got++; } else other.push(nm);
+      }
+      if(!got){
+        const ext = [...new Set(other.map(n => '.' + (n.match(/\.([a-z0-9]+)$/i) || [, '?'])[1].toLowerCase()))].join(', ');
+        notes.push(other.length ? `<span class="bad">${esc(f.name)}: dentro hay ${other.length} ${other.length === 1 ? 'archivo' : 'archivos'} de entrenos (${ext}). Ese es el exporte «Workout Files»; para traer el plan necesito el de <b>«Workout Summary»</b> (en Export Data, el bloque de debajo).</span>`
+          : `<span class="bad">${esc(f.name)}: el ZIP está vacío.</span>`);
+      }
+    }catch(err){
+      notes.push(`<span class="bad">${esc(f.name)}: ${err && err.message === 'nozip' ? 'este navegador no puede abrir archivos comprimidos; descomprímelo y arrastra el CSV de dentro' : 'no he podido abrir el archivo comprimido'}.</span>`);
+    }
+  }
+  return {files:out, notes};
 }
 
 /* =====================================================================
