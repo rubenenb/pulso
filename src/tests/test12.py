@@ -1,0 +1,32 @@
+# Apariencia: claro / oscuro / negro / automático y acento
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+URL = 'file://' + str(Path('dist/Pulso Tracker.html').resolve())
+errs = []
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    ctx = b.new_context(viewport={'width': 1440, 'height': 900}, color_scheme='light')
+    ctx.add_init_script("try{localStorage.setItem('pulso.guide','1')}catch(e){}")
+    pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+    pg.goto(URL + '#inicio'); pg.wait_for_timeout(500)
+    th = lambda: pg.evaluate("document.documentElement.dataset.theme")
+    bg = lambda: pg.evaluate("getComputedStyle(document.body).backgroundColor")
+    print('por defecto:', th(), bg(), '| meta', pg.get_attribute('meta[name=theme-color]', 'content'))
+    pg.click('#theme-q'); pg.wait_for_timeout(200); print('tras botón:', th(), bg(), '| COL.ink', pg.evaluate("COL.ink"), '| aria', pg.get_attribute('#theme-q', 'aria-label'))
+    pg.click('#theme-q'); pg.wait_for_timeout(200); print('otra vez:', th())
+    pg.goto(URL + '#ajustes'); pg.wait_for_timeout(300)
+    pg.click('[data-act=look][data-v=black]'); pg.wait_for_timeout(200); print('negro:', th(), bg())
+    pg.click('#theme-q'); pg.wait_for_timeout(200); pg.click('#theme-q'); pg.wait_for_timeout(200); print('ida y vuelta desde negro:', th())
+    pg.click('[data-act=look][data-v=auto]'); pg.wait_for_timeout(200); print('automático (sistema claro):', th())
+    pg.emulate_media(color_scheme='dark'); pg.wait_for_timeout(300); print('automático (sistema oscuro):', th(), '(recuerda negro)')
+    pg.click('[data-act=look][data-v=violeta]'); pg.wait_for_timeout(200)
+    print('acento:', pg.evaluate("document.documentElement.dataset.acc"), pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--amber').trim()"), pg.evaluate("COL.amber"))
+    pg.reload(); pg.wait_for_timeout(400); print('tras recargar:', th(), pg.evaluate("document.documentElement.dataset.acc"))
+    pg.click('[data-act=look][data-v=light]'); pg.click('[data-act=look][data-v=ambar]'); pg.wait_for_timeout(200)
+    pg.goto(URL + '#entreno'); pg.wait_for_timeout(400)
+    pg.click('[data-act="wo-detail"] >> nth=0'); pg.wait_for_timeout(900); pg.screenshot(path='shots13/d-light-detalle.png')
+    pg.keyboard.press('Escape'); pg.goto(URL + '#cuerpo'); pg.wait_for_timeout(400); pg.screenshot(path='shots13/d-light-cuerpo.png', full_page=True)
+    pg.goto(URL + '#semana'); pg.wait_for_timeout(400); pg.screenshot(path='shots13/d-light-semana.png', full_page=True)
+    pg.goto(URL + '#dieta'); pg.wait_for_timeout(400); pg.screenshot(path='shots13/d-light-dieta.png', full_page=True)
+    b.close()
+print('errores:', errs)

@@ -18,5 +18,6 @@ La app se actualiza sola al abrirla con conexión (service worker: red primero, 
 
 ## Datos (no romper la compatibilidad)
 - Estado en localStorage `pulso.v1` (`DEFAULT()`/`migrate()` en app.html). Añadir campos con valor por defecto en `migrate`.
+- Apariencia por dispositivo (no se sincroniza) en localStorage `pulso.look` = `{theme: auto|light|dark|black, acc: ambar|naranja|cian|violeta|rosa, dark}`. Los colores van en variables CSS por `html[data-theme]`/`html[data-acc]`; en JS los grises de las gráficas salen de `COL` (lo rellena `applyLook()`), nunca con hex fijos. Blancos translúcidos en CSS: `rgb(var(--fgc) / α)`.
 - Sincronización con el repo privado `pulso-datos`: `datos/base.json.gz` y `datos/AAAA-MM.json.gz` = gzip de `{v:1, p:{ruta: valor}, mt:{ruta: ms}}`. Rutas: `base/profile|favs|sync|meta`, `days|body|well|menu|check|inbox/<clave>`, `workouts|custom|recipes|plan|tpl|notes/<fecha o ->/<id>`. Gana la marca de tiempo más reciente; los borrados viajan como `mt` sin valor.
 - `entrada/` del repo de datos: archivos que suben el script u otras herramientas (`garmin-pulso.json`, CSV de TrainingPeaks, `pulso-menu-*.json`). La app los importa y anota su sha en `inbox`.
