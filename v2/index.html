@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1322">
-<script>try{var u=JSON.parse(localStorage.getItem('pulso.look')||'{}')||{},t=u.theme||'dark';if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':(u.dark||'dark');document.documentElement.dataset.theme=t;if(u.acc&&u.acc!=='ambar')document.documentElement.dataset.acc=u.acc;}catch(e){}</script>
+<script>window.PNS='';try{var w=localStorage.getItem('pulso.who')||'';window.PNS=w&&w!=='main'&&/^[a-z0-9]{2,12}$/.test(w)?'~'+w:'';var u=JSON.parse(localStorage.getItem('pulso.look'+window.PNS)||'{}')||{},t=u.theme||'dark';if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':(u.dark||'dark');document.documentElement.dataset.theme=t;if(u.acc&&u.acc!=='ambar')document.documentElement.dataset.acc=u.acc;}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1495,6 +1495,105 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
   .hy-t td:first-child{white-space:normal}
 }
 
+/* v30 · tratamiento, perfiles y asistente */
+.care-n.urg{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.care-n.urg .ic,.care-n.call .ic{color:var(--bad)}
+.care-n.call{border-color:color-mix(in srgb,var(--bad) 55%,var(--line-2))}
+.care-n.warn .ic{color:var(--warn)}
+.care-n a{color:var(--ink);font-weight:600}
+.care-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 40px;border-top:1px solid var(--line);padding:18px 0 22px;margin:-14px 0 26px}
+.cs-c{min-width:0}
+.cs-c .sub-h a{margin-left:auto;font-size:12.5px;font-weight:400;display:inline-flex;align-items:center;gap:2px;text-decoration:none}
+.light{border-left:3px solid var(--line-2);padding:2px 0 2px 12px}
+.light-h{display:flex;align-items:center;gap:8px}
+.light-h i{width:10px;height:10px;border-radius:50%;background:var(--ink-3);flex:none}
+.light-h b{font-size:15px;font-weight:600}
+.light p{margin:6px 0 0;font-size:13px;color:var(--ink-2);line-height:1.5}
+.light p{font-family:var(--f-b);font-weight:400;letter-spacing:0}
+.light p.light-tip{color:var(--ink);font-weight:500}
+.light.good{border-color:var(--good)}.light.good .light-h i{background:var(--good)}
+.light.warn{border-color:var(--warn)}.light.warn .light-h i{background:var(--warn)}
+.light.serious{border-color:var(--serious)}.light.serious .light-h i{background:var(--serious)}
+.light.bad{border-color:var(--bad)}.light.bad .light-h i{background:var(--bad)}
+.light.big{border-left-width:4px;padding-left:16px}
+.light.big .light-h b{font-family:var(--f-d);font-size:56px;font-weight:500;line-height:1;letter-spacing:-.005em}
+.light.big .light-h i{width:16px;height:16px}
+.light.big p{font-size:14px;max-width:58ch}
+.meds{display:flex;flex-direction:column;gap:10px}
+.med-r{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center}
+.med-r b{font-weight:600;font-size:13.5px}
+.med-r small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:1px}
+.med-i{color:var(--ink-3);display:grid;place-items:center}
+.aps{display:flex;flex-direction:column;gap:10px}
+.ap-r{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
+.ap-r b{font-weight:600;font-size:13.5px}
+.ap-r small{display:block;font-size:12.5px;color:var(--ink-2)}
+.ap-d{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line-2);border-radius:8px;padding:3px 0;line-height:1.1}
+.ap-d b{font-family:var(--f-d);font-size:17px;font-weight:500}
+.ap-d small{font-size:10.5px;color:var(--ink-3);text-transform:uppercase}
+.ap-w{cursor:pointer;border-radius:8px;padding:2px}
+.ap-w:hover{background:var(--surface)}
+.aw-r{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;color:var(--ink-2);margin-bottom:8px}
+.aw-r em{font-style:normal;font-size:12.5px;white-space:nowrap}
+.aw-r em b{color:var(--ink)}
+.sxk .ck-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ck-s.sx-s{grid-template-columns:repeat(4,1fr)}
+.ck-s.sx-s button{font-size:12px}
+.sx-at{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:12.5px}
+.fl-d summary b{margin-left:4px}
+.chip.on.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.rt-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px;margin-bottom:18px}
+.rt-k span{display:block;font-size:12.5px;color:var(--ink-2)}
+.rt-k b{display:block;font-family:var(--f-d);font-weight:500;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}
+.rt-k b small{font-family:var(--f-b);font-size:12px;color:var(--ink-3);margin-left:3px;font-weight:400}
+.rt-k em{font-style:normal;font-size:12px;color:var(--ink-3)}
+.rt-k em.bad{color:var(--bad)}
+.sw-strip{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:3px}
+.sw-strip i{display:block;height:18px;border-radius:3px;background:var(--track)}
+.sw-leg{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--ink-3);margin-top:6px;flex-wrap:wrap}
+.sw-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px;vertical-align:-1px}
+.sw-strip i.sw0,.sw-leg i.sw0{background:color-mix(in srgb,var(--good) 45%,var(--track))}
+.sw-strip i.sw1,.sw-leg i.sw1{background:color-mix(in srgb,var(--warn) 60%,var(--track))}
+.sw-strip i.sw2,.sw-leg i.sw2{background:var(--serious)}
+.sw-strip i.sw3,.sw-leg i.sw3{background:var(--bad)}
+.lim{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:13px;color:var(--ink-2)}
+.lim b{color:var(--ink);font-weight:600}
+.lim em{font-style:normal;font-size:12px}
+.tips{margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+.tips li+li{margin-top:6px}
+.tips b{color:var(--ink);font-weight:600}
+.medl{display:flex;flex-direction:column}
+.medl-r{padding:12px 0;border-top:1px solid var(--line)}
+.medl-r:first-child{border-top:0;padding-top:0}
+.medl-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.medl-h b{font-weight:600}
+.medl-h .icon-btn{margin-left:auto}
+.medl-s{font-size:13px;color:var(--ink-2);margin-top:4px}
+.medl-g{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+.dmk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.rep-t{width:100%;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;resize:vertical;min-height:320px}
+.who{display:flex;flex-direction:column;gap:8px;max-width:560px}
+.who-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+.who-r.on{border-color:var(--line-2);background:var(--surface)}
+.who-r b{flex:1;font-weight:500}
+.who-i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:#0b1322;font-weight:600;font-size:12.5px;flex:none}
+.who-chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);margin-top:6px;text-decoration:none}
+.who-chip .who-i{width:20px;height:20px;font-size:11px}
+.conn-logo.cr{background:#e9edf3}
+.su-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+.switch small{font-size:12px}
+@media (max-width:900px){
+  .care-strip{grid-template-columns:minmax(0,1fr);gap:18px}
+  .rt-k{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sxk .ck-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .su-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .light.big .light-h b{font-size:44px}
+}
+@media (max-width:520px){
+  .sxk .ck-g{grid-template-columns:minmax(0,1fr)}
+  .sw-strip{gap:2px}
+  .sw-strip i{height:14px}
+}
 </style>
 <style>
 /* Pulso IA (v2) */
@@ -1611,8 +1710,11 @@ const SPORTS = {
   otr:{n:'Otro',     hex:'#e24d8b', icon:'clock', met:5, unit:'km'}
 };
 const BODY = [['w','Peso','kg'],['bf','% grasa','%'],['waist','Cintura','cm'],['hip','Cadera','cm'],['chest','Pecho','cm'],['neck','Cuello','cm'],['arm','Brazo','cm'],['thigh','Muslo','cm'],['calf','Gemelo','cm']];
+const BODY_BASE = BODY.slice(), BODY_CARE = [['ankR','Tobillo dcho','cm'],['ankL','Tobillo izq','cm'],['armR','Brazo dcho','cm'],['armL','Brazo izq','cm']];
+function syncBody(){ const want = BODY_BASE.concat(S && S.profile && S.profile.care && S.profile.care.on ? BODY_CARE : []); if(want.length !== BODY.length){ BODY.length = 0; BODY.push(...want); } }
 const EXERCISES = ['Sentadilla','Peso muerto','Peso muerto rumano','Press banca','Press inclinado mancuernas','Press militar','Dominadas','Remo con barra','Remo con mancuerna','Jalón al pecho','Zancadas','Hip thrust','Prensa','Curl femoral','Extensión de cuádriceps','Step-up','Elevación de gemelos','Fondos','Plancha','Face pull','Curl de bíceps','Extensión de tríceps'];
 const ICONS = {
+  pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/>',
   home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   food:'<path d="M7 2v20M4 2v6a3 3 0 0 0 6 0V2"/><path d="M17 22V2c-2.2 0-4 2.7-4 7s1.6 5 4 5"/>',
   db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
@@ -1656,6 +1758,7 @@ const ICONS = {
   link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
 };
 const GARMIN_PY = "#!/usr/bin/env python3\n\"\"\"\ngarmin_a_pulso.py · Trae tus datos de Garmin Connect a Pulso, cada día y sin tocar nada.\n\nQué descarga:\n  - Por día: sueño (total, fases, puntuación, horario), VFC/HRV con tu rango normal,\n    FC en reposo, Body Battery, estrés, pasos, kcal, Training Readiness, SpO2, respiración\n    y VO2máx (carrera y bici). También las predicciones de carrera de Garmin (5K a maratón).\n  - Peso y % de grasa si te pesas con una báscula Garmin.\n  - Tus actividades (natación, bici, carrera, fuerza…), para tener las sesiones al día\n    aunque no exportes de TrainingPeaks. Pulso no las duplica con las de TrainingPeaks.\n  - El detalle de cada actividad (gráficas de FC, ritmo, potencia, altitud y cadencia, y\n    las vueltas) en la subcarpeta «actividades». Pulso lo enseña al pulsar una sesión.\n\nTodo se guarda en la carpeta Pulso (por defecto, «Pulso» dentro de tu carpeta personal),\nen garmin-pulso.json. Cada ejecución añade los días nuevos sin borrar los anteriores.\nEn Pulso: Ajustes > Conexiones > Elegir carpeta, y la app lo importa sola al abrirse.\nSi usas Pulso en el móvil con la sincronización de GitHub, configúralo con --github:\ntras cada descarga sube los datos (y los CSV de TrainingPeaks que dejes en la carpeta)\na tu repositorio privado, y Pulso los recoge en cualquier dispositivo.\n\nRequisitos (una vez):   pip install garminconnect\n\nUso:\n  python garmin_a_pulso.py --instalar      Inicia sesión, descarga 60 días y lo programa\n                                           cada día a las 7:30 y a las 21:30. Lo normal.\n  python garmin_a_pulso.py                 Descarga los últimos 60 días ahora.\n  python garmin_a_pulso.py 120             Descarga los últimos 120 días.\n  python garmin_a_pulso.py --diario        Lo que hace la tarea programada: últimos 4 días,\n                                           sin preguntar nada.\n  python garmin_a_pulso.py --desinstalar   Quita la tarea programada.\n  python garmin_a_pulso.py --github        Conecta tu repositorio privado de GitHub (una vez).\n  Opciones: --carpeta RUTA (otra carpeta) · --horas 07:30,21:30 (otras horas al instalar)\n\nLa primera vez pide el email y la contraseña de Garmin Connect (y el código MFA si lo\ntienes). Las credenciales no se guardan: solo los tokens de sesión, en ~/.garminconnect.\nSi algún día la sesión caduca, la tarea lo anota y Pulso te avisa: vuelve a ejecutar\nel script a mano una vez.\n\nUsa la librería no oficial `garminconnect`. Si Garmin cambia algo y deja de ir:\n  pip install -U garminconnect\n\"\"\"\nimport argparse\nimport base64\nimport datetime as dt\nimport getpass\nimport json\nimport os\nimport platform\nimport re\nimport shutil\nimport subprocess\nimport sys\nimport time\nimport urllib.error\nimport urllib.parse\nimport urllib.request\nfrom pathlib import Path\n\nTOKENS = str(Path.home() / \".garminconnect\")\nCARPETA = Path.home() / \"Pulso\"\nARCHIVO = \"garmin-pulso.json\"\nLOG = \"garmin-pulso.log\"\nDIAS_GUARDADOS = 400\nETIQUETA = \"com.pulso.garmin\"\nCONFIG_GH = Path.home() / \".pulso-github.json\"\nGH_API = os.environ.get(\"PULSO_GH_API\", \"https://api.github.com\")\nDIAS_SUBIDA = 21\nSUBIBLES = re.compile(r\"^(garmin-pulso\\.json|pulso-menu[^/]*\\.json|[^/]+\\.csv)$\", re.I)\n\n\n# ---------------------------------------------------------------- utilidades\ndef seguro(fn, *args):\n    \"\"\"Llama a la API y devuelve None si ese dato no existe o falla.\"\"\"\n    try:\n        return fn(*args)\n    except Exception:\n        return None\n\n\ndef minutos(seg):\n    return round(seg / 60) if isinstance(seg, (int, float)) and seg > 0 else None\n\n\ndef hora_local(ms):\n    if not isinstance(ms, (int, float)):\n        return None\n    return dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).strftime(\"%H:%M\")\n\n\ndef limpia(d):\n    return {k: v for k, v in d.items() if v is not None and v != \"\"}\n\n\ndef anota(carpeta, texto):\n    \"\"\"Añade una línea al registro (se guardan las últimas 300).\"\"\"\n    ruta = carpeta / LOG\n    linea = f\"{dt.datetime.now().isoformat(timespec='seconds')}  {texto}\"\n    try:\n        previas = ruta.read_text(encoding=\"utf-8\").splitlines()[-299:] if ruta.exists() else []\n        ruta.write_text(\"\\n\".join(previas + [linea]) + \"\\n\", encoding=\"utf-8\")\n    except OSError:\n        pass\n    print(texto)\n\n\n# ---------------------------------------------------------------- Garmin\ndef conectar(interactivo=True):\n    \"\"\"Entra con los tokens guardados; si no hay o caducaron, pide credenciales (solo a mano).\"\"\"\n    try:\n        from garminconnect import Garmin\n    except ImportError:\n        raise SystemExit(\"Falta la librería. Instálala con:  pip install garminconnect\")\n    try:\n        g = Garmin()\n        g.login(TOKENS)\n        return g\n    except Exception as e:\n        if not interactivo:\n            raise RuntimeError(f\"la sesión de Garmin ha caducado o no existe ({type(e).__name__})\")\n    print(\"Inicia sesión en Garmin Connect (solo la primera vez).\")\n    email = input(\"Email: \").strip()\n    pwd = getpass.getpass(\"Contraseña: \")\n    g = Garmin(email, pwd, prompt_mfa=lambda: input(\"Código MFA: \").strip())\n    g.login(TOKENS)\n    return g\n\n\ndef dia(g, fecha):\n    out = {}\n    s = seguro(g.get_sleep_data, fecha) or {}\n    dto = s.get(\"dailySleepDTO\") or {}\n    if dto.get(\"sleepTimeSeconds\"):\n        scores = dto.get(\"sleepScores\") or {}\n        out.update({\n            \"sleepMin\": minutos(dto.get(\"sleepTimeSeconds\")),\n            \"deepMin\": minutos(dto.get(\"deepSleepSeconds\")),\n            \"lightMin\": minutos(dto.get(\"lightSleepSeconds\")),\n            \"remMin\": minutos(dto.get(\"remSleepSeconds\")),\n            \"awakeMin\": minutos(dto.get(\"awakeSleepSeconds\")),\n            \"sleepScore\": (scores.get(\"overall\") or {}).get(\"value\"),\n            \"bedtime\": hora_local(dto.get(\"sleepStartTimestampLocal\")),\n            \"wake\": hora_local(dto.get(\"sleepEndTimestampLocal\")),\n            \"spo2\": dto.get(\"averageSpO2Value\") or dto.get(\"avgSpO2\"),\n            \"resp\": dto.get(\"averageRespirationValue\"),\n            \"skinT\": dto.get(\"avgSkinTempDeviationC\"),\n        })\n    h = seguro(g.get_hrv_data, fecha) or {}\n    hs = h.get(\"hrvSummary\") or {}\n    base = hs.get(\"baseline\") or {}\n    out.update({\n        \"hrv\": hs.get(\"lastNightAvg\"),\n        \"hrvWeek\": hs.get(\"weeklyAvg\"),\n        \"hrvStatus\": hs.get(\"status\"),\n        \"hrvLo\": base.get(\"balancedLow\"),\n        \"hrvHi\": base.get(\"balancedUpper\"),\n    })\n    st = seguro(g.get_stats, fecha) or {}\n    out.update({\n        \"rhr\": st.get(\"restingHeartRate\"),\n        \"stress\": st.get(\"averageStressLevel\") if (st.get(\"averageStressLevel\") or -1) >= 0 else None,\n        \"bbHigh\": st.get(\"bodyBatteryHighestValue\"),\n        \"bbLow\": st.get(\"bodyBatteryLowestValue\"),\n        \"steps\": st.get(\"totalSteps\"),\n        \"kcalTotal\": st.get(\"totalKilocalories\"),\n        \"kcalActive\": st.get(\"activeKilocalories\"),\n    })\n    mm = seguro(g.get_max_metrics, fecha)\n    mm = mm[0] if isinstance(mm, list) and mm else mm if isinstance(mm, dict) else {}\n    gen, cyc = (mm.get(\"generic\") or {}), (mm.get(\"cycling\") or {})\n    out.update({\n        \"vo2run\": gen.get(\"vo2MaxPreciseValue\") or gen.get(\"vo2MaxValue\"),\n        \"vo2bike\": cyc.get(\"vo2MaxPreciseValue\") or cyc.get(\"vo2MaxValue\"),\n    })\n    tr = seguro(g.get_training_readiness, fecha)\n    if isinstance(tr, list) and tr:\n        ult = sorted(tr, key=lambda x: str(x.get(\"timestamp\") or \"\"))[-1]\n        out.update({\"readiness\": ult.get(\"score\"), \"readinessLevel\": ult.get(\"level\")})\n    return limpia(out)\n\n\ndef deporte(tipo):\n    t = (tipo or \"\").lower()\n    if \"swim\" in t:\n        return \"nat\"\n    if \"cycl\" in t or \"bik\" in t or \"ride\" in t:\n        return \"bic\"\n    if \"run\" in t:\n        return \"car\"\n    if \"strength\" in t or \"fitness_equipment\" in t:\n        return \"fue\"\n    return \"otr\"\n\n\nRESUMEN = {\"maxHR\": (\"hrMax\", 0), \"elevationGain\": (\"up\", 0), \"elevationLoss\": (\"dn\", 0), \"maxSpeed\": (\"vMax\", 2), \"averageSpeed\": (\"v\", 2),\n           \"movingDuration\": (\"mov\", 0), \"elapsedDuration\": (\"el\", 0), \"averageRunningCadenceInStepsPerMinute\": (\"cad\", 0),\n           \"averageBikingCadenceInRevPerMinute\": (\"cad\", 0), \"maxPower\": (\"pwMax\", 0), \"normPower\": (\"np\", 0), \"aerobicTrainingEffect\": (\"te\", 1),\n           \"anaerobicTrainingEffect\": (\"ane\", 1), \"trainingEffectLabel\": (\"teLabel\", None), \"minTemperature\": (\"tmin\", 0), \"maxTemperature\": (\"tmax\", 0),\n           \"averageSwolf\": (\"swolf\", 0), \"activeLengths\": (\"lengths\", 0), \"poolLength\": (\"pool\", 0), \"avgStrideLength\": (\"stride\", 2),\n           \"avgGroundContactTime\": (\"gct\", 0), \"avgVerticalOscillation\": (\"vo\", 1), \"waterEstimated\": (\"sweat\", 0), \"intensityFactor\": (\"if\", 2),\n           \"avgRespirationRate\": (\"resp\", 0), \"differenceBodyBattery\": (\"bb\", 0), \"lapCount\": (\"laps\", 0)}\n\n\ndef resumen(a):\n    out = {}\n    for k, (n, dec) in RESUMEN.items():\n        v = a.get(k)\n        if isinstance(v, (int, float)) and v != 0 and n not in out:\n            out[n] = round(v, dec) if dec else round(v)\n        elif dec is None and isinstance(v, str) and v:\n            out[n] = v\n    return out\n\n\nCLAVES = {\"sumDuration\": \"t\", \"directTimestamp\": \"ts\", \"directHeartRate\": \"hr\", \"directSpeed\": \"v\", \"directPower\": \"pw\",\n          \"directElevation\": \"alt\", \"directRunCadence\": \"cad\", \"directBikeCadence\": \"cad\", \"sumDistance\": \"d\"}\n\n\nEF_P = [5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600, 5400, 7200]\nEF_R = [400, 1000, 1609, 5000, 10000, 21097, 42195]\n\n\ndef esfuerzos(deporte_, s):\n    \"\"\"Mejores esfuerzos (potencia por duración, tiempo por distancia) y desacoplamiento aeróbico.\n    Misma lógica que effortsOf() de la app.\"\"\"\n    num = lambda x: isinstance(x, (int, float))\n    t = s.get(\"t\") or []\n    idx = []\n    for i, v in enumerate(t):\n        if num(v) and (not idx or v > t[idx[-1]]):\n            idx.append(i)\n    if len(idx) < 20:\n        return None\n    T = [t[i] for i in idx]\n    difs = sorted(T[k + 1] - T[k] for k in range(len(T) - 1))\n    paso = difs[len(difs) // 2] or 1\n    col = lambda k: [(s[k][i] if i < len(s[k]) and num(s[k][i]) else None) for i in idx] if s.get(k) else None\n    P, V, H, D = col(\"pw\"), col(\"v\"), col(\"hr\"), col(\"d\")\n    dur = T[-1] - T[0]\n    out = {\"v\": 1}\n    if deporte_ == \"bic\" and P and any(x and x > 0 for x in P):\n        E = [0.0]\n        for k in range(1, len(T)):\n            E.append(E[-1] + (P[k] if P[k] and P[k] > 0 else 0) * (T[k] - T[k - 1]))\n        pp, prev = {}, None\n        for W in EF_P:\n            if W < 2 * paso or W > dur + paso:\n                continue\n            best, j = 0, 0\n            for k in range(1, len(T)):\n                while j < k - 1 and T[k] - T[j + 1] >= W - paso:\n                    j += 1\n                span = T[k] - T[j]\n                if W - paso <= span <= W * 1.25 + paso:\n                    best = max(best, (E[k] - E[j]) / span)\n            if best > 0:\n                b = round(best) if prev is None else min(round(best), prev)\n                pp[str(W)] = prev = b\n        if pp:\n            out[\"p\"] = pp\n    Dc = None\n    if D and any(x and x > 0 for x in D):\n        Dc, ult = [], 0\n        for x in D:\n            if x is not None and x >= ult:\n                ult = x\n            Dc.append(ult)\n    elif V and any(x and x > 0 for x in V):\n        Dc = [0.0]\n        for k in range(1, len(T)):\n            Dc.append(Dc[-1] + (V[k] if V[k] and V[k] > 0 else 0) * (T[k] - T[k - 1]))\n    if deporte_ == \"car\" and Dc:\n        rr, tot = {}, Dc[-1] - Dc[0]\n        for Dist in EF_R:\n            if Dist > tot * 1.001:\n                continue\n            best, j = None, 0\n            for k in range(1, len(T)):\n                while j < k - 1 and Dc[k] - Dc[j + 1] >= Dist:\n                    j += 1\n                dd = Dc[k] - Dc[j]\n                if Dist <= dd <= Dist * 1.2 + 50:\n                    tm = (T[k] - T[j]) * Dist / dd\n                    if tm / Dist * 1000 >= 140 and (best is None or tm < best):\n                        best = tm\n            if best:\n                rr[str(Dist)] = round(best)\n        prev = None\n        for Dist in EF_R:\n            k = str(Dist)\n            if k in rr:\n                if prev is not None and rr[k] / Dist < prev:\n                    rr[k] = round(prev * Dist)\n                prev = rr[k] / Dist\n        if rr:\n            out[\"r\"] = rr\n    O = P if deporte_ == \"bic\" and P and sum(1 for x in P if x and x > 0) > len(T) * 0.6 else V\n    if deporte_ in (\"car\", \"bic\") and H and O and dur >= (3500 if deporte_ == \"bic\" else 2640):\n        ini = T[0] + min(600, dur * 0.15)\n        mid = ini + (T[-1] - ini) / 2\n        acc, tw, bloques = [[0, 0], [0, 0]], [0, 0], {}\n        for k in range(1, len(T)):\n            h, o, d = H[k], O[k], T[k] - T[k - 1]\n            if not (h and h > 60) or not (o and o > 0) or T[k] < ini or d > 30:\n                continue\n            m = 0 if T[k] < mid else 1\n            acc[m][0] += o * d\n            acc[m][1] += h * d\n            tw[m] += d\n            b = bloques.setdefault(int((T[k] - ini) // 60), [0, 0])\n            b[0] += o * d\n            b[1] += d\n        bm = [b[0] / b[1] for b in bloques.values() if b[1] >= 30]\n        cv = 1\n        if len(bm) >= 10:\n            med = sum(bm) / len(bm)\n            cv = (sum((x - med) ** 2 for x in bm) / len(bm)) ** 0.5 / med\n        o1 = acc[0][0] / tw[0] if tw[0] else 0\n        o2 = acc[1][0] / tw[1] if tw[1] else 0\n        if acc[0][1] and acc[1][1] and cv < (0.22 if deporte_ == \"bic\" else 0.12) and o1 and abs(o2 / o1 - 1) < 0.1:\n            e1, e2 = acc[0][0] / acc[0][1], acc[1][0] / acc[1][1]\n            out[\"dec\"] = round((e1 - e2) / e1 * 100, 1)\n            out[\"decK\"] = \"pw\" if O is P else \"v\"\n    return out\n\n\ndef detalle(g, aid, deporte_=None):\n    \"\"\"Series (submuestreadas a ~600 puntos), vueltas y mejores esfuerzos de una actividad. Sin GPS.\"\"\"\n    det = seguro(g.get_activity_details, aid, 2000, 0) or {}\n    idx = {m.get(\"metricsIndex\"): CLAVES[m[\"key\"]] for m in det.get(\"metricDescriptors\") or [] if m.get(\"key\") in CLAVES}\n    filas = [x.get(\"metrics\") or [] for x in det.get(\"activityDetailMetrics\") or []]\n    ef = None\n    if deporte_ in (\"car\", \"bic\") and filas:\n        completa = {}\n        for i, k in idx.items():\n            if k not in completa:\n                completa[k] = [(f[i] if i < len(f) else None) for f in filas]\n        if \"t\" not in completa and \"ts\" in completa:\n            t0 = next((v for v in completa[\"ts\"] if v), 0)\n            completa[\"t\"] = [((v - t0) / 1000) if v else None for v in completa[\"ts\"]]\n        try:\n            ef = esfuerzos(deporte_, completa)\n        except (TypeError, ValueError, ZeroDivisionError):\n            ef = None\n    paso = max(1, -(-len(filas) // 600))\n    serie = {}\n    for i, k in idx.items():\n        if k in serie and k != \"cad\":\n            continue\n        vals = [(f[i] if i < len(f) else None) for f in filas[::paso]]\n        vals = [round(v, 2) if isinstance(v, (int, float)) else None for v in vals]\n        if any(v not in (None, 0) for v in vals):\n            serie[k] = vals\n    if \"t\" not in serie and \"ts\" in serie:\n        t0 = next((v for v in serie[\"ts\"] if v), 0)\n        serie[\"t\"] = [round((v - t0) / 1000) if v else None for v in serie[\"ts\"]]\n    serie.pop(\"ts\", None)\n    vueltas = []\n    for l in (seguro(g.get_activity_splits, aid) or {}).get(\"lapDTOs\") or []:\n        num = lambda k, d=0: round(l[k], d) if isinstance(l.get(k), (int, float)) and l[k] else None\n        vueltas.append(limpia({\"dur\": num(\"duration\"), \"dist\": num(\"distance\"), \"hr\": num(\"averageHR\"), \"hrMax\": num(\"maxHR\"),\n                               \"v\": num(\"averageSpeed\", 2), \"pw\": num(\"averagePower\"), \"cad\": num(\"averageRunCadence\") or num(\"averageBikeCadence\"),\n                               \"up\": num(\"elevationGain\"), \"dn\": num(\"elevationLoss\")}))\n    if not serie and not vueltas:\n        return None\n    o = {\"id\": str(aid), \"s\": serie, \"laps\": vueltas}\n    if ef:\n        o[\"ef\"] = ef\n    return o\n\n\ndef detalles(g, carpeta, ids, mostrar=True):\n    \"\"\"ids: lista de (id, deporte). Devuelve {id: esfuerzos} de las que los tienen.\"\"\"\n    sub = carpeta / \"actividades\"\n    sub.mkdir(exist_ok=True)\n    efs = {}\n    for aid, _ in ids:\n        f = sub / f\"{aid}.json\"\n        if f.exists():\n            try:\n                ef = json.loads(f.read_text(encoding=\"utf-8\")).get(\"ef\")\n                if ef:\n                    efs[aid] = ef\n            except (OSError, ValueError):\n                pass\n    nuevos = [(i, dep) for i, dep in ids if not (sub / f\"{i}.json\").exists()][:60]\n    for n, (aid, dep) in enumerate(nuevos, 1):\n        d = detalle(g, aid, dep)\n        if d:\n            (sub / f\"{aid}.json\").write_text(json.dumps(d, ensure_ascii=False, separators=(\",\", \":\")), encoding=\"utf-8\")\n            if d.get(\"ef\"):\n                efs[aid] = d[\"ef\"]\n        if mostrar:\n            print(f\"\\r  detalle de actividades {n}/{len(nuevos)}\", end=\"\", flush=True)\n        time.sleep(0.3)\n    if mostrar and nuevos:\n        print()\n    return efs\n\n\ndef actividades(g, desde, hasta):\n    lista = seguro(g.get_activities_by_date, desde, hasta) or []\n    out = []\n    for a in lista:\n        if not isinstance(a, dict) or not a.get(\"activityId\"):\n            continue\n        ini = str(a.get(\"startTimeLocal\") or \"\")\n        dur = a.get(\"duration\") or a.get(\"movingDuration\")\n        if len(ini) < 10 or not isinstance(dur, (int, float)) or dur <= 0:\n            continue\n        dist = a.get(\"distance\")\n        zonas = [round((a.get(f\"hrTimeInZone_{i}\") or 0) / 60, 1) for i in range(1, 6)]\n        out.append(limpia({\n            \"id\": str(a[\"activityId\"]),\n            \"date\": ini[:10],\n            \"time\": ini[11:16] or None,\n            \"sport\": deporte((a.get(\"activityType\") or {}).get(\"typeKey\")),\n            \"title\": a.get(\"activityName\"),\n            \"min\": round(dur / 60),\n            \"km\": round(dist / 1000, 2) if isinstance(dist, (int, float)) and dist > 0 else None,\n            \"hr\": round(a[\"averageHR\"]) if isinstance(a.get(\"averageHR\"), (int, float)) else None,\n            \"kcal\": round(a[\"calories\"]) if isinstance(a.get(\"calories\"), (int, float)) else None,\n            \"tss\": round(a[\"trainingStressScore\"], 1) if isinstance(a.get(\"trainingStressScore\"), (int, float)) else None,\n            \"pw\": round(a[\"avgPower\"]) if isinstance(a.get(\"avgPower\"), (int, float)) else None,\n            \"load\": round(a[\"activityTrainingLoad\"]) if isinstance(a.get(\"activityTrainingLoad\"), (int, float)) else None,\n            \"hz\": zonas if any(zonas) else None,\n            \"det\": resumen(a) or None,\n        }))\n    return out\n\n\n# ---------------------------------------------------------------- archivo\ndef leer(ruta):\n    try:\n        o = json.loads(ruta.read_text(encoding=\"utf-8\"))\n        if o.get(\"source\") == \"garmin-pulso\":\n            return o\n    except (OSError, ValueError):\n        pass\n    return {\"source\": \"garmin-pulso\", \"version\": 2, \"days\": {}, \"activities\": []}\n\n\ndef escribir(ruta, o):\n    tmp = ruta.with_suffix(\".tmp\")\n    tmp.write_text(json.dumps(o, ensure_ascii=False, indent=1), encoding=\"utf-8\")\n    os.replace(tmp, ruta)\n\n\ndef descargar(g, dias, carpeta, mostrar=True):\n    ruta = carpeta / ARCHIVO\n    o = leer(ruta)\n    hoy = dt.date.today()\n    fechas = [(hoy - dt.timedelta(days=i)).isoformat() for i in range(dias - 1, -1, -1)]\n    nuevos = 0\n    for i, f in enumerate(fechas, 1):\n        d = dia(g, f)\n        if d:\n            o[\"days\"].setdefault(f, {}).update(d)\n            nuevos += 1\n        if mostrar:\n            print(f\"\\r  {i}/{dias}  {f}\", end=\"\", flush=True)\n        time.sleep(0.25)  # sin prisas: evita que Garmin corte por exceso de peticiones\n    if mostrar:\n        print()\n    bc = seguro(g.get_body_composition, fechas[0], fechas[-1]) or {}\n    for e in bc.get(\"dateWeightList\") or []:\n        f, w = e.get(\"calendarDate\"), e.get(\"weight\")\n        if f and isinstance(w, (int, float)) and w > 0:\n            o[\"days\"].setdefault(f, {})[\"weight\"] = round(w / 1000, 1)\n            if isinstance(e.get(\"bodyFat\"), (int, float)):\n                o[\"days\"][f][\"bodyFat\"] = round(e[\"bodyFat\"], 1)\n    pr = seguro(g.get_race_predictions)\n    pr = pr[-1] if isinstance(pr, list) and pr else pr if isinstance(pr, dict) else {}\n    tiempos = {k: pr.get(c) for k, c in ((\"t5k\", \"time5K\"), (\"t10k\", \"time10K\"), (\"half\", \"timeHalfMarathon\"), (\"mar\", \"timeMarathon\"))}\n    if any(isinstance(v, (int, float)) and v > 0 for v in tiempos.values()):\n        o[\"predictions\"] = limpia(dict(tiempos, date=hoy.isoformat()))\n    acts = {a[\"id\"]: a for a in o.get(\"activities\") or [] if isinstance(a, dict) and a.get(\"id\")}\n    nuevas = actividades(g, fechas[0], fechas[-1])\n    for a in nuevas:\n        viejo = acts.get(a[\"id\"]) or {}\n        if viejo.get(\"ef\") and not a.get(\"ef\"):\n            a[\"ef\"] = viejo[\"ef\"]\n        acts[a[\"id\"]] = a\n    efs = detalles(g, carpeta, [(a[\"id\"], a.get(\"sport\")) for a in nuevas], mostrar)\n    for aid, ef in efs.items():\n        if aid in acts:\n            acts[aid][\"ef\"] = ef\n    corte = (hoy - dt.timedelta(days=DIAS_GUARDADOS)).isoformat()\n    o[\"days\"] = {k: v for k, v in sorted(o[\"days\"].items()) if k >= corte}\n    o[\"activities\"] = sorted((a for a in acts.values() if a.get(\"date\", \"\") >= corte), key=lambda a: (a[\"date\"], a.get(\"time\", \"\")))\n    o.update({\"version\": 2, \"generated\": dt.datetime.now().isoformat(timespec=\"seconds\"),\n              \"status\": {\"ok\": True, \"last\": dt.datetime.now().isoformat(timespec=\"seconds\"), \"days\": nuevos}})\n    escribir(ruta, o)\n    return o, nuevos\n\n\ndef marca_error(carpeta, motivo):\n    ruta = carpeta / ARCHIVO\n    o = leer(ruta)\n    o[\"status\"] = {\"ok\": False, \"last\": dt.datetime.now().isoformat(timespec=\"seconds\"), \"error\": motivo}\n    escribir(ruta, o)\n\n\n# ---------------------------------------------------------------- GitHub (para el móvil)\ndef gh_cfg():\n    try:\n        return json.loads(CONFIG_GH.read_text(encoding=\"utf-8\"))\n    except (OSError, ValueError):\n        return None\n\n\ndef gh_guarda(cfg):\n    CONFIG_GH.write_text(json.dumps(cfg, indent=1), encoding=\"utf-8\")\n    try:\n        os.chmod(CONFIG_GH, 0o600)\n    except OSError:\n        pass\n\n\ndef gh(cfg, metodo, ruta, cuerpo=None):\n    url = f\"{GH_API}/repos/{cfg['owner']}/{cfg['repo']}\" + (f\"/{ruta}\" if ruta else \"\")\n    datos = json.dumps(cuerpo).encode() if cuerpo is not None else None\n    req = urllib.request.Request(url, data=datos, method=metodo, headers={\n        \"Authorization\": f\"Bearer {cfg['token']}\", \"Accept\": \"application/vnd.github+json\",\n        \"User-Agent\": \"pulso-garmin\", **({\"Content-Type\": \"application/json\"} if datos else {})})\n    try:\n        with urllib.request.urlopen(req, timeout=30) as r:\n            return r.status, json.loads(r.read() or b\"null\")\n    except urllib.error.HTTPError as e:\n        return e.code, None\n\n\ndef gh_sube(cfg, nombre, contenido, carpeta_repo=\"entrada\"):\n    ruta = f\"contents/{carpeta_repo}/\" + urllib.parse.quote(nombre)\n    st, o = gh(cfg, \"GET\", ruta)\n    sha = o.get(\"sha\") if st == 200 and isinstance(o, dict) else None\n    cuerpo = {\"message\": f\"Pulso · {carpeta_repo}/{nombre} · script\", \"content\": base64.b64encode(contenido).decode()}\n    if sha:\n        cuerpo[\"sha\"] = sha\n    st, _ = gh(cfg, \"PUT\", ruta, cuerpo)\n    if st == 401:\n        raise RuntimeError(\"la clave de GitHub no es válida o ha caducado (vuelve a ejecutar --github)\")\n    if st == 403:\n        raise RuntimeError(\"la clave de GitHub no tiene permiso de escritura (Contents: Read and write)\")\n    if st not in (200, 201):\n        raise RuntimeError(f\"GitHub respondió {st} al subir {nombre}\")\n\n\ndef recorta(o, dias):\n    corte = (dt.date.today() - dt.timedelta(days=dias)).isoformat()\n    return dict(o, days={k: v for k, v in o.get(\"days\", {}).items() if k >= corte},\n                activities=[a for a in o.get(\"activities\", []) if a.get(\"date\", \"\") >= corte])\n\n\ndef subir(carpeta):\n    \"\"\"Sube a entrada/ del repositorio lo nuevo de la carpeta. Devuelve cuántos archivos subió.\"\"\"\n    cfg = gh_cfg()\n    if not cfg:\n        return 0\n    hechos = cfg.setdefault(\"subidos\", {})\n    n = 0\n    for f in sorted(carpeta.iterdir()):\n        if not f.is_file() or not SUBIBLES.match(f.name):\n            continue\n        marca = f\"{int(f.stat().st_mtime)}:{f.stat().st_size}\"\n        if hechos.get(f.name) == marca:\n            continue\n        if f.name == ARCHIVO:\n            o = json.loads(f.read_text(encoding=\"utf-8\"))\n            contenido = json.dumps(o if not cfg.get(\"completo\") else recorta(o, DIAS_SUBIDA), ensure_ascii=False).encode()\n        else:\n            contenido = f.read_bytes()\n        gh_sube(cfg, f.name, contenido)\n        hechos[f.name] = marca\n        if f.name == ARCHIVO:\n            cfg[\"completo\"] = True\n        n += 1\n    sub = carpeta / \"actividades\"\n    if sub.is_dir():\n        for f in sorted(sub.glob(\"*.json\")):\n            clave = \"actividades/\" + f.name\n            if hechos.get(clave):\n                continue\n            gh_sube(cfg, f.name, f.read_bytes(), \"actividades\")\n            hechos[clave] = 1\n            n += 1\n    gh_guarda(cfg)\n    return n\n\n\ndef configurar_github(carpeta):\n    print(\"Conecta tu repositorio privado de GitHub (el mismo que usas en Pulso).\")\n    owner = input(\"Usuario de GitHub: \").strip().lstrip(\"@\")\n    repo = input(\"Repositorio [pulso-datos]: \").strip() or \"pulso-datos\"\n    token = getpass.getpass(\"Clave de acceso (github_pat_…): \").strip()\n    cfg = {\"owner\": owner, \"repo\": repo, \"token\": token}\n    st, o = gh(cfg, \"GET\", \"\")\n    if st == 401:\n        raise SystemExit(\"La clave no es válida.\")\n    if st != 200:\n        raise SystemExit(f\"No encuentro {owner}/{repo}, o la clave no tiene acceso a ese repositorio.\")\n    if not o.get(\"private\"):\n        raise SystemExit(\"Ese repositorio es público: hazlo privado antes de subir tus datos.\")\n    gh_guarda(cfg)\n    n = subir(carpeta)\n    print(f\"Conectado a {owner}/{repo}. Subidos {n} archivos. Desde ahora, cada descarga se sube sola.\")\n\n\n# ---------------------------------------------------------------- tarea programada\ndef python_sin_ventana():\n    exe = Path(sys.executable)\n    if platform.system() == \"Windows\" and exe.name.lower() == \"python.exe\" and (exe.parent / \"pythonw.exe\").exists():\n        return str(exe.parent / \"pythonw.exe\")\n    return str(exe)\n\n\ndef plist_texto(py, script, carpeta, horas):\n    intervalos = \"\".join(f\"\\n      <dict><key>Hour<\/key><integer>{h}<\/integer><key>Minute<\/key><integer>{m}<\/integer><\/dict>\" for h, m in horas)\n    args = \"\".join(f\"\\n      <string>{x}<\/string>\" for x in [py, str(script), \"--diario\", \"--carpeta\", str(carpeta)])\n    return f\"\"\"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n  <dict>\n    <key>Label<\/key><string>{ETIQUETA}<\/string>\n    <key>ProgramArguments<\/key>\n    <array>{args}\n    <\/array>\n    <key>StartCalendarInterval<\/key>\n    <array>{intervalos}\n    <\/array>\n    <key>StandardOutPath<\/key><string>{carpeta / 'garmin-pulso-tarea.log'}<\/string>\n    <key>StandardErrorPath<\/key><string>{carpeta / 'garmin-pulso-tarea.log'}<\/string>\n  <\/dict>\n<\/plist>\n\"\"\"\n\n\ndef instalar(carpeta, horas):\n    script = carpeta / \"garmin_a_pulso.py\"\n    if Path(__file__).resolve() != script.resolve():\n        shutil.copy2(Path(__file__).resolve(), script)  # copia estable: puedes borrar la de Descargas\n    py, so = python_sin_ventana(), platform.system()\n    texto_horas = \" y \".join(f\"{h}:{m:02d}\" for h, m in horas)\n    if so == \"Darwin\":\n        plist = Path.home() / \"Library\" / \"LaunchAgents\" / f\"{ETIQUETA}.plist\"\n        plist.parent.mkdir(parents=True, exist_ok=True)\n        plist.write_text(plist_texto(py, script, carpeta, horas), encoding=\"utf-8\")\n        subprocess.run([\"launchctl\", \"unload\", str(plist)], capture_output=True)\n        r = subprocess.run([\"launchctl\", \"load\", \"-w\", str(plist)], capture_output=True, text=True)\n        if r.returncode:\n            raise SystemExit(f\"No se pudo programar la tarea: {r.stderr.strip()}\")\n        return f\"Programado cada día a las {texto_horas} (si el Mac está dormido, se ejecuta al despertar).\"\n    if so == \"Windows\":\n        for h, m in horas:\n            nombre = f\"Pulso Garmin {h:02d}{m:02d}\"\n            tr = f'\"{py}\" \"{script}\" --diario --carpeta \"{carpeta}\"'\n            r = subprocess.run([\"schtasks\", \"/Create\", \"/F\", \"/SC\", \"DAILY\", \"/TN\", nombre, \"/ST\", f\"{h:02d}:{m:02d}\", \"/TR\", tr], capture_output=True, text=True)\n            if r.returncode:\n                raise SystemExit(f\"No se pudo programar la tarea: {(r.stderr or r.stdout).strip()}\")\n        return f\"Programado cada día a las {texto_horas} con el Programador de tareas de Windows.\"\n    if not shutil.which(\"crontab\"):\n        return (\"No encuentro cron en este equipo. Programa a mano este comando cada día:\\n\"\n                f'  \"{py}\" \"{script}\" --diario --carpeta \"{carpeta}\"')\n    actual = subprocess.run([\"crontab\", \"-l\"], capture_output=True, text=True).stdout\n    lineas = [l for l in actual.splitlines() if \"# pulso-garmin\" not in l]\n    for h, m in horas:\n        lineas.append(f'{m} {h} * * * \"{py}\" \"{script}\" --diario --carpeta \"{carpeta}\" >> \"{carpeta / \"garmin-pulso-tarea.log\"}\" 2>&1 # pulso-garmin')\n    subprocess.run([\"crontab\", \"-\"], input=\"\\n\".join(lineas) + \"\\n\", text=True, check=True)\n    return f\"Programado cada día a las {texto_horas} con cron.\"\n\n\ndef desinstalar():\n    so = platform.system()\n    if so == \"Darwin\":\n        plist = Path.home() / \"Library\" / \"LaunchAgents\" / f\"{ETIQUETA}.plist\"\n        if plist.exists():\n            subprocess.run([\"launchctl\", \"unload\", str(plist)], capture_output=True)\n            plist.unlink()\n        return \"Tarea quitada.\"\n    if so == \"Windows\":\n        r = subprocess.run([\"schtasks\", \"/Query\", \"/FO\", \"CSV\", \"/NH\"], capture_output=True, text=True)\n        for linea in r.stdout.splitlines():\n            nombre = linea.split(\",\")[0].strip('\"').lstrip(\"\\\\\")\n            if nombre.startswith(\"Pulso Garmin\"):\n                subprocess.run([\"schtasks\", \"/Delete\", \"/F\", \"/TN\", nombre], capture_output=True)\n        return \"Tarea quitada.\"\n    if shutil.which(\"crontab\"):\n        actual = subprocess.run([\"crontab\", \"-l\"], capture_output=True, text=True).stdout\n        lineas = [l for l in actual.splitlines() if \"# pulso-garmin\" not in l]\n        subprocess.run([\"crontab\", \"-\"], input=\"\\n\".join(lineas) + (\"\\n\" if lineas else \"\"), text=True)\n    return \"Tarea quitada.\"\n\n\ndef horas_de(texto):\n    out = []\n    for x in texto.split(\",\"):\n        h, _, m = x.strip().partition(\":\")\n        h, m = int(h), int(m or 0)\n        if not (0 <= h <= 23 and 0 <= m <= 59):\n            raise SystemExit(f\"Hora no válida: {x}\")\n        out.append((h, m))\n    return out\n\n\ndef sube_y_anota(carpeta):\n    if not gh_cfg():\n        return\n    try:\n        n = subir(carpeta)\n        if n:\n            anota(carpeta, f\"GitHub: {n} archivo{'s' if n != 1 else ''} subido{'s' if n != 1 else ''}\")\n    except urllib.error.URLError:\n        anota(carpeta, \"GitHub: sin conexión; se subirá en la próxima ejecución\")\n    except Exception as e:\n        anota(carpeta, f\"GitHub: ERROR: {e}\")\n\n\n# ---------------------------------------------------------------- principal\ndef main():\n    ap = argparse.ArgumentParser(description=\"Trae tus datos de Garmin Connect a Pulso.\")\n    ap.add_argument(\"dias\", nargs=\"?\", type=int, default=None, help=\"días hacia atrás (por defecto 60; 4 en modo diario)\")\n    ap.add_argument(\"--diario\", action=\"store_true\", help=\"modo automático: sin preguntas, últimos 4 días\")\n    ap.add_argument(\"--instalar\", action=\"store_true\", help=\"iniciar sesión, descargar 60 días y programarlo cada día\")\n    ap.add_argument(\"--desinstalar\", action=\"store_true\", help=\"quitar la tarea programada\")\n    ap.add_argument(\"--github\", action=\"store_true\", help=\"conectar tu repositorio privado de GitHub (para el móvil)\")\n    ap.add_argument(\"--carpeta\", default=str(CARPETA), help=\"carpeta de Pulso (por defecto ~/Pulso)\")\n    ap.add_argument(\"--horas\", default=\"07:30,21:30\", help=\"horas de la tarea al instalar, p. ej. 07:30,21:30\")\n    a = ap.parse_args()\n    carpeta = Path(a.carpeta).expanduser().resolve()\n\n    if a.desinstalar:\n        print(desinstalar())\n        return\n    carpeta.mkdir(parents=True, exist_ok=True)\n    if a.github:\n        configurar_github(carpeta)\n        return\n    dias = a.dias or (4 if a.diario else 60)\n\n    if a.diario:\n        try:\n            g = conectar(interactivo=False)\n            o, n = descargar(g, dias, carpeta, mostrar=False)\n            anota(carpeta, f\"OK: {n} días actualizados · {len(o['activities'])} actividades guardadas\")\n        except Exception as e:\n            marca_error(carpeta, str(e))\n            anota(carpeta, f\"ERROR: {e}. Ejecuta el script a mano una vez para volver a iniciar sesión.\")\n            sube_y_anota(carpeta)\n            sys.exit(1)\n        sube_y_anota(carpeta)\n        return\n\n    g = conectar(interactivo=True)\n    print(f\"Descargando {dias} días de Garmin Connect en {carpeta}…\")\n    o, n = descargar(g, dias, carpeta)\n    con_sueno = sum(1 for d in o[\"days\"].values() if \"sleepMin\" in d)\n    anota(carpeta, f\"OK: {n} días con datos · {con_sueno} noches de sueño en total · {len(o['activities'])} actividades\")\n    sube_y_anota(carpeta)\n    if a.instalar:\n        print(instalar(carpeta, horas_de(a.horas)))\n        print(f\"\\nÚltimo paso, en Pulso: Ajustes > Conexiones > Elegir carpeta > {carpeta}\")\n        if not gh_cfg():\n            print(\"¿Usas Pulso también en el móvil? Ejecuta una vez:  python garmin_a_pulso.py --github\")\n    else:\n        print(f\"\\nListo: {carpeta / ARCHIVO}. Si Pulso tiene conectada esa carpeta, lo importa solo;\"\n              \" si no, arrastra el archivo a la app.\")\n\n\nif __name__ == \"__main__\":\n    main()\n";
+const COROS_PY = "#!/usr/bin/env python3\n\"\"\"\ncoros_a_pulso.py · Trae tus datos de COROS a Pulso, cada día y sin tocar nada.\n\nQué descarga:\n  - Por día: VFC (HRV) nocturna y FC en reposo, de COROS Training Hub.\n  - Tus actividades (carrera, natación, fuerza, bici…) con duración, distancia,\n    FC media, kcal y carga de entrenamiento, para tener las sesiones al día sin\n    apuntarlas a mano.\n  El sueño no lo da la web de COROS, así que no se descarga.\n\nTodo se guarda en la carpeta Pulso (por defecto, «Pulso» dentro de tu carpeta personal),\nen coros-pulso.json. Cada ejecución añade los días nuevos sin borrar los anteriores.\nEn Pulso: Ajustes > Conexiones > Elegir carpeta, y la app lo importa sola al abrirse.\nSi usas Pulso en el móvil con la sincronización de GitHub, configúralo con --github:\ntras cada descarga sube los datos a tu repositorio privado y Pulso los recoge en\ncualquier dispositivo.\n\nNo necesita instalar nada: solo Python 3.\n\nUso:\n  python3 coros_a_pulso.py --instalar      Inicia sesión, descarga 60 días y lo programa\n                                           cada día a las 7:40 y a las 21:40. Lo normal.\n  python3 coros_a_pulso.py                 Descarga los últimos 60 días ahora.\n  python3 coros_a_pulso.py 120             Descarga los últimos 120 días.\n  python3 coros_a_pulso.py --diario        Lo que hace la tarea programada: últimos 5 días,\n                                           sin preguntar nada.\n  python3 coros_a_pulso.py --desinstalar   Quita la tarea programada.\n  python3 coros_a_pulso.py --github        Conecta tu repositorio privado de GitHub (una vez).\n  python3 coros_a_pulso.py --olvidar       Borra la sesión y el acceso guardados.\n  Opciones: --carpeta RUTA (otra carpeta) · --horas 07:40,21:40 (otras horas al instalar)\n            --region eu|en (servidor de COROS; por defecto lo detecta)\n\nLa primera vez pide el email y la contraseña de tu cuenta de COROS. Se guarda la sesión\nen ~/.coros-pulso.json (solo legible por tu usuario). COROS cierra esa sesión si entras\nen Training Hub desde el navegador; para que la tarea diaria pueda volver a entrar sola,\nel script te pregunta si quieres recordar el acceso (email y la contraseña en forma de\nhash MD5, que es como la envía la propia web de COROS). Si dices que no y la sesión\ncaduca, Pulso te avisa: vuelve a ejecutar el script a mano una vez.\n\nEn GitHub Actions (sin ordenador): define COROS_EMAIL y COROS_PASSWORD como secretos\ny ejecuta  python3 coros_a_pulso.py --diario --carpeta entrada\n\nUsa la API web no oficial de COROS Training Hub. Si COROS la cambia, puede dejar de ir.\n\"\"\"\nimport argparse\nimport base64\nimport datetime as dt\nimport getpass\nimport hashlib\nimport json\nimport os\nimport platform\nimport re\nimport shutil\nimport subprocess\nimport sys\nimport time\nimport urllib.error\nimport urllib.parse\nimport urllib.request\nfrom pathlib import Path\n\nSESION = Path.home() / \".coros-pulso.json\"\nCARPETA = Path.home() / \"Pulso\"\nARCHIVO = \"coros-pulso.json\"\nLOG = \"coros-pulso.log\"\nDIAS_GUARDADOS = 400\nETIQUETA = \"com.pulso.coros\"\nCONFIG_GH = Path.home() / \".pulso-coros-github.json\"\nGH_API = os.environ.get(\"PULSO_GH_API\", \"https://api.github.com\")\nDIAS_SUBIDA = 21\nSUBIBLES = re.compile(r\"^(coros-pulso\\.json|pulso-menu[^/]*\\.json)$\", re.I)\nSERVIDORES = {\"eu\": \"https://teameuapi.coros.com\", \"en\": \"https://teamapi.coros.com\"}\nif os.environ.get(\"PULSO_COROS_API\"):  # para pruebas\n    SERVIDORES = {\"eu\": os.environ[\"PULSO_COROS_API\"], \"en\": os.environ[\"PULSO_COROS_API\"]}\nNAVEGADOR = \"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36\"\n\n\n# ---------------------------------------------------------------- utilidades\ndef limpia(d):\n    return {k: v for k, v in d.items() if v is not None and v != \"\"}\n\n\ndef anota(carpeta, texto):\n    \"\"\"Añade una línea al registro (se guardan las últimas 300).\"\"\"\n    ruta = carpeta / LOG\n    linea = f\"{dt.datetime.now().isoformat(timespec='seconds')}  {texto}\"\n    try:\n        previas = ruta.read_text(encoding=\"utf-8\").splitlines()[-299:] if ruta.exists() else []\n        ruta.write_text(\"\\n\".join(previas + [linea]) + \"\\n\", encoding=\"utf-8\")\n    except OSError:\n        pass\n    print(texto)\n\n\ndef guarda_privado(ruta, o):\n    ruta.write_text(json.dumps(o, indent=1), encoding=\"utf-8\")\n    try:\n        os.chmod(ruta, 0o600)\n    except OSError:\n        pass\n\n\ndef lee_json(ruta):\n    try:\n        return json.loads(ruta.read_text(encoding=\"utf-8\"))\n    except (OSError, ValueError):\n        return None\n\n\ndef num(v):\n    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None\n\n\ndef fecha_de(v):\n    s = str(v or \"\")\n    return f\"{s[:4]}-{s[4:6]}-{s[6:8]}\" if re.fullmatch(r\"\\d{8}\", s) else None\n\n\n# ---------------------------------------------------------------- COROS\nclass ErrorCoros(RuntimeError):\n    def __init__(self, codigo, texto):\n        super().__init__(texto)\n        self.codigo = codigo\n\n\nclass Coros:\n    def __init__(self, region, token=None, usuario=None):\n        self.region, self.token, self.usuario = region, token, usuario\n\n    def _pide(self, metodo, ruta, params=None, cuerpo=None):\n        url = SERVIDORES[self.region] + ruta + (\"?\" + urllib.parse.urlencode(params) if params else \"\")\n        cab = {\"User-Agent\": NAVEGADOR, \"Accept\": \"application/json\"}\n        if cuerpo is not None:\n            cab[\"Content-Type\"] = \"application/json\"\n        if self.token:\n            cab[\"accessToken\"] = self.token\n            cab[\"yfheader\"] = json.dumps({\"userId\": self.usuario})\n        datos = json.dumps(cuerpo).encode() if cuerpo is not None else (b\"\" if metodo == \"POST\" else None)\n        req = urllib.request.Request(url, data=datos, method=metodo, headers=cab)\n        for intento in range(3):\n            try:\n                with urllib.request.urlopen(req, timeout=30) as r:\n                    o = json.loads(r.read() or b\"null\")\n                break\n            except urllib.error.HTTPError as e:\n                if e.code == 429 and intento < 2:\n                    time.sleep(5 * (intento + 1))\n                    continue\n                if e.code in (401, 403):\n                    raise ErrorCoros(\"1019\", \"la sesión de COROS no es válida\")\n                raise ErrorCoros(str(e.code), f\"COROS respondió {e.code}\")\n            except ValueError:\n                raise ErrorCoros(\"json\", \"COROS no ha devuelto datos válidos\")\n        if not isinstance(o, dict) or \"result\" not in o:\n            raise ErrorCoros(\"json\", \"respuesta inesperada de COROS\")\n        if o.get(\"result\") != \"0000\":\n            raise ErrorCoros(str(o.get(\"result\")), o.get(\"message\") or f\"COROS respondió {o.get('result')}\")\n        return o.get(\"data\")\n\n    def entra(self, email, pwd_md5):\n        d = self._pide(\"POST\", \"/account/login\", cuerpo={\"account\": email, \"accountType\": 2, \"pwd\": pwd_md5}) or {}\n        if not d.get(\"accessToken\"):\n            raise ErrorCoros(\"login\", \"COROS no ha devuelto la sesión\")\n        self.token, self.usuario = d[\"accessToken\"], d.get(\"userId\")\n        return self\n\n    def dias(self, desde, hasta):\n        \"\"\"VFC nocturna y FC en reposo por día (analyse/dayDetail; hasta ~24 semanas por petición).\"\"\"\n        out = {}\n        ini = desde\n        while ini <= hasta:\n            fin = min(hasta, ini + dt.timedelta(days=160))\n            d = self._pide(\"GET\", \"/analyse/dayDetail/query\", {\"startDay\": ini.strftime(\"%Y%m%d\"), \"endDay\": fin.strftime(\"%Y%m%d\")}) or {}\n            for x in d.get(\"dayList\") or []:\n                f = fecha_de(x.get(\"happenDay\"))\n                if not f:\n                    continue\n                hrv, rhr = num(x.get(\"avgSleepHrv\")), num(x.get(\"rhr\"))\n                out[f] = limpia({\n                    \"hrv\": round(hrv) if hrv and hrv > 0 else None,\n                    \"rhr\": round(rhr) if rhr and rhr > 0 else None,\n                    \"hrvBase\": round(x[\"sleepHrvBase\"]) if (num(x.get(\"sleepHrvBase\")) or 0) > 0 else None,\n                    \"load\": round(x[\"trainingLoad\"]) if (num(x.get(\"trainingLoad\")) or 0) > 0 else None,\n                })\n            ini = fin + dt.timedelta(days=1)\n            time.sleep(0.4)\n        return {k: v for k, v in out.items() if v}\n\n    def actividades(self, desde, hasta):\n        out, pag = [], 1\n        while True:\n            d = self._pide(\"GET\", \"/activity/query\", {\"size\": 100, \"pageNumber\": pag, \"startDay\": desde.strftime(\"%Y%m%d\"), \"endDay\": hasta.strftime(\"%Y%m%d\")}) or {}\n            lista = d.get(\"dataList\") or []\n            for a in lista:\n                x = actividad(a)\n                if x:\n                    out.append(x)\n            if not lista or pag >= (d.get(\"totalPage\") or 1):\n                break\n            pag += 1\n            time.sleep(0.4)\n        return out\n\n\ndef deporte(tipo):\n    t = num(tipo) or 0\n    if 100 <= t <= 103:\n        return \"car\"\n    if 200 <= t < 300:\n        return \"bic\"\n    if t in (300, 301):\n        return \"nat\"\n    if t == 402:\n        return \"fue\"\n    return \"otr\"\n\n\nNOMBRES = {100: \"Carrera\", 101: \"Cinta\", 102: \"Trail\", 103: \"Pista\", 104: \"Senderismo\", 200: \"Bici\", 201: \"Bici estática\", 300: \"Natación en piscina\",\n           301: \"Aguas abiertas\", 400: \"Cardio\", 401: \"Cardio\", 402: \"Fuerza\", 900: \"Caminar\", 903: \"Elíptica\", 904: \"Yoga\", 905: \"Pilates\"}\n\n\ndef actividad(a):\n    if not isinstance(a, dict) or not a.get(\"labelId\"):\n        return None\n    f = fecha_de(a.get(\"date\"))\n    seg = num(a.get(\"workoutTime\")) or num(a.get(\"totalTime\"))\n    if not f or not seg or seg <= 0:\n        return None\n    hora = None\n    ini = num(a.get(\"startTime\"))\n    if ini:\n        zona = num(a.get(\"startTimezone\"))\n        off = dt.timedelta(minutes=15 * zona) if zona is not None else dt.datetime.now().astimezone().utcoffset()\n        hora = (dt.datetime.fromtimestamp(ini, dt.timezone.utc) + off).strftime(\"%H:%M\")\n    dist, kcal, carga = num(a.get(\"distance\")), num(a.get(\"calorie\")), num(a.get(\"trainingLoad\"))\n    tipo = num(a.get(\"sportType\"))\n    return limpia({\n        \"id\": str(a[\"labelId\"]),\n        \"date\": f,\n        \"time\": hora,\n        \"sport\": deporte(tipo),\n        \"title\": (a.get(\"name\") or \"\").strip() or NOMBRES.get(tipo),\n        \"min\": round(seg / 60),\n        \"km\": round(dist / 1000, 2) if dist and dist > 0 else None,\n        \"hr\": round(a[\"avgHr\"]) if (num(a.get(\"avgHr\")) or 0) > 0 else None,\n        \"kcal\": round(kcal / 1000) if kcal and kcal > 0 else None,  # COROS da calorías, no kilocalorías\n        \"tss\": round(carga) if carga and carga > 0 else None,      # carga de entrenamiento de COROS\n        \"pw\": round(a[\"avgPower\"]) if (num(a.get(\"avgPower\")) or 0) > 0 else None,\n    })\n\n\n# ---------------------------------------------------------------- sesión\ndef md5(texto):\n    return hashlib.md5(texto.encode(\"utf-8\")).hexdigest()\n\n\ndef conectar(interactivo=True, region=None):\n    \"\"\"Usa la sesión guardada; si caducó, vuelve a entrar con el acceso recordado o lo pide (solo a mano).\"\"\"\n    s = lee_json(SESION) or {}\n    if s.get(\"token\") and s.get(\"region\") in SERVIDORES:\n        c = Coros(s[\"region\"], s[\"token\"], s.get(\"userId\"))\n        try:\n            c._pide(\"GET\", \"/analyse/dayDetail/query\", {\"startDay\": dt.date.today().strftime(\"%Y%m%d\"), \"endDay\": dt.date.today().strftime(\"%Y%m%d\")})\n            return c\n        except ErrorCoros as e:\n            if e.codigo not in (\"1019\", \"1030\", \"401\", \"403\"):\n                raise\n    email, pwd = os.environ.get(\"COROS_EMAIL\"), os.environ.get(\"COROS_PASSWORD\")\n    if email and pwd:\n        return entrar(email, md5(pwd), region or s.get(\"region\"), recordar=False)\n    if s.get(\"email\") and s.get(\"pwd\"):\n        return entrar(s[\"email\"], s[\"pwd\"], region or s.get(\"region\"), recordar=True)\n    if not interactivo:\n        raise RuntimeError(\"la sesión de COROS ha caducado o no existe\")\n    print(\"Inicia sesión en COROS (solo la primera vez). Es la misma cuenta de la app de COROS.\")\n    email = input(\"Email: \").strip()\n    pwd = md5(getpass.getpass(\"Contraseña: \"))\n    r = input(\"¿Recordar el acceso para que la tarea diaria vuelva a entrar sola si COROS cierra la sesión? [S/n] \").strip().lower()\n    return entrar(email, pwd, region, recordar=r not in (\"n\", \"no\"))\n\n\ndef entrar(email, pwd_md5, region=None, recordar=False):\n    ultimo = None\n    for reg in ([region] if region in SERVIDORES else []) + [r for r in (\"eu\", \"en\") if r != region]:\n        try:\n            c = Coros(reg).entra(email, pwd_md5)\n            c._pide(\"GET\", \"/analyse/dayDetail/query\", {\"startDay\": dt.date.today().strftime(\"%Y%m%d\"), \"endDay\": dt.date.today().strftime(\"%Y%m%d\")})\n        except ErrorCoros as e:\n            ultimo = e\n            continue\n        s = {\"region\": reg, \"token\": c.token, \"userId\": c.usuario}\n        if recordar:\n            s.update(email=email, pwd=pwd_md5)\n        guarda_privado(SESION, s)\n        return c\n    raise RuntimeError(f\"no se pudo entrar en COROS ({ultimo}). Revisa el email y la contraseña\")\n\n\n# ---------------------------------------------------------------- archivo\ndef leer(ruta):\n    o = lee_json(ruta)\n    if isinstance(o, dict) and o.get(\"source\") == \"coros-pulso\":\n        return o\n    return {\"source\": \"coros-pulso\", \"version\": 1, \"days\": {}, \"activities\": []}\n\n\ndef escribir(ruta, o):\n    tmp = ruta.with_suffix(\".tmp\")\n    tmp.write_text(json.dumps(o, ensure_ascii=False, indent=1), encoding=\"utf-8\")\n    os.replace(tmp, ruta)\n\n\ndef descargar(c, dias, carpeta, mostrar=True):\n    ruta = carpeta / ARCHIVO\n    o = leer(ruta)\n    hoy = dt.date.today()\n    desde = hoy - dt.timedelta(days=dias - 1)\n    if mostrar:\n        print(\"  VFC y pulso en reposo…\")\n    nd = c.dias(desde, hoy)\n    for f, v in nd.items():\n        o[\"days\"].setdefault(f, {}).update(v)\n    if mostrar:\n        print(\"  Actividades…\")\n    acts = {a[\"id\"]: a for a in o.get(\"activities\") or [] if isinstance(a, dict) and a.get(\"id\")}\n    for a in c.actividades(desde, hoy):\n        acts[a[\"id\"]] = a\n    corte = (hoy - dt.timedelta(days=DIAS_GUARDADOS)).isoformat()\n    o[\"days\"] = {k: v for k, v in sorted(o[\"days\"].items()) if k >= corte}\n    o[\"activities\"] = sorted((a for a in acts.values() if a.get(\"date\", \"\") >= corte), key=lambda a: (a[\"date\"], a.get(\"time\", \"\")))\n    ahora = dt.datetime.now().isoformat(timespec=\"seconds\")\n    o.update({\"version\": 1, \"generated\": ahora, \"status\": {\"ok\": True, \"last\": ahora, \"days\": len(nd)}})\n    escribir(ruta, o)\n    return o, len(nd)\n\n\ndef marca_error(carpeta, motivo):\n    ruta = carpeta / ARCHIVO\n    o = leer(ruta)\n    o[\"status\"] = {\"ok\": False, \"last\": dt.datetime.now().isoformat(timespec=\"seconds\"), \"error\": motivo}\n    escribir(ruta, o)\n\n\n# ---------------------------------------------------------------- GitHub (para el móvil)\ndef gh_cfg():\n    return lee_json(CONFIG_GH)\n\n\ndef gh(cfg, metodo, ruta, cuerpo=None):\n    url = f\"{GH_API}/repos/{cfg['owner']}/{cfg['repo']}\" + (f\"/{ruta}\" if ruta else \"\")\n    datos = json.dumps(cuerpo).encode() if cuerpo is not None else None\n    req = urllib.request.Request(url, data=datos, method=metodo, headers={\n        \"Authorization\": f\"Bearer {cfg['token']}\", \"Accept\": \"application/vnd.github+json\",\n        \"User-Agent\": \"pulso-coros\", **({\"Content-Type\": \"application/json\"} if datos else {})})\n    try:\n        with urllib.request.urlopen(req, timeout=30) as r:\n            return r.status, json.loads(r.read() or b\"null\")\n    except urllib.error.HTTPError as e:\n        return e.code, None\n\n\ndef gh_sube(cfg, nombre, contenido, carpeta_repo=\"entrada\"):\n    ruta = f\"contents/{carpeta_repo}/\" + urllib.parse.quote(nombre)\n    st, o = gh(cfg, \"GET\", ruta)\n    sha = o.get(\"sha\") if st == 200 and isinstance(o, dict) else None\n    cuerpo = {\"message\": f\"Pulso · {carpeta_repo}/{nombre} · script\", \"content\": base64.b64encode(contenido).decode()}\n    if sha:\n        cuerpo[\"sha\"] = sha\n    st, _ = gh(cfg, \"PUT\", ruta, cuerpo)\n    if st == 401:\n        raise RuntimeError(\"la clave de GitHub no es válida o ha caducado (vuelve a ejecutar --github)\")\n    if st == 403:\n        raise RuntimeError(\"la clave de GitHub no tiene permiso de escritura (Contents: Read and write)\")\n    if st not in (200, 201):\n        raise RuntimeError(f\"GitHub respondió {st} al subir {nombre}\")\n\n\ndef recorta(o, dias):\n    corte = (dt.date.today() - dt.timedelta(days=dias)).isoformat()\n    return dict(o, days={k: v for k, v in o.get(\"days\", {}).items() if k >= corte},\n                activities=[a for a in o.get(\"activities\", []) if a.get(\"date\", \"\") >= corte])\n\n\ndef subir(carpeta):\n    \"\"\"Sube a entrada/ del repositorio lo nuevo de la carpeta. Devuelve cuántos archivos subió.\"\"\"\n    cfg = gh_cfg()\n    if not cfg:\n        return 0\n    hechos = cfg.setdefault(\"subidos\", {})\n    n = 0\n    for f in sorted(carpeta.iterdir()):\n        if not f.is_file() or not SUBIBLES.match(f.name):\n            continue\n        marca = f\"{int(f.stat().st_mtime)}:{f.stat().st_size}\"\n        if hechos.get(f.name) == marca:\n            continue\n        if f.name == ARCHIVO:\n            o = json.loads(f.read_text(encoding=\"utf-8\"))\n            contenido = json.dumps(o if not cfg.get(\"completo\") else recorta(o, DIAS_SUBIDA), ensure_ascii=False).encode()\n        else:\n            contenido = f.read_bytes()\n        gh_sube(cfg, f.name, contenido)\n        hechos[f.name] = marca\n        if f.name == ARCHIVO:\n            cfg[\"completo\"] = True\n        n += 1\n    guarda_privado(CONFIG_GH, cfg)\n    return n\n\n\ndef configurar_github(carpeta):\n    print(\"Conecta el repositorio privado de GitHub de este perfil de Pulso.\")\n    owner = input(\"Usuario de GitHub: \").strip().lstrip(\"@\")\n    repo = input(\"Repositorio: \").strip()\n    token = getpass.getpass(\"Clave de acceso (github_pat_…): \").strip()\n    cfg = {\"owner\": owner, \"repo\": repo, \"token\": token}\n    st, o = gh(cfg, \"GET\", \"\")\n    if st == 401:\n        raise SystemExit(\"La clave no es válida.\")\n    if st != 200:\n        raise SystemExit(f\"No encuentro {owner}/{repo}, o la clave no tiene acceso a ese repositorio.\")\n    if not o.get(\"private\"):\n        raise SystemExit(\"Ese repositorio es público: hazlo privado antes de subir tus datos.\")\n    guarda_privado(CONFIG_GH, cfg)\n    n = subir(carpeta)\n    print(f\"Conectado a {owner}/{repo}. Subidos {n} archivos. Desde ahora, cada descarga se sube sola.\")\n\n\n# ---------------------------------------------------------------- tarea programada\ndef python_sin_ventana():\n    exe = Path(sys.executable)\n    if platform.system() == \"Windows\" and exe.name.lower() == \"python.exe\" and (exe.parent / \"pythonw.exe\").exists():\n        return str(exe.parent / \"pythonw.exe\")\n    return str(exe)\n\n\ndef plist_texto(py, script, carpeta, horas):\n    intervalos = \"\".join(f\"\\n      <dict><key>Hour<\/key><integer>{h}<\/integer><key>Minute<\/key><integer>{m}<\/integer><\/dict>\" for h, m in horas)\n    args = \"\".join(f\"\\n      <string>{x}<\/string>\" for x in [py, str(script), \"--diario\", \"--carpeta\", str(carpeta)])\n    return f\"\"\"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n  <dict>\n    <key>Label<\/key><string>{ETIQUETA}<\/string>\n    <key>ProgramArguments<\/key>\n    <array>{args}\n    <\/array>\n    <key>StartCalendarInterval<\/key>\n    <array>{intervalos}\n    <\/array>\n    <key>StandardOutPath<\/key><string>{carpeta / 'coros-pulso-tarea.log'}<\/string>\n    <key>StandardErrorPath<\/key><string>{carpeta / 'coros-pulso-tarea.log'}<\/string>\n  <\/dict>\n<\/plist>\n\"\"\"\n\n\ndef instalar(carpeta, horas):\n    script = carpeta / \"coros_a_pulso.py\"\n    if Path(__file__).resolve() != script.resolve():\n        shutil.copy2(Path(__file__).resolve(), script)  # copia estable: puedes borrar la de Descargas\n    py, so = python_sin_ventana(), platform.system()\n    texto_horas = \" y \".join(f\"{h}:{m:02d}\" for h, m in horas)\n    if so == \"Darwin\":\n        plist = Path.home() / \"Library\" / \"LaunchAgents\" / f\"{ETIQUETA}.plist\"\n        plist.parent.mkdir(parents=True, exist_ok=True)\n        plist.write_text(plist_texto(py, script, carpeta, horas), encoding=\"utf-8\")\n        subprocess.run([\"launchctl\", \"unload\", str(plist)], capture_output=True)\n        r = subprocess.run([\"launchctl\", \"load\", \"-w\", str(plist)], capture_output=True, text=True)\n        if r.returncode:\n            raise SystemExit(f\"No se pudo programar la tarea: {r.stderr.strip()}\")\n        return f\"Programado cada día a las {texto_horas} (si el Mac está dormido, se ejecuta al despertar).\"\n    if so == \"Windows\":\n        for h, m in horas:\n            nombre = f\"Pulso COROS {h:02d}{m:02d}\"\n            tr = f'\"{py}\" \"{script}\" --diario --carpeta \"{carpeta}\"'\n            r = subprocess.run([\"schtasks\", \"/Create\", \"/F\", \"/SC\", \"DAILY\", \"/TN\", nombre, \"/ST\", f\"{h:02d}:{m:02d}\", \"/TR\", tr], capture_output=True, text=True)\n            if r.returncode:\n                raise SystemExit(f\"No se pudo programar la tarea: {(r.stderr or r.stdout).strip()}\")\n        return f\"Programado cada día a las {texto_horas} con el Programador de tareas de Windows.\"\n    if not shutil.which(\"crontab\"):\n        return (\"No encuentro cron en este equipo. Programa a mano este comando cada día:\\n\"\n                f'  \"{py}\" \"{script}\" --diario --carpeta \"{carpeta}\"')\n    actual = subprocess.run([\"crontab\", \"-l\"], capture_output=True, text=True).stdout\n    lineas = [l for l in actual.splitlines() if \"# pulso-coros\" not in l]\n    for h, m in horas:\n        lineas.append(f'{m} {h} * * * \"{py}\" \"{script}\" --diario --carpeta \"{carpeta}\" >> \"{carpeta / \"coros-pulso-tarea.log\"}\" 2>&1 # pulso-coros')\n    subprocess.run([\"crontab\", \"-\"], input=\"\\n\".join(lineas) + \"\\n\", text=True, check=True)\n    return f\"Programado cada día a las {texto_horas} con cron.\"\n\n\ndef desinstalar():\n    so = platform.system()\n    if so == \"Darwin\":\n        plist = Path.home() / \"Library\" / \"LaunchAgents\" / f\"{ETIQUETA}.plist\"\n        if plist.exists():\n            subprocess.run([\"launchctl\", \"unload\", str(plist)], capture_output=True)\n            plist.unlink()\n        return \"Tarea quitada.\"\n    if so == \"Windows\":\n        r = subprocess.run([\"schtasks\", \"/Query\", \"/FO\", \"CSV\", \"/NH\"], capture_output=True, text=True)\n        for linea in r.stdout.splitlines():\n            nombre = linea.split(\",\")[0].strip('\"').lstrip(\"\\\\\")\n            if nombre.startswith(\"Pulso COROS\"):\n                subprocess.run([\"schtasks\", \"/Delete\", \"/F\", \"/TN\", nombre], capture_output=True)\n        return \"Tarea quitada.\"\n    if shutil.which(\"crontab\"):\n        actual = subprocess.run([\"crontab\", \"-l\"], capture_output=True, text=True).stdout\n        lineas = [l for l in actual.splitlines() if \"# pulso-coros\" not in l]\n        subprocess.run([\"crontab\", \"-\"], input=\"\\n\".join(lineas) + (\"\\n\" if lineas else \"\"), text=True)\n    return \"Tarea quitada.\"\n\n\ndef horas_de(texto):\n    out = []\n    for x in texto.split(\",\"):\n        h, _, m = x.strip().partition(\":\")\n        h, m = int(h), int(m or 0)\n        if not (0 <= h <= 23 and 0 <= m <= 59):\n            raise SystemExit(f\"Hora no válida: {x}\")\n        out.append((h, m))\n    return out\n\n\ndef sube_y_anota(carpeta):\n    if not gh_cfg():\n        return\n    try:\n        n = subir(carpeta)\n        if n:\n            anota(carpeta, f\"GitHub: {n} archivo{'s' if n != 1 else ''} subido{'s' if n != 1 else ''}\")\n    except urllib.error.URLError:\n        anota(carpeta, \"GitHub: sin conexión; se subirá en la próxima ejecución\")\n    except Exception as e:\n        anota(carpeta, f\"GitHub: ERROR: {e}\")\n\n\n# ---------------------------------------------------------------- principal\ndef main():\n    ap = argparse.ArgumentParser(description=\"Trae tus datos de COROS a Pulso.\")\n    ap.add_argument(\"dias\", nargs=\"?\", type=int, default=None, help=\"días hacia atrás (por defecto 60; 5 en modo diario)\")\n    ap.add_argument(\"--diario\", action=\"store_true\", help=\"modo automático: sin preguntas, últimos 5 días\")\n    ap.add_argument(\"--instalar\", action=\"store_true\", help=\"iniciar sesión, descargar 60 días y programarlo cada día\")\n    ap.add_argument(\"--desinstalar\", action=\"store_true\", help=\"quitar la tarea programada\")\n    ap.add_argument(\"--github\", action=\"store_true\", help=\"conectar el repositorio privado de GitHub (para el móvil)\")\n    ap.add_argument(\"--olvidar\", action=\"store_true\", help=\"borrar la sesión y el acceso guardados\")\n    ap.add_argument(\"--carpeta\", default=str(CARPETA), help=\"carpeta de Pulso (por defecto ~/Pulso)\")\n    ap.add_argument(\"--horas\", default=\"07:40,21:40\", help=\"horas de la tarea al instalar, p. ej. 07:40,21:40\")\n    ap.add_argument(\"--region\", choices=sorted(SERVIDORES), default=None, help=\"servidor de COROS (eu o en); por defecto lo detecta\")\n    a = ap.parse_args()\n    carpeta = Path(a.carpeta).expanduser().resolve()\n\n    if a.desinstalar:\n        print(desinstalar())\n        return\n    if a.olvidar:\n        try:\n            SESION.unlink()\n        except OSError:\n            pass\n        print(\"Sesión y acceso de COROS borrados de este ordenador.\")\n        return\n    carpeta.mkdir(parents=True, exist_ok=True)\n    if a.github:\n        configurar_github(carpeta)\n        return\n    dias = a.dias or (5 if a.diario else 60)\n\n    if a.diario:\n        try:\n            c = conectar(interactivo=False, region=a.region)\n            o, n = descargar(c, dias, carpeta, mostrar=False)\n            anota(carpeta, f\"OK: {n} días actualizados · {len(o['activities'])} actividades guardadas\")\n        except Exception as e:\n            marca_error(carpeta, str(e))\n            anota(carpeta, f\"ERROR: {e}. Ejecuta el script a mano una vez para volver a iniciar sesión.\")\n            sube_y_anota(carpeta)\n            sys.exit(1)\n        sube_y_anota(carpeta)\n        return\n\n    try:\n        c = conectar(interactivo=True, region=a.region)\n    except RuntimeError as e:\n        raise SystemExit(f\"Error: {e}.\")\n    print(f\"Descargando {dias} días de COROS en {carpeta}…\")\n    o, n = descargar(c, dias, carpeta)\n    con_vfc = sum(1 for d in o[\"days\"].values() if \"hrv\" in d)\n    anota(carpeta, f\"OK: {n} días con datos · {con_vfc} noches con VFC · {len(o['activities'])} actividades\")\n    sube_y_anota(carpeta)\n    if a.instalar:\n        print(instalar(carpeta, horas_de(a.horas)))\n        print(f\"\\nÚltimo paso, en Pulso: Ajustes > Conexiones > Elegir carpeta > {carpeta}\")\n        if not gh_cfg():\n            print(\"¿Usas Pulso también en el móvil? Ejecuta una vez:  python3 coros_a_pulso.py --github\")\n    else:\n        print(f\"\\nListo: {carpeta / ARCHIVO}. Si Pulso tiene conectada esa carpeta, lo importa solo;\"\n              \" si no, arrastra el archivo a la app.\")\n\n\nif __name__ == \"__main__\":\n    main()\n";
 const ic = (n, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
 
 /* =====================================================================
@@ -1692,8 +1795,10 @@ const r1 = n => Math.round(n*10)/10;
 /* =====================================================================
    ESTADO Y PERSISTENCIA
    ===================================================================== */
-const KEY = 'pulso.v1';
-const DEF_PROFILE = () => ({perio:true, under:150, dislikes:[], noHave:{}, sex:'H', age:28, height:196, refWeight:110, targetWeight:100, activity:1.6, rateA:-0.8, rateB:-1.0, pv:2, protKg:1.8, fatKg:0.8,
+const NS = window.PNS || '';   // perfil de este dispositivo ('' = el principal)
+const KEY = 'pulso.v1' + NS;
+const DEF_CARE = () => ({on:false, meds:[], appts:[], arm:'', saltG:5, phone:'', since:''});
+const DEF_PROFILE = () => ({sports:[], watch:'', tp:true, name:'', care:DEF_CARE(), perio:true, under:150, dislikes:[], noHave:{}, sex:'H', age:28, height:196, refWeight:110, targetWeight:100, activity:1.6, rateA:-0.8, rateB:-1.0, pv:2, protKg:1.8, fatKg:0.8,
   mode:'auto', manual:{kcal:3100, p:200, fat:90}, dayAdj:{descanso:-300, normal:0, duro:600}, addTraining:false, water:3000, fiber:35, sleepH:8, raceName:'', raceDate:'', raceKind:'', raceSeg:{}, wake:'06:45', wakeWe:'', mealT:{des:'07:00', mm:'10:30', alm:'13:30', mer:'17:30', cen:'21:00'}, trainT:{wd:'18:00', we:'09:30'}, morning:1, naLevel:'medio', tpZones:7});
 const DEFAULT = () => ({v:4, profile:DEF_PROFILE(), days:{}, body:{}, workouts:[], custom:[], recipes:[], favs:[], well:{}, plan:[], tpl:[], notes:[], menu:{}, check:{}, inbox:{}, sweat:[], sync:{}, lastBackup:null, demo:false});
 let S, FIRST_RUN = false, STORAGE_OK = true;
@@ -1711,6 +1816,8 @@ function migrate(o){
   o.profile.dayAdj = Object.assign(DEF_PROFILE().dayAdj, o.profile.dayAdj||{});
   o.profile.manual = Object.assign(DEF_PROFILE().manual, o.profile.manual||{});
   if(!Array.isArray(o.profile.dislikes)) o.profile.dislikes = [];
+  o.profile.care = Object.assign(DEF_CARE(), o.profile.care && typeof o.profile.care === 'object' ? o.profile.care : {}); for(const k of ['meds', 'appts']) if(!Array.isArray(o.profile.care[k])) o.profile.care[k] = [];
+  if(!Array.isArray(o.profile.sports)) o.profile.sports = [];
   if(!o.profile.noHave || typeof o.profile.noHave !== 'object' || Array.isArray(o.profile.noHave)) o.profile.noHave = {};
   for(const k of ['mealT','trainT','raceSeg']) o.profile[k] = Object.assign(DEF_PROFILE()[k], o.profile[k] && typeof o.profile[k] === 'object' ? o.profile[k] : {});
   if(!oldPv || oldPv < 2){ // v1 tenía un solo ritmo (−0,5 por defecto)
@@ -1941,7 +2048,7 @@ function hrvBase(d){
   const m = avgOf(v), s = sdOf(v) || 4; return {lo:m - 0.75*s, hi:m + 0.75*s, src:'calculado'};
 }
 function readyLevel(s){
-  if(s == null) return {t:'Sin datos', rec:'Importa tus datos de Garmin para calcularla.', col:COL.ink3, c:'', i:'info'};
+  if(s == null) return {t:'Sin datos', rec:'Importa los datos de tu reloj para calcularla.', col:COL.ink3, c:'', i:'info'};
   if(s >= 75) return {t:'Alta', rec:'Listo para calidad: haz la sesión clave tal cual está planificada.', col:COL.good, c:'good', i:'check'};
   if(s >= 50) return {t:'Media', rec:'Entrena según el plan, sin añadir volumen ni intensidad extra.', col:COL.warn, c:'warn', i:'info'};
   if(s >= 30) return {t:'Baja', rec:'Suaviza: prioriza técnica y Z1–Z2; si hay series, coméntalo con tu entrenador.', col:COL.serious, c:'serious', i:'alert'};
@@ -2047,8 +2154,8 @@ function importTPWorkouts(rows){
   });
   if(!dates.length) return null;
   dates.sort(); const lo = dates[0], hi = dates[dates.length-1];
-  nw.forEach(t => { const old = S.workouts.find(x => (x.src === 'garmin' || (x.src === 'tp' && x.gid)) && sameSession(t, x)); if(old) linkGarmin(t, old); });
-  S.workouts = S.workouts.filter(w => !(w.src === 'tp' && w.date >= lo && w.date <= hi) && !(w.src === 'garmin' && nw.some(t => sameSession(t, w)))).concat(nw);
+  nw.forEach(t => { const old = S.workouts.find(x => (x.src === 'garmin' || x.src === 'coros' || (x.src === 'tp' && x.gid)) && sameSession(t, x)); if(old) linkGarmin(t, old); });
+  S.workouts = S.workouts.filter(w => !(w.src === 'tp' && w.date >= lo && w.date <= hi) && !((w.src === 'garmin' || w.src === 'coros') && nw.some(t => sameSession(t, w)))).concat(nw);
   S.plan = S.plan.filter(p => !(p.date >= lo && p.date <= hi)).concat(np);
   S.sync.tp = todayISO();
   return `TrainingPeaks: <b>${nw.length}</b> ${nw.length === 1 ? 'sesión hecha' : 'sesiones hechas'} y <b>${np.length}</b> ${np.length === 1 ? 'planificada' : 'planificadas'} (${shortDate(lo)} – ${shortDate(hi)}).`;
@@ -2067,24 +2174,25 @@ function importTPMetrics(rows){
 function wellToBody(d){ const w = S.well[d]; if(!w || !w.weight) return; const b = S.body[d] ||= {}; if(b.w == null) b.w = w.weight; if(w.bodyFat != null && b.bf == null) b.bf = w.bodyFat; }
 function sameSession(a, b){ const m = Math.max(a.min || 0, b.min || 0); return a.date === b.date && a.sport === b.sport && Math.abs((a.min || 0) - (b.min || 0)) <= Math.max(12, m * 0.2); }
 function importGarmin(o){
+  const cr = o.source === 'coros-pulso', SRC = cr ? 'coros' : 'garmin', LBL = cr ? 'COROS' : 'Garmin';
   const days = o.days || {}; let n = 0, na = 0;
   for(const [d, v] of Object.entries(days)){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || !v || typeof v !== 'object') continue; Object.assign(S.well[d] ||= {}, v); wellToBody(d); n++; }
   for(const a of (Array.isArray(o.activities) ? o.activities : [])){
     if(!a || !a.id || !/^\d{4}-\d{2}-\d{2}$/.test(a.date || '') || !(+a.min > 0)) continue;
-    const id = 'g_' + a.id, sp = SPORTS[a.sport] ? a.sport : 'otr', ex = S.workouts.find(w => w.id === id);
-    const w = {id, src:'garmin', date:a.date, sport:sp, title:a.title || SPORTS[sp].n, min:Math.round(+a.min), km: +a.km > 0 ? Math.round(+a.km * 100) / 100 : '', hr: Math.round(+a.hr) || '', tss: +a.tss > 0 ? +a.tss : '', kcal: +a.kcal > 0 ? Math.round(+a.kcal) : '', pw: +a.pw > 0 ? Math.round(+a.pw) : '', time: /^\d{1,2}:\d{2}$/.test(a.time || '') ? a.time : ''};
+    const id = (cr ? 'c_' : 'g_') + a.id, sp = SPORTS[a.sport] ? a.sport : 'otr', ex = S.workouts.find(w => w.id === id);
+    const w = {id, src:SRC, date:a.date, sport:sp, title:a.title || SPORTS[sp].n, min:Math.round(+a.min), km: +a.km > 0 ? Math.round(+a.km * 100) / 100 : '', hr: Math.round(+a.hr) || '', tss: +a.tss > 0 ? +a.tss : '', kcal: +a.kcal > 0 ? Math.round(+a.kcal) : '', pw: +a.pw > 0 ? Math.round(+a.pw) : '', time: /^\d{1,2}:\d{2}$/.test(a.time || '') ? a.time : ''};
     if(Array.isArray(a.hz) && a.hz.some(v => v > 0)){ w.hz = a.hz.map(v => +v || 0); w.hzm = 'g5'; }
     if(a.ef && typeof a.ef === 'object') w.ef = a.ef;
     if(ex){ ['min','km','hr','tss','kcal','pw','time','hz','hzm','ef'].forEach(k => { if(w[k] !== undefined) ex[k] = w[k]; }); if(a.det && typeof a.det === 'object') ex.det = a.det; continue; }
     if(a.det && typeof a.det === 'object') w.det = a.det;
-    const tw = S.workouts.find(x => x.src !== 'garmin' && sameSession(x, w)); if(tw){ linkGarmin(tw, w); continue; }
+    const tw = S.workouts.find(x => x.src !== SRC && sameSession(x, w)); if(tw){ linkGarmin(tw, w); continue; }
     const pi = S.plan.findIndex(p => p.date === w.date && p.sport === w.sport);
     if(pi >= 0){ const p = S.plan[pi]; w.planMin = p.min || ''; w.desc = p.desc || ''; w.coach = p.coach || ''; if(p.title) w.title = p.title; S.plan.splice(pi, 1); }
     S.workouts.push(Object.assign(w, {rpe:'', notes:'', ex:[]})); na++;
   }
-  S.sync.garmin = todayISO(); if(o.status) S.sync.gStatus = o.status; if(o.predictions && typeof o.predictions === 'object') S.sync.pred = o.predictions;
+  if(cr){ S.sync.coros = todayISO(); if(o.status) S.sync.cStatus = o.status; } else { S.sync.garmin = todayISO(); if(o.status) S.sync.gStatus = o.status; } if(o.predictions && typeof o.predictions === 'object') S.sync.pred = o.predictions;
   const nights = Object.values(days).filter(v => v && v.sleepMin).length;
-  return `Garmin: <b>${n}</b> días (${nights} noches de sueño)${na ? ` y <b>${na}</b> ${na === 1 ? 'sesión nueva' : 'sesiones nuevas'}` : ''}.`;
+  return `${LBL}: <b>${n}</b> días${cr ? '' : ` (${nights} noches de sueño)`}${na ? ` y <b>${na}</b> ${na === 1 ? 'sesión nueva' : 'sesiones nuevas'}` : ''}.`;
 }
 function importRecipesPack(o){
   let nf = 0, nr = 0;
@@ -2108,7 +2216,7 @@ async function importFiles(files, opt = {}){
     const t = txt.trim();
     if(t.startsWith('{')){
       let o; try{ o = JSON.parse(t); }catch(e){ if(!opt.silent) lines.push(`<span class="bad">${esc(f.name)}: JSON no válido.</span>`); continue; }
-      if(o.source === 'garmin-pulso') lines.push(importGarmin(o));
+      if(o.source === 'garmin-pulso' || o.source === 'coros-pulso'){ if(opt.silent && (S.profile.watch || 'garmin') !== (o.source === 'coros-pulso' ? 'coros' : 'garmin')) continue; lines.push(importGarmin(o)); }
       else if(o.source === 'pulso-recetas') lines.push(importRecipesPack(o));
       else if(o.source === 'pulso-rutina'){ lines.push(importRoutine(o)); if(!opt.silent){ UI.trTab = 'fue'; if(location.hash !== '#entreno') location.hash = '#entreno'; } }
       else if(o.source === 'pulso-menu'){ lines.push(...importMenu(o, opt.silent)); if(!opt.silent && location.hash !== '#dieta') location.hash = '#dieta'; }
@@ -2183,7 +2291,7 @@ const GUIDE = [
   {t:'Tus datos son tuyos', p:'<p>Todo se guarda en este navegador, sin cuentas ni servidores. Exporta una copia de vez en cuando desde Ajustes.</p><p>Cuando veas una <span class="info" style="display:inline-grid;vertical-align:-3px;cursor:default">i</span>, púlsala: ahí está la explicación de cada cifra.</p>'}
 ];
 let GS = 0;
-function guideSeen(){ try{ localStorage.setItem('pulso.guide', '1'); }catch(e){} }
+function guideSeen(){ try{ localStorage.setItem('pulso.guide' + NS, '1'); }catch(e){} }
 function guide(i){
   GS = clamp(i || 0, 0, GUIDE.length - 1); const g = GUIDE[GS], last = GS === GUIDE.length - 1;
   openModal(`<div class="guide"><div class="gstep">${GS + 1} de ${GUIDE.length}</div><h4>${g.t}</h4>${g.p}</div>`, {title:'Guía rápida', onClose: guideSeen,
@@ -2408,7 +2516,8 @@ function snapshotUndo(msg){ const snap = JSON.stringify(S); return () => toast(m
    ===================================================================== */
 const NAV = [['inicio','Inicio','home','Inicio'],['dieta','Dieta','food','Dieta'],['alimentos','Alimentos','db','Alim.'],['cuerpo','Cuerpo','body','Cuerpo'],['entreno','Entreno','act','Entreno'],['recuperacion','Recuperación','moon','Recup.'],['semana','Semana','calendar','Semana'],['ajustes','Ajustes','set','Ajustes']];
 let ROUTE = 'inicio', CUR = todayISO(), AFTER = null, LAST_W = 0;
-const UI = {dietTab:'diario', mnOff:0, mnDay:null, ckEdit:false, recRange:30, wRange:90, ftQ:'', ftCat:'all', ftSort:'n', ftDir:1, foodTab:'db', sport:'all', sessLimit:8, trTab:(() => { try{ return sessionStorage.getItem('pulso.trTab') || 'all'; }catch(e){ return 'all'; } })()};
+const navList = () => careOn() ? [NAV[0], ['salud','Salud','heart','Salud'], ...NAV.slice(1)] : NAV;
+const UI = {dietTab:'diario', mnOff:0, mnDay:null, ckEdit:false, recRange:30, wRange:90, ftQ:'', ftCat:'all', ftSort:'n', ftDir:1, foodTab:'db', sport:'all', sessLimit:8, trTab:(() => { try{ return sessionStorage.getItem('pulso.trTab' + NS) || 'all'; }catch(e){ return 'all'; } })()};
 function sideFoot(){
   const el = $('#side-foot'); if(!el) return;
   const a = backupAge();
@@ -2416,8 +2525,8 @@ function sideFoot(){
   el.innerHTML = `<div>${STORAGE_OK ? ic('check','sm') + (g ? ' Guardado y sincronizado' : ' Guardado en este navegador') : ic('alert','sm') + ' Sin guardado local'}</div>${g ? `<div style="margin-top:4px">GitHub: <b>${esc(ghLine().replace(/^Sincronizado /, ''))}</b></div>` : `<div style="margin-top:4px">Copia: <b>${a == null ? 'nunca' : a === 0 ? 'hoy' : 'hace ' + a + ' d'}</b></div>`}${typeof DIR !== 'undefined' && DIR ? `<div style="margin-top:4px">Carpeta: <b>${DIR_ST === 'granted' ? agoTxt(S.sync.lastScan) : 'sin acceso'}</b></div>` : ''}`;
 }
 function render(){
-  ROUTE = location.hash.slice(1) || 'inicio'; if(!PAGES[ROUTE]) ROUTE = 'inicio';
-  $('#nav').innerHTML = NAV.map(([r,n,i,sh]) => `<a href="#${r}" class="${r===ROUTE?'on':''}${r==='alimentos'?' dsk':''}">${ic(i,'lg')}<span class="nl">${n}</span><span class="ns">${sh}</span></a>`).join('');
+  syncBody(); ROUTE = location.hash.slice(1) || 'inicio'; if(!PAGES[ROUTE]) ROUTE = 'inicio';
+  $('#nav').innerHTML = navList().map(([r,n,i,sh]) => `<a href="#${r}" class="${r===ROUTE?'on':''}${r==='alimentos' || (r==='recuperacion' && careOn()) ? ' dsk':''}">${ic(i,'lg')}<span class="nl">${n}</span><span class="ns">${sh}</span></a>`).join('');
   hideTip();
   const pg = PAGES[ROUTE]();
   $('#main').innerHTML = pg.html; AFTER = pg.after || null; LAST_W = innerWidth;
@@ -2427,7 +2536,7 @@ function render(){
 window.addEventListener('hashchange', () => { WK_OFF = 0; render(); window.scrollTo(0,0); const m = $('#main'); m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter'); });
 let RZ = null;
 window.addEventListener('resize', () => { clearTimeout(RZ); RZ = setTimeout(() => { if(Math.abs(innerWidth - LAST_W) > 4 && AFTER){ LAST_W = innerWidth; AFTER(); } }, 150); });
-const pageHead = (t, sub, right='') => `<button class="icon-btn ph-theme" data-act="theme-q" aria-label="${themeNow() === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}">${ic(themeNow() === 'light' ? 'moon' : 'sun')}</button><div class="ph"><div><h1>${t}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div><div class="ph-r">${right}</div></div>`;
+const pageHead = (t, sub, right='') => `<button class="icon-btn ph-theme" data-act="theme-q" aria-label="${themeNow() === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}">${ic(themeNow() === 'light' ? 'moon' : 'sun')}</button><div class="ph"><div><h1>${t}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}${whoChip()}</div><div class="ph-r">${right}</div></div>`;
 function banners(){
   if(S.demo) return `<div class="banner">${ic('info')}<div><b>Estás viendo datos de ejemplo</b> para que veas la app en acción. Cuando quieras empezar con lo tuyo, bórralos (tu perfil se mantiene).</div><button class="btn sm" data-act="clear-demo">Borrar ejemplo y empezar</button></div>`;
   const a = backupAge();
@@ -2476,9 +2585,9 @@ function pgInicio(){
   const goalNeg = rateBand().mid <= 0, wr = weeklyRate(ws);
   let h = pageHead('Inicio', longDate(d), `<button class="btn" data-act="morning">${ic('sun','sm')} Tu día</button><a class="btn" href="#cuerpo">${ic('body','sm')} Peso</a><a class="btn" href="#entreno">${ic('act','sm')} Sesión</a><a class="btn pri" href="#dieta">${ic('plus','sm')} Comida</a>`) + banners();
   if(hasData()) h += heroDials(d);
-  { const nz = illHTML(d) + liveNudge() + syncNudges() + speedNudge() + adaptNudge(d) + hitoNudge() + reviewNudge(); if(nz) h += `<div class="nudges">${nz}</div>`; }
+  { const nz = careAlertsHTML(d) + illHTML(d) + liveNudge() + syncNudges() + speedNudge() + adaptNudge(d) + hitoNudge() + reviewNudge(); if(nz) h += `<div class="nudges">${nz}</div>`; }
   if(!hasData()) h += welcome();
-  h += leadHoy(d) + checkBlock(d) + habitsRow(d);
+  h += leadHoy(d) + careStrip(d) + checkBlock(d) + (careOn() ? sxBlock(d) : '') + habitsRow(d);
   const d7 = last ? last.tr - (trendAt(ws, addD(last.d, -7)) ?? last.tr) : null;
   const lw = lastWellDate(d, 2), W = lw ? S.well[lw] : null, rd = readiness(d), lv = readyLevel(rd ? rd.score : null);
   const sl14 = []; for(let i = 13; i >= 0; i--){ const x = S.well[addD(d,-i)]; sl14.push(x && x.sleepMin ? x.sleepMin : 0); }
@@ -2527,7 +2636,7 @@ function leadHoy(d){
       <div class="lead-n kc ${rem < 0 ? 'bad' : ''}">${rem < 0 ? '+' : ''}${fk(Math.abs(rem))}<small>kcal</small></div>
       <div class="lead-bar ${rem < 0 ? 'bad' : ''}"><i style="width:${clamp(pct,0,100)}%"></i></div>
       <div class="lead-s"><b>${fk(tot.kcal)}</b> de ${fk(T.kcal)} kcal<span class="sep">·</span>día ${DAYTYPES[T.type].toLowerCase()}</div>
-      <div style="margin-top:12px;max-width:520px">${mxRow('Proteína', COL.p, tot.p, T.p)}${mxRow('Hidratos', COL.c, tot.c, T.c)}${mxRow('Grasa', COL.f, tot.fat, T.fat)}</div>
+      <div style="margin-top:12px;max-width:520px">${mxRow('Proteína', COL.p, tot.p, T.p)}${mxRow('Hidratos', COL.c, tot.c, T.c)}${mxRow('Grasa', COL.f, tot.fat, T.fat)}${careOn() ? mxRow('Sal', COL.ink3, tot.salt || 0, CARE().saltG) : ''}</div>
       ${nextMealHTML(d)}
     </div>
     ${hoyTrainHTML(d, items, min)}</section>`;
@@ -2557,7 +2666,7 @@ function weekCard(d, nav){
     <div class="wk-leg"><span><i class="cp green"></i>Cumplido</span><span><i class="cp yellow"></i>Parcial</span><span><i class="cp red"></i>Muy distinto o no hecho</span><span><i class="cp extra"></i>Fuera del plan</span><span><span class="pl">1 h 00</span> pendiente</span></div></div>`;
 }
 function welcome(){
-  return `<div class="card wel"><div><h2>Bienvenido a Pulso</h2><p>Registra tu peso, lo que comes y tus sesiones; las gráficas se construyen solas. Empieza por tu perfil para que los objetivos de calorías y macros salgan bien.</p><button class="btn" data-act="load-demo">Ver con datos de ejemplo</button></div>
+  return `<div class="card wel"><div><h2>Bienvenido a Pulso</h2><button class="btn pri" data-act="setup" style="margin:0 8px 10px 0">Configurar mi perfil</button><p>Registra tu peso, lo que comes y tus sesiones; las gráficas se construyen solas. Empieza por tu perfil para que los objetivos de calorías y macros salgan bien.</p><button class="btn" data-act="load-demo">Ver con datos de ejemplo</button></div>
   <div class="steps"><a href="#ajustes">${ic('set')} <span>Perfil y objetivos</span></a><a href="#cuerpo">${ic('body')} <span>Registra tu peso y medidas</span></a><a href="#dieta">${ic('food')} <span>Añade tu primera comida</span></a><a href="#entreno">${ic('act')} <span>Apunta tu sesión de hoy</span></a></div></div>`;
 }
 function weekSportBar(wk){
@@ -3118,18 +3227,19 @@ function pgRecuperacion(){
 }
 function connectHelp(){
   const sy = S.sync || {};
-  return `${syncPanel()}<div class="conn"><div class="conn-c"><div class="conn-h"><span class="conn-logo gm">G</span><div><b>Garmin Connect · automático</b><small>Sueño, VFC, FC reposo, Body Battery, estrés, preparación y tus actividades${sy.garmin ? ' · última importación ' + shortDate(sy.garmin) : ''}</small></div></div>
+  const wt = S.profile.watch || 'garmin';
+  return `${syncPanel()}<div class="conn">${wt === 'coros' ? corosConn() : ''}${wt === 'garmin' ? `<div class="conn-c"><div class="conn-h"><span class="conn-logo gm">G</span><div><b>Garmin Connect · automático</b><small>Sueño, VFC, FC reposo, Body Battery, estrés, preparación y tus actividades${sy.garmin ? ' · última importación ' + shortDate(sy.garmin) : ''}</small></div></div>
       <ol><li>Descarga el script <b>garmin_a_pulso.py</b> (botón de abajo).</li>
       <li>En la terminal, una vez: <code>pip install garminconnect</code></li>
       <li>Ejecuta <code>python garmin_a_pulso.py --instalar</code>. Pide tu login de Garmin (no se guarda la contraseña), descarga 60 días y lo deja programado cada día a las 7:30 y a las 21:30.</li>
       <li>Arriba, <b>Elegir carpeta</b> → la carpeta <b>Pulso</b> de tu carpeta personal. Desde entonces, Pulso trae lo nuevo al abrirse.</li>
-      <li>¿Pulso también en el móvil? Con la sincronización de GitHub activa, ejecuta una vez <code>python garmin_a_pulso.py --github</code> y los datos llegarán a todos tus dispositivos.</li></ol></div>
-    <div class="conn-c"><div class="conn-h"><span class="conn-logo tp">TP</span><div><b>TrainingPeaks · una vez por semana</b><small>Plan del entrenador, sesiones hechas y TSS${sy.tp ? ' · última importación ' + shortDate(sy.tp) : ''}</small></div></div>
+      <li>¿Pulso también en el móvil? Con la sincronización de GitHub activa, ejecuta una vez <code>python garmin_a_pulso.py --github</code> y los datos llegarán a todos tus dispositivos.</li></ol></div>` : ''}
+    ${S.profile.tp !== false ? `<div class="conn-c"><div class="conn-h"><span class="conn-logo tp">TP</span><div><b>TrainingPeaks · una vez por semana</b><small>Plan del entrenador, sesiones hechas y TSS${sy.tp ? ' · última importación ' + shortDate(sy.tp) : ''}</small></div></div>
       <ol><li>En TrainingPeaks web: tu nombre (arriba a la derecha) → <b>Settings</b> → <b>Export Data</b>.</li>
       <li><b>Workout Summary</b>: fecha inicial hace unas semanas y fecha final <b>3–4 semanas por delante</b>, para traer lo que te ha planificado tu entrenador.</li>
       <li>Guarda el CSV en tu carpeta <b>Pulso</b> (o arrástralo a esta ventana). Opcional: <b>Custom Metrics</b>.</li>
-      <li>Pulso te avisa cuando el plan esté a punto de acabarse. Reimportar no duplica nada, tampoco las sesiones que ya llegaron desde Garmin.</li></ol></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" data-act="dl-garmin">${ic('down','sm')} Descargar script de Garmin</button><button class="btn" data-act="import">${ic('up','sm')} Importar archivos</button></div>`;
+      <li>Pulso te avisa cuando el plan esté a punto de acabarse. Reimportar no duplica nada, tampoco las sesiones que ya llegaron desde tu reloj.</li></ol></div>` : ''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${wt === 'coros' ? `<button class="btn" data-act="dl-coros">${ic('down','sm')} Descargar script de COROS</button>` : wt === 'garmin' ? `<button class="btn" data-act="dl-garmin">${ic('down','sm')} Descargar script de Garmin</button>` : ''}<button class="btn" data-act="import">${ic('up','sm')} Importar archivos</button></div>`;
 }
 
 /* =====================================================================
@@ -3140,7 +3250,7 @@ const RATES = [-1.2,-1.1,-1,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.25,-0.2,-0.1,0
 function pgAjustes(){
   const P = S.profile;
   const fld = (k, lab, attrs='', val=P[k], tip='') => `<div class="fld"><label>${lab}${tip ? ' ' + info(tip) : ''}</label><input class="inp" ${attrs} value="${esc(val ?? '')}" data-ch="prof" data-k="${k}"></div>`;
-  let h = pageHead('Ajustes', 'Perfil, objetivos y datos', `<button class="btn" data-act="guide">${ic('book','sm')} Guía rápida</button>`) + aiSlot('settings') + lookCard();
+  let h = pageHead('Ajustes', 'Perfil, objetivos y datos', `<button class="btn" data-act="setup">${ic('target','sm')} Asistente</button><button class="btn" data-act="guide">${ic('book','sm')} Guía rápida</button>`) + aiSlot('settings') + lookCard();
   h += `<div class="grid g-1-1"><div class="card"><h2><span class="h2l">Perfil</span></h2><div class="fgrid">
       <div class="fld"><label>Sexo</label><select class="inp" data-ch="prof" data-k="sex"><option value="H" ${P.sex==='H'?'selected':''}>Hombre</option><option value="M" ${P.sex==='M'?'selected':''}>Mujer</option></select></div>
       ${fld('age','Edad','type="number" min="10" max="99"')}${fld('height','Altura (cm)','type="number" min="100" max="250"')}
@@ -3163,6 +3273,7 @@ function pgAjustes(){
       </div>` : ''}
       ${P.perio && P.mode !== 'manual' ? '' : `<label class="switch" style="margin-top:16px"><input type="checkbox" data-ch="prof-train" ${P.addTraining?'checked':''}> Sumar al objetivo las kcal de las sesiones del día ${info('Si lo activas, baja el nivel de actividad a «Ligera» o «Sedentaria» para no contar el entreno dos veces.')}</label>`}</div></div>`;
   const tf = (k, lab, val, tip) => `<div class="fld"><label>${lab}${tip ? ' ' + info(tip) : ''}</label><input class="inp" type="time" value="${esc(val || '')}" data-ch="prof" data-k="${k}" data-t="1"></div>`;
+  h += `<div class="grid g-1-1 sec">${sportsCard()}${careSettingsCard()}</div>`;
   h += `<div class="card sec" id="rutina"><h2><span class="h2l">Tu rutina ${info('Sirve para repartir los hidratos por comida según la hora de tus entrenos y para calcular a qué hora acostarte. Si una sesión trae la hora de Garmin, se usa esa.')}</span></h2>
     <div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
       ${tf('wake', 'Te levantas (lun–vie)', P.wake)}${tf('wakeWe', 'Te levantas (fin de semana)', P.wakeWe, 'Déjalo vacío y se usará tu hora habitual según Garmin.')}
@@ -3178,7 +3289,8 @@ function pgAjustes(){
       ${['nat', 'bic', 'car'].filter(x => !P.raceKind || (RACE_KINDS[P.raceKind] || {seg:{}}).seg[x] != null).map(x => `<div class="fld"><label>${SPORTS[x].n} (min)</label><input class="inp" type="number" min="0" value="${(P.raceSeg || {})[x] || ''}" placeholder="${((RACE_KINDS[P.raceKind] || {seg:{}}).seg[x]) || ''}" data-ch="prof" data-k="raceSeg.${x}"></div>`).join('')}</div></div>`;
   h += `<div class="card sec"><h2><span class="h2l">Lo que sale de tu perfil ${info('Metabolismo basal con la fórmula de Mifflin-St Jeor y el peso de tu tendencia actual. Son puntos de partida: ajústalos según cómo evolucione tu tendencia de peso en 2–3 semanas.')}</span></h2><div id="calc"></div></div>`;
   h += `<div class="card sec" id="sincro"><h2><span class="h2l">Sincronizar móvil y ordenador</span></h2>${ghPanel()}</div>`;
-  h += `<div class="card sec" id="conexiones"><h2><span class="h2l">Conexiones · TrainingPeaks y Garmin</span></h2>${connectHelp()}</div>`;
+  h += `<div class="card sec" id="conexiones"><h2><span class="h2l">Conexiones</span></h2>${connectHelp()}</div>`;
+  h += `<div class="sec">${profilesCard()}</div>`;
   h += `<div class="grid g-1-1"><div class="card"><h2><span class="h2l">Tus datos</span></h2>
       <p class="ink2" style="margin-top:0;max-width:60ch">${GH ? 'Tus datos se guardan en este dispositivo y en tu repositorio privado de GitHub. Una copia en archivo sigue siendo útil de vez en cuando.' : 'Todo se guarda en este navegador, en este equipo. Para pasarlo a otro dispositivo o no perderlo si borras el historial, exporta una copia y vuelve a importarla donde quieras, o activa la sincronización de arriba.'}</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="export">${ic('down','sm')} Exportar copia (.json)</button><button class="btn" data-act="import">${ic('up','sm')} Importar copia o archivos</button><button class="btn" data-act="export-foods">${ic('db','sm')} Base de alimentos (.json)</button></div>
@@ -3539,7 +3651,7 @@ function pgSemana(){
       ${row(dietOk, 'Dieta', R.avgK != null ? `${R.logged} de ${R.past.length} días · media ${fk(R.avgK)} de ${fk(R.avgT)} kcal` : 'Sin días registrados')}
       ${row(R.avgP == null ? null : R.avgP >= R.avgPT * 0.95, 'Proteína', R.avgP != null ? `media ${fk(R.avgP)} de ${fk(R.avgPT)} g` : '—')}
       ${row(R.comp == null ? null : R.comp >= 80 && R.comp <= 120, 'Entreno', R.pMin || R.dMin ? `${fmtMin(R.dMin)} de ${fmtMin(R.pMin)} plan · ${R.nDone} sesiones · ${fk(R.tss)} TSS` : 'Sin sesiones')}
-      ${row(R.sleep == null ? null : R.sleep >= S.profile.sleepH * 60 - 20, 'Sueño', R.sleep != null ? `media ${fmtMin(R.sleep)}${R.hrv != null ? ' · VFC ' + fk(R.hrv) + ' ms' : ''}` : 'Sin datos de Garmin')}
+      ${row(R.sleep == null ? null : R.sleep >= S.profile.sleepH * 60 - 20, 'Sueño', R.sleep != null ? `media ${fmtMin(R.sleep)}${R.hrv != null ? ' · VFC ' + fk(R.hrv) + ' ms' : ''}` : noWatch())}
     </div></section>`;
   const days = Array.from({length:7}, (_, i) => addD(ws, i));
   const cell = (d, fn) => d > t ? '<td class="num muted">·</td>' : fn(d);
@@ -4071,9 +4183,9 @@ function exportMenuJSON(){
    Necesita Chrome o Edge en el ordenador (File System Access API).
    ===================================================================== */
 const FS_OK = typeof window.showDirectoryPicker === 'function';
-const SYNC_RX = /^(garmin-pulso\.json|pulso-menu[^/]*\.json|[^/]+\.csv|[^/]+\.zip|[^/]+\.fit)$/i;
+const SYNC_RX = /^(garmin-pulso\.json|coros-pulso\.json|pulso-menu[^/]*\.json|[^/]+\.csv|[^/]+\.zip|[^/]+\.fit)$/i;
 let DIR = null, DIR_ST = 'none', SYNCING = false, IDB_DB = null;
-function idb(){ return new Promise((ok, ko) => { if(IDB_DB) return ok(IDB_DB); const r = indexedDB.open('pulso', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(IDB_DB = r.result); r.onerror = () => ko(r.error); }); }
+function idb(){ return new Promise((ok, ko) => { if(IDB_DB) return ok(IDB_DB); const r = indexedDB.open('pulso' + NS, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(IDB_DB = r.result); r.onerror = () => ko(r.error); }); }
 async function kvGet(k){ const db = await idb(); return new Promise((ok, ko) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); }); }
 async function kvSet(k, v){ const db = await idb(); return new Promise((ok, ko) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(); t.onerror = () => ko(t.error); }); }
 const agoTxt = iso => { if(!iso) return 'nunca'; const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? 'ahora mismo' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' d'; };
@@ -4151,7 +4263,7 @@ function syncPanel(){
    entrada/ recibe lo que sube el script de Garmin (y TrainingPeaks, menús).
    ===================================================================== */
 const GH_API = 'https://api.github.com';
-const GHK = {cfg:'pulso.gh', mt:'pulso.gh.mt', sha:'pulso.gh.sha', dirty:'pulso.gh.dirty'};
+const GHK = {cfg:'pulso.gh' + NS, mt:'pulso.gh.mt' + NS, sha:'pulso.gh.sha' + NS, dirty:'pulso.gh.dirty' + NS};
 const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } };
 const lsSet = (k, v) => { try{ v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 let GH = lsGet(GHK.cfg, null), MT = lsGet(GHK.mt, {}), RSHA = lsGet(GHK.sha, {}), DIRTY = new Set(lsGet(GHK.dirty, [])), SNAP = null;
@@ -4632,9 +4744,9 @@ function openMorning(d = todayISO()){
 }
 function maybeMorning(){
   const t = todayISO(), hr = new Date().getHours(); if(S.profile.morning === 0 || S.demo || MODAL || hr < 4 || hr >= 13) return;
-  let last = null; try{ last = localStorage.getItem('pulso.morning'); }catch(e){} if(last === t) return;
+  let last = null; try{ last = localStorage.getItem('pulso.morning' + NS); }catch(e){} if(last === t) return;
   if(!((S.well[t] && Object.keys(S.well[t]).length) || planOn(t).length)) return;
-  try{ localStorage.setItem('pulso.morning', t); }catch(e){}
+  try{ localStorage.setItem('pulso.morning' + NS, t); }catch(e){}
   openMorning(t);
 }
 
@@ -5022,7 +5134,7 @@ function openWoDetail(id){
   const pm = pmc(w.date, 2), pb = pm.length > 1 ? pm[0] : null, pa = pm[pm.length - 1], wk = weekStats(w.date), F = fuelPlan(w);
   const entC = dayItems(w.date).filter(i => i.m === 'ent').reduce((a, i) => a + nut(FOOD_MAP.get(i.f), i.g).c, 0);
   const sec = (t, body, extra) => body ? `<div class="wdd-s"><div class="sub-h">${t}${extra || ''}</div>${body}</div>` : '';
-  const src = w.src === 'tp' ? 'TrainingPeaks' : w.src === 'garmin' ? 'Garmin' : 'Registrada a mano';
+  const src = w.src === 'tp' ? 'TrainingPeaks' : w.src === 'garmin' ? 'Garmin' : w.src === 'coros' ? 'COROS' : 'Registrada a mano';
   let h = `<div class="wdd"><div class="wdd-h"><span class="sic" style="color:${sp.hex}">${ic(sp.icon, 'lg')}</span><div><b>${esc(w.title || sp.n)}</b><small>${cap(pISO(w.date).toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long', year:'numeric'}))}${w.time ? ' · ' + w.time : ''} · ${src}${gid && w.src !== 'garmin' ? ' + Garmin' : ''}</small></div></div>
     <div class="lks">${K.join('')}</div>`;
   h += `<div id="wdd-streams">${gid ? '<div class="muted" style="font-size:13px;padding:6px 0">Cargando gráficas y vueltas…</div>' : ''}</div>`;
@@ -5068,9 +5180,9 @@ function heroDials(d){
   const lw = lastWellDate(d, 1), W = lw ? S.well[lw] : null, need = sleepNeed(addD(d, -1)).need, sl = W && W.sleepMin ? W.sleepMin : null;
   const hi = lr ? lr.hi : Math.max(planned, 1);
   return `<section class="dials">
-    ${dial({href:'#recuperacion', pct: rd ? rd.score : 0, color: RING_C[lv.c] || RING_C[''], val: rd ? rd.score : '—', unit: rd ? '%' : '', label:'Recuperación', sub: rd ? lv.t : 'Sin datos de Garmin'})}
+    ${dial({href:'#recuperacion', pct: rd ? rd.score : 0, color: RING_C[lv.c] || RING_C[''], val: rd ? rd.score : '—', unit: rd ? '%' : '', label:'Recuperación', sub: rd ? lv.t : noWatch()})}
     ${dial({href:'#entreno', pct: done / hi * 100, ghost: (done + planned) / hi * 100, color:'#2f8fff', val: done, unit:'TSS', label:'Carga de hoy', sub: lr ? `Recomendado ${lr.lo}–${lr.hi}${planned ? ` · plan ~${planned}` : ''}` : planned ? `Plan ~${planned} TSS` : 'Descanso'})}
-    ${dial({href:'#recuperacion', pct: sl ? sl / need * 100 : 0, color:'#8b93ff', val: sl ? fmtHM(sl) : '—', unit: sl ? 'h' : '', label:'Sueño', sub: sl ? `${Math.round(sl / need * 100)} % de ${fmtMin(need)}` : 'Sin datos de Garmin'})}
+    ${dial({href:'#recuperacion', pct: sl ? sl / need * 100 : 0, color:'#8b93ff', val: sl ? fmtHM(sl) : '—', unit: sl ? 'h' : '', label:'Sueño', sub: sl ? `${Math.round(sl / need * 100)} % de ${fmtMin(need)}` : noWatch()})}
   </section>`;
 }
 
@@ -5078,7 +5190,7 @@ function heroDials(d){
    v12 · APARIENCIA: modo claro / oscuro (navy) / negro y color de acento
    Se guarda por dispositivo (localStorage 'pulso.look'), no se sincroniza.
    ===================================================================== */
-const LOOK_K = 'pulso.look';
+const LOOK_K = 'pulso.look' + NS;
 const THEMES = {
   auto:  {n:'Automático', d:'Sigue el modo de tu dispositivo'},
   light: {n:'Claro',  meta:'#f3f5f9', col:{ink:'#0e1525', ink2:'#4b5567', ink3:'#8a93a3', slate:'#a3aec0', track:'#e4e8ef', surf:'#ffffff', good:'#0fa765', warn:'#d99a00', serious:'#e2622a', bad:'#e0354b'}},
@@ -5703,7 +5815,7 @@ function shopAgg(ws, from){
     }); }
   return [...agg.values()];
 }
-const SHOP_K = 'pulso.shop';
+const SHOP_K = 'pulso.shop' + NS;
 const shopGet = ws => { try{ return (JSON.parse(localStorage.getItem(SHOP_K) || '{}') || {})[ws] || {}; }catch(e){ return {}; } };
 function shopSet(ws, id, v){ try{ const o = JSON.parse(localStorage.getItem(SHOP_K) || '{}') || {}; const w = o[ws] ||= {}; if(v) w[id] = 1; else delete w[id];
   for(const k of Object.keys(o)) if(k < addD(weekStart(todayISO()), -28)) delete o[k]; localStorage.setItem(SHOP_K, JSON.stringify(o)); }catch(e){} }
@@ -6059,7 +6171,7 @@ function speedNudge(){
 const SP_TABS = [['all', 'General', 'home'], ['cal', 'Calendario', 'calendar'], ['car', 'Carrera', 'run'], ['bic', 'Bici', 'bike'], ['nat', 'Natación', 'swim'], ['fue', 'Gimnasio', 'dumbbell']];
 function spTabs(){
   const t = UI.trTab || 'all';
-  return `<div class="sp-tabs" role="tablist">${SP_TABS.map(([k, n, icn]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? 'on' : ''}" data-act="tr-tab" data-v="${k}" ${SPORTS[k] ? `style="--c:${SPORTS[k].hex}"` : ''}>${ic(icn, 'sm')}<span>${n}</span></button>`).join('')}</div>`;
+  return `<div class="sp-tabs" role="tablist">${SP_TABS.filter(([k]) => !SPORTS[k] || mySports().includes(k)).map(([k, n, icn]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? 'on' : ''}" data-act="tr-tab" data-v="${k}" ${SPORTS[k] ? `style="--c:${SPORTS[k].hex}"` : ''}>${ic(icn, 'sm')}<span>${n}</span></button>`).join('')}</div>`;
 }
 const tonnage = w => (w.ex || []).reduce((a, e) => a + (pn(e.sets) || 1) * (pn(e.reps) || 0) * (pn(e.kg) || 0), 0);
 const setsOf = w => (w.ex || []).reduce((a, e) => a + (pn(e.sets) || 1), 0);
@@ -6098,14 +6210,15 @@ function gymHistory(){
 }
 function nextLoad(H){
   const ss = H.ss, L = ss[ss.length - 1], P = ss[ss.length - 2], t = norm(H.n);
-  const inc = /sentadilla|peso muerto|prensa|hip thrust/.test(t) ? 5 : /mancuerna|lateral|curl|tr[ií]ceps|face|elevaci/.test(t) ? 2 : 2.5;
+  const inc0 = /sentadilla|peso muerto|prensa|hip thrust/.test(t) ? 5 : /mancuerna|lateral|curl|tr[ií]ceps|face|elevaci/.test(t) ? 2 : 2.5;
+  const armK = careOn() && !!CARE().arm && !/sentadilla|peso muerto|prensa|hip thrust|zancada|b[uú]lgara|femoral|cu[aá]driceps|gemelo|puente|gl[uú]teo|abductor|aductor|step|plancha|abdominal|crunch/.test(t), inc = armK ? Math.min(inc0, 1) : inc0;
   if(!L.kg && /plancha|isom|hollow|wall sit|sentadilla isom|puente|bird|dead bug|pallof/.test(t)) return {t:`${L.sets}×${L.reps + 5} s`, why:'Isométrico: suma 5 segundos o pasa a una variante más difícil.', c:'up'};
   if(!L.kg) return {t:`${L.sets}×${L.reps + 1} (una rep más)`, why:'Sin peso: progresa en repeticiones.', c:'up'};
   const stall = ss.length >= 3 && ss.slice(-3).every(x => x.kg === L.kg && x.reps <= ss[ss.length - 3].reps);
   if(stall) return {t:`${L.sets + 1}×${L.reps} a ${fmt(L.kg, 1)} kg`, why:'Tres sesiones igual: suma una serie o haz una semana de descarga.', c:'warn'};
   if(!P) return {t:`${L.sets}×${L.reps + 1} a ${fmt(L.kg, 1)} kg`, why:'Repite el peso y busca una rep más.', c:'same'};
   if(L.kg > P.kg) return {t:`${L.sets}×${L.reps + 1} a ${fmt(L.kg, 1)} kg`, why:'Acabas de subir de peso: consolida con una rep más.', c:'same'};
-  if(L.kg === P.kg && L.reps >= P.reps) return {t:`${L.sets}×${L.reps} a ${fmt(L.kg + inc, 1)} kg`, why:`Hiciste las mismas reps o más: sube ${fmt(inc, 1)} kg.`, c:'up'};
+  if(L.kg === P.kg && L.reps >= P.reps) return {t:`${L.sets}×${L.reps} a ${fmt(L.kg + inc, 1)} kg`, why:`Hiciste las mismas reps o más: sube ${fmt(inc, 1)} kg${armK ? ' (brazo del lado operado: subidas pequeñas y fíjate en cómo responde)' : ''}.`, c:'up'};
   if(L.kg === P.kg) return {t:`${L.sets}×${P.reps} a ${fmt(L.kg, 1)} kg`, why:'Te costó más que la vez anterior: repite el peso.', c:'same'};
   return {t:`${L.sets}×${L.reps} a ${fmt(P.kg, 1)} kg`, why:'Bajaste de peso la última vez: vuelve al anterior si te ves bien.', c:'same'};
 }
@@ -6760,7 +6873,7 @@ function gymPlanCard(d){
 }
 
 /* ---- modo en vivo ---- */
-const LIVE_K = 'pulso.live';
+const LIVE_K = 'pulso.live' + NS;
 let LIVE = null, LIVE_T = null, AC = null;
 function liveGet(){ try{ return JSON.parse(localStorage.getItem(LIVE_K) || 'null'); }catch(e){ return null; } }
 function livePut(){ try{ if(LIVE) localStorage.setItem(LIVE_K, JSON.stringify(LIVE)); else localStorage.removeItem(LIVE_K); }catch(e){} }
@@ -7091,7 +7204,7 @@ function hyBuild(H, ws, W){
       keep.forEach(e => e.sets = Math.max(2, Math.min(4, Math.round(Math.max(realNeed, keep.length * 2) / keep.length)))); }
     // semana del bloque
     sessions.forEach(s => s.ex.forEach(e => { const isoK = e.k === 'I' || e.k === 'S';
-      e.rir = deload ? 4 : (isoK ? HB_RIRI : HB_RIR)[wk];
+      e.rir = deload ? 4 : (isoK ? HB_RIRI : HB_RIR)[wk]; if(careOn()) e.rir = Math.max(e.rir, 2);
       if(deload) e.sets = Math.max(1, Math.ceil(e.sets / 2)); else if(wk === 0) e.sets = Math.max(2, e.sets - 1); else if(wk === 3 && TG.pri.has(e.m) && !isoK) e.sets = Math.min(5, e.sets + 1); }));
   }
   // tiempo por sesión: recorta lo menos prioritario si no cabe
@@ -7335,7 +7448,7 @@ const ACT = {
   'hy-pri': el => { if(!HYS) return; const v = el.dataset.v, i = HYS.pri.indexOf(v); if(i >= 0) HYS.pri.splice(i, 1); else HYS.pri.push(v); hySetupRefresh(); },
   'hy-save': () => hySave(),
   'hy-wk': el => { const base = weekStart(todayISO()), cur = HY_WS || base, nx = addD(cur, 7 * +el.dataset.v); if(Math.abs(diffD(base, nx)) > 35) return; HY_WS = nx === base ? null : nx; render(); },
-  'tr-tab': el => { UI.trTab = el.dataset.v; UI.sessLimit = 8; if(SPORTS[el.dataset.v]) UI.sport = el.dataset.v; else UI.sport = 'all'; try{ sessionStorage.setItem('pulso.trTab', UI.trTab); }catch(e){} render(); window.scrollTo({top:0}); },
+  'tr-tab': el => { UI.trTab = el.dataset.v; UI.sessLimit = 8; if(SPORTS[el.dataset.v]) UI.sport = el.dataset.v; else UI.sport = 'all'; try{ sessionStorage.setItem('pulso.trTab' + NS, UI.trTab); }catch(e){} render(); window.scrollTo({top:0}); },
   'wo-sport': el => { WO.sport = el.dataset.v; $$('#wo-sp button').forEach(b => { const on = b.dataset.v === WO.sport; b.classList.toggle('on', on); b.style.color = on ? SPORTS[b.dataset.v].hex : ''; });
     $('#wo-dist-l').textContent = 'Distancia (' + (WO.sport === 'nat' ? 'm' : 'km') + ')'; if(WO.sport === 'fue' && !WO.ex.length) WO.ex.push({n:'', sets:'', reps:'', kg:''}); woEx(); woEst(); },
   'wo-exadd': () => { WO.ex.push({n:'', sets:'', reps:'', kg:''}); woEx(); },
@@ -7345,6 +7458,7 @@ const ACT = {
   'export': () => exportJSON(),
   'import': () => $('#file-import').click(),
   'export-foods': () => exportFoodsJSON(),
+  'dl-coros': () => { download(new Blob([COROS_PY], {type:'text/x-python'}), 'coros_a_pulso.py'); toast(ic('check','sm') + ' Script descargado: coros_a_pulso.py'); },
   'dl-garmin': () => { download(new Blob([GARMIN_PY], {type:'text/x-python'}), 'garmin_a_pulso.py'); toast(ic('check','sm') + ' Script descargado: garmin_a_pulso.py'); },
   'goto-day': el => { CUR = el.dataset.d; if(location.hash !== '#dieta') location.hash = '#dieta'; else render(); },
   'goto-connect': (el, e) => { e.preventDefault(); if(location.hash !== '#ajustes'){ location.hash = '#ajustes'; } setTimeout(() => { const c = $('#conexiones'); if(c) c.scrollIntoView({behavior:'smooth'}); }, 60); },
@@ -7464,7 +7578,7 @@ const ACT = {
     const fb = () => { ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){ toast('Selecciona el texto y cópialo'); } };
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb(); },
   'guide': () => guide(0), 'g-next': () => guide(GS + 1), 'g-prev': () => guide(GS - 1), 'g-done': () => closeModal(),
-  'clear-demo': () => askConfirm('Se borran los datos de ejemplo. Tu perfil, tus alimentos y tus recetas se mantienen.', 'Borrar ejemplo', () => clearData(true), false),
+  'clear-demo': () => askConfirm('Se borran los datos de ejemplo. Tus alimentos y tus recetas se mantienen, y a continuación configuras tu perfil.', 'Borrar ejemplo', () => { clearData(true); setTimeout(() => openSetup(true), 250); }, false),
   'wipe': () => askConfirm('Se borra <b>todo</b>: perfil, diario, cuerpo, sesiones, alimentos y recetas' + (GH ? ', aquí y en tus otros dispositivos sincronizados' : ' de este navegador') + '. No se puede deshacer.', 'Borrar todo', () => clearData(false)),
 };
 let TX_T = null;
@@ -7538,15 +7652,554 @@ document.addEventListener('dragover', e => { if([...(e.dataTransfer?.types||[])]
 document.addEventListener('drop', e => { if(!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); DRAG = 0; $('#drop').classList.remove('on'); smartImport([...e.dataTransfer.files]); });
 
 /* =====================================================================
+   v30 · CUIDADO EN TRATAMIENTO (opcional: Ajustes → Tratamiento)
+   Medicación con próximas dosis y día del ciclo, citas, síntomas diarios,
+   retención de líquidos (peso de la mañana, perímetros, sal y agua),
+   semáforo de entreno, objetivos semanales de las guías de ejercicio en
+   cáncer (ACSM 2019) e informe para la consulta.
+   No diagnostica ni sustituye al equipo médico: solo ordena los datos y
+   recuerda cuándo conviene avisarles.
+   ===================================================================== */
+const careOn = () => !!(S.profile.care && S.profile.care.on);
+const CARE = () => S.profile.care || (S.profile.care = DEF_CARE());
+const MED_K = {oral:'Pastilla', sc:'Pinchazo subcutáneo', im:'Inyección intramuscular', iv:'Infusión', otro:'Otro'};
+const MED_G = {
+  ai:{n:'Inhibidor de la aromatasa', fx:'Puede dar dolor articular, sofocos, retención de líquidos y pérdida de masa ósea. El ejercicio, sobre todo la fuerza, ayuda con las articulaciones y el hueso.', bone:1},
+  tam:{n:'Hormonoterapia', fx:'Puede dar sofocos. Si notas una pierna hinchada, roja y dolorida, o falta de aire de repente, llama a tu equipo.'},
+  her2:{n:'Terapia anti-HER2', fx:'Tu equipo vigila el corazón con ecocardiogramas. Avísales si notas falta de aire nueva, los tobillos más hinchados, palpitaciones o subes de peso de golpe.', heart:1},
+  ofs:{n:'Supresión ovárica', fx:'Puede dar sofocos, retención de líquidos y pérdida de masa ósea.', bone:1},
+  bone:{n:'Protector óseo', fx:'Pregunta a tu equipo por el calcio y la vitamina D, y cuéntale al dentista que lo usas.'}
+};
+const MED_PRE = [
+  ['Letrozol', 'oral', 1, 'ai'], ['Anastrozol', 'oral', 1, 'ai'], ['Exemestano', 'oral', 1, 'ai'], ['Tamoxifeno', 'oral', 1, 'tam'],
+  ['Trastuzumab', 'sc', 21, 'her2'], ['Pertuzumab + trastuzumab', 'sc', 21, 'her2'],
+  ['Goserelina (Zoladex)', 'sc', 28, 'ofs'], ['Leuprorelina', 'sc', 28, 'ofs'], ['Triptorelina', 'im', 28, 'ofs'],
+  ['Denosumab', 'sc', 182, 'bone'], ['Ácido zoledrónico', 'iv', 182, 'bone']
+];
+const medPre = n => { const t = norm(n || ''); return MED_PRE.find(p => { const a = norm(p[0]); return t && (t === a || t.includes(a.split(' ')[0]) || a.includes(t)); }) || null; };
+const medG = m => MED_G[m.g] || null;
+const APPT_T = ['Consulta de oncología', 'Ecocardiograma', 'Analítica', 'Densitometría', 'Mamografía o ecografía', 'Fisioterapia', 'Nutrición', 'Psicología', 'Otra'];
+const SX = [['art', 'Dolor articular o muscular'], ['hot', 'Sofocos'], ['sw', 'Hinchazón'], ['nau', 'Náuseas']];
+const SXL = ['No', 'Leve', 'Media', 'Fuerte'];
+const SW_AT = [['pi', 'Tobillos o piernas'], ['br', 'Manos o brazos'], ['ca', 'Cara o tripa']];
+const FLAGS = [
+  ['air', 'Falta de aire nueva o peor', 'call'], ['chest', 'Dolor u opresión en el pecho', 'urg'], ['palp', 'Palpitaciones o latido irregular', 'call'],
+  ['fever', 'Fiebre de 38 °C o más', 'call'], ['arm', 'Un brazo más hinchado o pesado', 'call'], ['leg', 'Una pierna hinchada, roja o dolorida', 'call'], ['dizzy', 'Mareo fuerte o desmayo', 'call']
+];
+const nowHM = () => { const n = new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); };
+
+/* ---------- medicación ---------- */
+let DX = {v:-1, m:new Map()};
+function doseIdx(){
+  if(DX.v === VER) return DX.m;
+  const m = new Map();
+  for(const [x, c] of Object.entries(S.check)) if(c && c.dose && typeof c.dose === 'object') for(const id of Object.keys(c.dose)){ if(!m.has(id)) m.set(id, []); m.get(id).push(x); }
+  m.forEach(a => a.sort()); DX = {v:VER, m}; return m;
+}
+const tookOn = (m, d) => !!(S.check[d] && S.check[d].dose && S.check[d].dose[m.id]);
+function medLast(m, d){
+  const a = doseIdx().get(m.id) || []; let r = null;
+  for(const x of a){ if(x <= d) r = x; else break; }
+  if(m.start && m.start <= d && (!r || r < m.start)) r = m.start;
+  return r;
+}
+function medNext(m, d){
+  const ev = Math.max(1, +m.every || 1);
+  if(ev === 1) return tookOn(m, d) ? addD(d, 1) : d;
+  const l = medLast(m, addD(d, -1));
+  if(tookOn(m, d)) return addD(d, ev);
+  if(!l) return m.start && m.start >= d ? m.start : null;
+  return addD(l, ev);
+}
+function medState(m, d){
+  const ev = Math.max(1, +m.every || 1), took = tookOn(m, d);
+  if(ev === 1) return {took, due: !took, days:0, next: took ? addD(d, 1) : d};
+  const nx = medNext(m, d), days = nx ? diffD(d, nx) : null, last = took ? d : medLast(m, d);
+  const cyc = last && diffD(last, d) < ev ? diffD(last, d) + 1 : null;
+  return {took, next:nx, days, due: days != null && days <= 0 && !took, late: days != null && days < 0, cyc, ev, last};
+}
+function adherence(m, d, n = 30){
+  const from = [m.added, addD(d, -(n - 1))].filter(Boolean).sort().pop();
+  const tot = diffD(from, d) + 1; if(tot < 3) return null;
+  let ok = 0; for(let i = 0; i < tot; i++) if(tookOn(m, addD(from, i))) ok++;
+  return {pct: Math.round(ok / tot * 100), ok, tot};
+}
+const careMeds = () => CARE().meds || [];
+const cycMed = () => careMeds().filter(m => +m.every > 1 && +m.every <= 42).sort((a, b) => a.every - b.every)[0] || null;
+const heartWatch = () => careMeds().some(m => (medG(m) || {}).heart);
+function dueText(st){
+  if(st.took) return '<span class="good">' + ic('check', 'sm') + ' Hecho hoy</span>';
+  if(st.days == null) return '<span class="muted">Sin fecha</span>';
+  if(st.days === 0) return '<b class="warn">Hoy</b>';
+  if(st.days < 0) return `<b class="bad">Pendiente desde hace ${-st.days} ${st.days === -1 ? 'día' : 'días'}</b>`;
+  if(st.days === 1) return 'Mañana';
+  return `En ${st.days} días <span class="muted">· ${shortDate(st.next)}</span>`;
+}
+
+/* ---------- síntomas y señales ---------- */
+const ckOf = d => S.check[d] || {};
+const sxOf = (d, k) => { const c = ckOf(d); return c.sx && c.sx[k] != null ? c.sx[k] : null; };
+function sxAvg(k, d, n){ const v = []; for(let i = 0; i < n; i++){ const x = sxOf(addD(d, -i), k); if(x != null) v.push(x); } return v.length ? {a:avgOf(v), n:v.length} : null; }
+function wAt(d, back){ // pesada más reciente entre d-back y d
+  for(let i = 0; i <= back; i++){ const x = addD(d, -i); if(S.body[x] && S.body[x].w) return {d:x, w:S.body[x].w}; } return null;
+}
+function weightJump(d){
+  const L = wAt(d, 1); if(!L) return null;
+  const minIn = (a, b) => { let m = null; for(let i = a; i <= b; i++){ const x = addD(L.d, -i); if(S.body[x] && S.body[x].w && (m == null || S.body[x].w < m)) m = S.body[x].w; } return m; };
+  const m2 = minIn(1, 2), m7 = minIn(1, 7), g2 = m2 != null ? L.w - m2 : null, g7 = m7 != null ? L.w - m7 : null;
+  if(g2 != null && g2 >= 1.5) return {g:g2, days:2, d:L.d, w:L.w};
+  if(g7 != null && g7 >= 2) return {g:g7, days:7, d:L.d, w:L.w};
+  return null;
+}
+const ARM_K = {izq:['armL', 'armR'], der:['armR', 'armL']};
+function armChange(d){
+  const k = ARM_K[CARE().arm]; if(!k) return null;
+  const ds = Object.keys(S.body).filter(x => x <= d && S.body[x][k[0]] && S.body[x][k[1]]).sort(); if(ds.length < 2) return null;
+  const f = S.body[ds[0]], l = S.body[ds[ds.length - 1]], diff0 = f[k[0]] - f[k[1]], diff1 = l[k[0]] - l[k[1]];
+  return {grow: diff1 - diff0, last: ds[ds.length - 1], first: ds[0], cm: l[k[0]]};
+}
+function careAlerts(d = todayISO()){
+  if(!careOn()) return [];
+  const out = [], c = ckOf(d), fl = Array.isArray(c.fl) ? c.fl : [], P = CARE();
+  const tel = P.phone ? ` <a href="tel:${esc(P.phone.replace(/[^\d+]/g, ''))}">${esc(P.phone)}</a>` : '';
+  if(fl.includes('chest')) out.push({lvl:'urg', t:'Dolor u opresión en el pecho', b:'Si es intenso, no se pasa en unos minutos o viene con falta de aire, sudor o mareo, <b>llama al 112</b>. Si es leve, avisa hoy a tu equipo.' + tel});
+  const call = fl.filter(k => k !== 'chest').map(k => FLAGS.find(f => f[0] === k)).filter(Boolean);
+  if(call.length) out.push({lvl:'call', t:'Llama hoy a tu equipo', b:`Has marcado: ${call.map(f => f[1].toLowerCase()).join(', ')}. Es mejor que lo valoren ellos; no entrenes hasta hablarlo.` + tel});
+  const J = weightJump(d);
+  if(J) out.push({lvl: heartWatch() || fl.includes('air') ? 'call' : 'warn', t:`Has subido ${fmt(J.g, 1)} kg en ${J.days === 2 ? '1–2 días' : 'una semana'}`,
+    b:'Puede ser solo líquido, pero ' + (heartWatch() ? 'con tu tratamiento tu equipo quiere saberlo. ' : 'conviene comentarlo. ') + 'Si además notas falta de aire, los tobillos más hinchados o palpitaciones, llámales hoy.' + tel});
+  const sw = sxOf(d, 'sw'), sw14 = sxAvg('sw', addD(d, -1), 14);
+  if(sw != null && sw >= 2 && sw14 && sw14.n >= 4 && sw - sw14.a >= 1) out.push({lvl:'warn', t:'Más hinchazón de lo habitual', b:`Hoy ${SXL[sw].toLowerCase()}; tu media de las dos últimas semanas es ${fmt(sw14.a, 1)} de 3. Muévete un poco, piernas en alto y vigila el peso de mañana. Si viene con falta de aire o subida de peso, llama a tu equipo.`});
+  const A = armChange(d);
+  if(A && A.grow >= 2 && diffD(A.last, d) <= 14) out.push({lvl:'warn', t:'El brazo del lado operado ha aumentado', b:`La diferencia con el otro brazo ha crecido ${fmt(A.grow, 1)} cm desde el ${shortDate(A.first)}. Coméntalo con tu equipo o tu fisioterapeuta: cuanto antes se trata la hinchazón del brazo, mejor.`});
+  careMeds().forEach(m => { const st = medState(m, d); if(st.late && st.ev > 1 && st.days >= -14) out.push({lvl:'warn', t:`${esc(m.n)}: ¿te la pusieron?`, b:`Tocaba el ${shortDate(st.next)}. Si ya te la pusieron, márcala en Salud con su fecha para que el calendario siga cuadrando.`, act:'med-done', id:m.id}); });
+  return out;
+}
+function careAlertsHTML(d){
+  return careAlerts(d).map(a => `<div class="nudge care-n ${a.lvl}">${ic(a.lvl === 'warn' ? 'info' : 'alert')}<div><b>${a.t}.</b> ${a.b}</div>${a.act ? `<button class="btn sm" data-act="${a.act}" data-id="${a.id}">Ya está</button>` : ''}</div>`).join('');
+}
+
+/* ---------- semáforo de entreno ---------- */
+const LIGHTS = {
+  go:{t:'Adelante', c:'good', rec:'Entrena lo que tenías previsto. En fuerza, deja 2–3 repeticiones en la recámara; en cardio, que puedas hablar con frases cortas.'},
+  easy:{t:'Con calma', c:'warn', rec:'Haz una versión suave: 20–30 min de cardio cómodo (andar, nadar tranquila), la fuerza con menos series o menos peso, o movilidad. Si al empezar te notas peor, para.'},
+  rest:{t:'Descansa', c:'serious', rec:'Hoy toca recuperar. Si te apetece, un paseo corto y estiramientos suaves; mañana vuelves a mirar.'},
+  stop:{t:'Consulta antes', c:'bad', rec:'Por lo que has marcado, habla antes con tu equipo y no entrenes hasta entonces.'},
+  none:{t:'¿Cómo estás?', c:'', rec:'Rellena el registro de hoy (30 segundos) y te digo qué entreno te va mejor.'}
+};
+function careLight(d = todayISO()){
+  const c = ckOf(d), why = [], tips = [];
+  if(Array.isArray(c.fl) && c.fl.length) return {k:'stop', why:['has marcado una señal para tu equipo'], tips};
+  const rank = {go:0, easy:1, rest:2}; let k = 'go';
+  const up = (to, w) => { if(rank[to] > rank[k]) k = to; why.push(w); };
+  const hasCk = c.e != null || (c.sx && Object.keys(c.sx).length);
+  if(!hasCk) return {k:'none', why, tips};
+  if(c.e != null){ if(c.e <= 1) up('rest', 'energía muy baja'); else if(c.e === 2) up('easy', 'energía baja'); }
+  const sx = c.sx || {};
+  if(sx.art >= 2){ up('easy', 'dolor articular'); tips.push('Con dolor articular, mejor nadar o bici estática que correr, y calienta 10 minutos con movilidad.'); }
+  if(sx.sw >= 2){ up('easy', 'hinchazón'); tips.push('Moverte ayuda a drenar: un paseo y después las piernas en alto.'); }
+  if(sx.nau >= 3) up('rest', 'náuseas fuertes'); else if(sx.nau === 2) up('easy', 'náuseas');
+  const rd = readiness(d); if(rd && rd.score < 30) up('easy', 'tu VFC y tu pulso en reposo piden calma');
+  const inj = careMeds().filter(m => +m.every > 1 && (tookOn(m, d) || medState(m, d).days === 0));
+  if(inj.length) up('easy', 'día de ' + inj.map(m => m.n.split(' ')[0].toLowerCase()).join(' y '));
+  if(k === 'go' && CARE().arm) tips.push('Brazo del lado operado: sube el peso de los ejercicios de brazo poco a poco y fíjate en si lo notas más pesado o hinchado después.');
+  return {k, why, tips};
+}
+function lightHTML(d, big){
+  const L = careLight(d), T = LIGHTS[L.k];
+  return `<div class="light ${T.c} ${big ? 'big' : ''}"><div class="light-h"><i></i><b>${T.t}</b></div><p>${T.rec}</p>${L.why.length ? `<p class="muted">Por ${L.why.join(', ')}.</p>` : ''}${L.tips.map(t => `<p class="light-tip">${t}</p>`).join('')}</div>`;
+}
+
+/* ---------- semana activa (guías ACSM 2019) ---------- */
+const isCardio = w => w.sport !== 'fue' && !/yoga|pilates|estir|movilidad/i.test(w.title || '');
+function activeWeek(d){
+  const ws = weekStart(d); let aer = 0, fz = 0;
+  for(let i = 0; i < 7; i++){ const x = addD(ws, i); if(x > d) break; workoutsOn(x).forEach(w => { if(w.sport === 'fue') fz++; else if(isCardio(w)) aer += +w.min || 0; }); }
+  return {aer, fz, ws};
+}
+function activeWeekHTML(d){
+  const W = activeWeek(d), left = Math.max(0, 150 - W.aer), fzL = Math.max(0, 2 - W.fz);
+  return `<div class="aw"><div class="aw-r"><span>Cardio</span><div class="pbar"><i style="width:${clamp(W.aer / 150 * 100, 0, 100)}%;background:${W.aer >= 150 ? COL.good : 'var(--amber)'}"></i></div><em><b>${fk(W.aer)}</b> / 150 min</em></div>
+    <div class="aw-r"><span>Fuerza</span><div class="pbar"><i style="width:${clamp(W.fz / 2 * 100, 0, 100)}%;background:${W.fz >= 2 ? COL.good : 'var(--amber)'}"></i></div><em><b>${W.fz}</b> / 2–3 días</em></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12.5px">${!left && !fzL ? 'Semana cumplida. Lo que sumes ahora es extra.' : `Te ${left && fzL ? 'faltan' : 'falta'} ${[left ? fk(left) + ' min de cardio' : '', fzL ? fzL + (fzL === 1 ? ' día' : ' días') + ' de fuerza' : ''].filter(Boolean).join(' y ')}.`} Guía para personas en tratamiento oncológico: 150 min de cardio moderado y fuerza 2–3 días por semana.</p></div>`;
+}
+
+/* ---------- bloques de registro ---------- */
+function sxBlock(d){
+  const c = ckOf(d), sx = c.sx || {}, fl = Array.isArray(c.fl) ? c.fl : [], swAt = Array.isArray(c.swAt) ? c.swAt : [];
+  return `<section class="ck sxk"><div class="ck-t">Síntomas de hoy <span class="muted">Un toque por fila</span></div>
+    <div class="ck-g sx-g">${SX.map(([k, n]) => `<div class="ck-m"><span>${n}</span><div class="ck-s sx-s" role="group" aria-label="${n}">${SXL.map((l, v) => `<button class="${sx[k] === v ? 'on' : ''}" data-act="sx" data-d="${d}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+    ${sx.sw >= 1 ? `<div class="sx-at"><span class="muted">¿Dónde?</span>${SW_AT.map(([k, n]) => `<button class="chip ${swAt.includes(k) ? 'on' : ''}" data-act="sw-at" data-d="${d}" data-k="${k}">${n}</button>`).join('')}</div>` : ''}
+    <details class="more fl-d" ${fl.length ? 'open' : ''}><summary>¿Algo de esto? ${fl.length ? `<b class="bad">${fl.length} marcado${fl.length > 1 ? 's' : ''}</b>` : '<span class="muted">señales para avisar a tu equipo</span>'}</summary>
+      <div class="chips" style="margin-top:10px">${FLAGS.map(([k, n]) => `<button class="chip ${fl.includes(k) ? 'on bad' : ''}" data-act="fl" data-d="${d}" data-k="${k}">${n}</button>`).join('')}</div></details></section>`;
+}
+function medTodayHTML(d){
+  const ms = careMeds(); if(!ms.length) return `<div class="muted" style="font-size:13px">Añade tu medicación en <a href="#salud">Salud</a> y aquí verás lo que toca cada día.</div>`;
+  const rows = ms.map(m => ({m, st:medState(m, d)})).filter(({m, st}) => +m.every === 1 || st.took || (st.days != null && st.days <= 7)).sort((a, b) => (a.st.days ?? 99) - (b.st.days ?? 99));
+  if(!rows.length) return '<div class="muted" style="font-size:13px">Nada en los próximos 7 días.</div>';
+  return `<div class="meds">${rows.map(({m, st}) => `<div class="med-r"><span class="med-i">${ic(m.k === 'oral' ? 'pill' : 'drop', 'sm')}</span><div><b>${esc(m.n)}</b><small>${+m.every === 1 ? (st.took ? `Tomada a las ${esc(String(S.check[d].dose[m.id]).slice(0, 5))}` : 'Cada día' + (m.hour ? ' · ' + esc(m.hour) : '')) : dueText(st) + (st.cyc ? ` <span class="muted">· día ${st.cyc} de ${st.ev}</span>` : '')}</small></div>
+    ${+m.every === 1 || st.took || (st.days != null && st.days <= 0) ? `<button class="btn sm ${st.took ? 'ghost' : 'pri'}" data-act="dose" data-d="${d}" data-id="${m.id}">${st.took ? 'Deshacer' : +m.every === 1 ? 'Tomada' : 'Hecho'}</button>` : ''}</div>`).join('')}</div>`;
+}
+function nextAppts(d, n = 3){ return (CARE().appts || []).filter(a => a.d >= d).sort((a, b) => a.d < b.d ? -1 : 1).slice(0, n); }
+function apptLine(a, d){ const k = diffD(d, a.d); return `<div class="ap-r"><span class="ap-d"><b>${pISO(a.d).getDate()}</b><small>${pISO(a.d).toLocaleDateString('es-ES', {month:'short'}).replace('.', '')}</small></span><div><b>${esc(a.t)}</b><small>${k === 0 ? 'Hoy' : k === 1 ? 'Mañana' : 'En ' + k + ' días'}${a.h ? ' · ' + esc(a.h) : ''}${a.note ? ' · ' + esc(a.note) : ''}</small></div></div>`; }
+
+/* ---------- Inicio ---------- */
+function careStrip(d){
+  if(!careOn()) return '';
+  const ap = nextAppts(d, 2).filter(a => diffD(d, a.d) <= 21);
+  return `<section class="care-strip">
+    <div class="cs-c"><div class="sub-h">Entreno de hoy <a class="muted" href="#salud">Salud ${ic('right', 'sm')}</a></div>${lightHTML(d)}</div>
+    <div class="cs-c"><div class="sub-h">Tratamiento</div>${medTodayHTML(d)}${ap.length ? `<div class="aps" style="margin-top:12px">${ap.map(a => apptLine(a, d)).join('')}</div>` : ''}</div>
+    <div class="cs-c"><div class="sub-h">Esta semana</div>${activeWeekHTML(d)}</div></section>`;
+}
+
+/* ---------- retención ---------- */
+function saltOn(d){ const its = dayItems(d); return its.length ? sumItems(its).salt || 0 : null; }
+function retentionHTML(d){
+  const P = CARE(), J = weightJump(d), L = wAt(d, 1), prev = L ? wAt(addD(L.d, -3), 4) : null;
+  const sT = saltOn(d), s7 = []; for(let i = 1; i <= 7; i++){ const v = saltOn(addD(d, -i)); if(v != null) s7.push(v); }
+  const sw7 = sxAvg('sw', d, 7), water = (S.days[d] && S.days[d].water) || 0;
+  const lim = [['ankR', 'Tobillo dcho'], ['ankL', 'Tobillo izq'], ['armR', 'Brazo dcho'], ['armL', 'Brazo izq']].map(([k, n]) => { const ds = Object.keys(S.body).filter(x => x <= d && S.body[x][k]).sort(); if(!ds.length) return null; const l = S.body[ds[ds.length - 1]][k], b = ds.length > 1 ? S.body[ds[Math.max(0, ds.length - 4)]][k] : null; return {n, l, dl: b != null ? l - b : null, d:ds[ds.length - 1]}; }).filter(Boolean);
+  const cells = [];
+  for(let i = 27; i >= 0; i--){ const x = addD(d, -i), v = sxOf(x, 'sw'); cells.push(`<i class="sw${v ?? 'n'}" title="${shortDate(x)}: ${v == null ? 'sin registro' : SXL[v].toLowerCase()}"></i>`); }
+  return `<div class="card sec"><h2><span class="h2l">Retención de líquidos ${info('Pésate cada mañana en las mismas condiciones (después de ir al baño y antes de desayunar): una subida brusca de peso es la forma más fiable de ver si estás reteniendo líquido. Los perímetros se miden siempre en el mismo punto (por ejemplo, 2 dedos por encima del tobillo y 10 cm por encima del codo).')}</span><span class="h2r"><a class="btn sm" href="#cuerpo">${ic('body', 'sm')} Peso y perímetros</a></span></h2>
+    <div class="rt-k">
+      <div><span>Peso esta mañana</span><b>${L ? fmt(L.w, 1) + '<small>kg</small>' : '—'}</b><em class="${J ? 'bad' : ''}">${L && prev ? sgn(L.w - prev.w) + ' kg desde el ' + shortDate(prev.d) : L ? midDate(L.d) : 'Sin pesadas recientes'}</em></div>
+      <div><span>Sal de hoy</span><b>${sT != null ? fmt(sT, 1) + '<small>g</small>' : '—'}</b><em class="${sT > P.saltG ? 'bad' : ''}">objetivo ≤ ${fmt(P.saltG, 0)} g${s7.length >= 3 ? ' · media 7 días ' + fmt(avgOf(s7), 1) + ' g' : ''}</em></div>
+      <div><span>Agua</span><b>${fmt(water / 1000, 1)}<small>L</small></b><em>${water ? 'apuntada hoy' : 'apúntala en Dieta'}</em></div>
+      <div><span>Hinchazón · 7 días</span><b>${sw7 ? fmt(sw7.a, 1) + '<small>/ 3</small>' : '—'}</b><em>${sw7 ? sw7.n + ' registros' : 'rellena los síntomas'}</em></div>
+    </div>
+    <div class="sw-strip" aria-label="Hinchazón de los últimos 28 días">${cells.join('')}</div><div class="sw-leg"><span>hace 4 semanas</span><span><i class="sw0"></i>no <i class="sw1"></i>leve <i class="sw2"></i>media <i class="sw3"></i>fuerte</span><span>hoy</span></div>
+    ${lim.length ? `<div class="lim">${lim.map(x => `<span>${x.n} <b>${fmt(x.l, 1)} cm</b>${x.dl != null && Math.abs(x.dl) >= 0.3 ? ` <em class="${x.dl > 0 ? 'bad' : 'good'}">${sgn(x.dl)}</em>` : ''}</span>`).join('')}</div>` : ''}
+    <details class="more"><summary>Qué ayuda con la retención</summary><ul class="tips">
+      <li><b>Menos sal.</b> Sobre todo la que no se ve: embutidos, quesos curados, pan de molde, caldos y sopas de sobre, salsas (soja), precocinados y aperitivos.</li>
+      <li><b>Moverte.</b> Un paseo o una sesión suave ayuda a que el líquido circule; estar mucho rato sentada o de pie lo empeora.</li>
+      <li><b>Piernas en alto</b> cuando descanses, por encima del corazón si puedes. Ropa holgada y no cruzar las piernas.</li>
+      <li><b>Proteína suficiente</b> en cada comida: comer poca también favorece los edemas.</li>
+      <li><b>No dejes de beber agua</b> para retener menos, salvo que tu equipo te lo indique.</li>
+      <li>Nada de diuréticos, infusiones «drenantes» ni suplementos sin consultarlo. Las medias o mangas de compresión, solo si te las pautan.</li></ul></details></div>`;
+}
+
+/* ---------- ciclo ---------- */
+function cycleStats(d){
+  const m = cycMed(); if(!m) return null;
+  const ev = +m.every, rows = Array.from({length:ev}, () => ({e:[], art:[], sw:[]}));
+  Object.keys(S.check).filter(x => x <= d && diffD(x, d) <= 180).forEach(x => { const l = medLast(m, x); if(!l) return; const k = diffD(l, x); if(k < 0 || k >= ev) return; const c = S.check[x];
+    if(c.e != null) rows[k].e.push(c.e); if(c.sx){ if(c.sx.art != null) rows[k].art.push(c.sx.art); if(c.sx.sw != null) rows[k].sw.push(c.sx.sw); } });
+  const n = rows.reduce((a, r) => a + r.e.length, 0);
+  return {m, ev, rows, n, ready: n >= Math.min(ev, 14) && rows.filter(r => r.e.length).length >= Math.ceil(ev * 0.6)};
+}
+function cycleCard(d){
+  const C = cycleStats(d); if(!C) return '';
+  const st = medState(C.m, d);
+  let txt = '';
+  if(C.ready){ const av = C.rows.map((r, i) => ({i, e: r.e.length ? avgOf(r.e) : null})).filter(x => x.e != null), all = avgOf(av.map(x => x.e)), low = av.filter(x => x.e <= all - 0.35).map(x => x.i + 1);
+    const grp = []; low.forEach(x => { const g = grp[grp.length - 1]; if(g && x === g[1] + 1) g[1] = x; else grp.push([x, x]); });
+    txt = low.length ? `Sueles tener menos energía ${grp.map(g => g[0] === g[1] ? 'el día ' + g[0] : `los días ${g[0]}–${g[1]}`).join(' y ')} del ciclo. Planifica esos días más suaves y deja lo exigente para cuando te encuentras mejor.` : 'Tu energía es bastante estable a lo largo del ciclo.'; }
+  return `<div class="card sec"><h2><span class="h2l">Cómo te encuentras según el día del ciclo ${info('Cada día se coloca según los días que han pasado desde la última dosis de ' + esc(C.m.n) + ' (día 1 = el día de la dosis). Las barras son tu energía media de esos días en los últimos 6 meses; los puntos, dolor articular e hinchazón.')}</span><span class="h2r muted">${esc(C.m.n)} · cada ${C.ev} días${st.cyc ? ` · hoy, día <b>${st.cyc}</b>` : ''}</span></h2>
+    ${C.ready ? `<div class="chart" id="ch-cyc" style="height:200px"></div><p class="ink2" style="margin:10px 0 0;font-size:13.5px">${txt}</p>` : emptyBox(`Cuando lleves un ciclo completo registrando cómo te encuentras (${C.n} de ${Math.min(C.ev, 14)} días), aquí verás qué días del ciclo sueles estar peor.`)}</div>`;
+}
+function drawCycle(d){
+  const C = cycleStats(d); if(!C || !C.ready) return;
+  const st = medState(C.m, d);
+  barChart('#ch-cyc', {height:200, cats:C.rows.map((_, i) => String(i + 1)), series:[{name:'Energía', color:COL.ink2, values:C.rows.map(r => r.e.length ? r1(avgOf(r.e)) : 0)}], yFix:5, tipFmt: v => fmt(v, 1) + ' / 5', hl: st.cyc ? st.cyc - 1 : null});
+}
+
+/* ---------- evolución ---------- */
+function sxTrendCard(d){
+  const ds = Object.keys(S.check).filter(x => x <= d && diffD(x, d) < 60 && (S.check[x].e != null || S.check[x].sx)).sort();
+  return `<div class="card sec"><h2><span class="h2l">Evolución · 60 días</span>${legend([{n:'Energía (1–5)', c:COL.ink, t:'ln'}, {n:'Dolor articular', c:'#e24d8b', t:'ln'}, {n:'Hinchazón', c:'#338ced', t:'ln'}, {n:'Sofocos', c:'#e76624', t:'ln'}])}</h2>${ds.length >= 3 ? '<div class="chart" id="ch-sx"></div>' : emptyBox('Con unos días de registro verás aquí cómo evolucionan tu energía y tus síntomas.')}${doseMarks(d)}</div>`;
+}
+function doseMarks(d){
+  const ev = careMeds().filter(m => +m.every > 1).flatMap(m => (doseIdx().get(m.id) || []).filter(x => x <= d && diffD(x, d) < 60).map(x => ({x, n:m.n})));
+  if(!ev.length) return '';
+  return `<div class="dmk">${ev.sort((a, b) => a.x < b.x ? -1 : 1).map(e => `<span class="tag">${shortDate(e.x)} · ${esc(e.n.split(' ')[0])}</span>`).join('')}</div>`;
+}
+function drawSx(d){
+  const ds = Object.keys(S.check).filter(x => x <= d && diffD(x, d) < 60).sort(), ser = (k, col, name, f) => ({name, color:col, w:1.8, data:ds.map(x => ({x, y:f(S.check[x])})).filter(p => p.y != null)});
+  lineChart('#ch-sx', {height:220, padL:30, ticks:4, x0:addD(d, -59), x1:d, tipFmt: v => fmt(v, 1), series:[
+    ser('e', COL.ink, 'Energía', c => c.e ?? null), ser('art', '#e24d8b', 'Dolor articular', c => c.sx && c.sx.art != null ? c.sx.art : null),
+    ser('sw', '#338ced', 'Hinchazón', c => c.sx && c.sx.sw != null ? c.sx.sw : null), ser('hot', '#e76624', 'Sofocos', c => c.sx && c.sx.hot != null ? c.sx.hot : null)]});
+}
+
+/* ---------- tratamiento y citas (gestión) ---------- */
+function medsCard(d){
+  const ms = careMeds();
+  return `<div class="card sec"><h2><span class="h2l">${ic('pill', 'sm')} Medicación</span><span class="h2r"><button class="btn sm" data-act="med-edit">${ic('plus', 'sm')} Añadir</button></span></h2>
+    ${ms.length ? `<div class="medl">${ms.map(m => { const st = medState(m, d), g = medG(m), ad = +m.every === 1 ? adherence(m, d) : null;
+      return `<div class="medl-r"><div class="medl-h"><b>${esc(m.n)}</b><span class="tag">${MED_K[m.k] || ''} · ${+m.every === 1 ? 'cada día' : 'cada ' + m.every + ' días'}</span><button class="icon-btn" data-act="med-edit" data-id="${m.id}" aria-label="Editar">${ic('edit', 'sm')}</button></div>
+        <div class="medl-s">${+m.every === 1 ? (ad ? `Tomada ${ad.ok} de ${ad.tot} días (${ad.pct} %)` : 'Márcala cada día al tomarla') : `Próxima: ${dueText(st)}${st.last ? ` · última, ${shortDate(st.last)}` : ''}`}</div>
+        ${g ? `<div class="medl-g"><span class="muted">${g.n}.</span> ${g.fx}</div>` : ''}</div>`; }).join('')}</div>` : emptyBox('Añade lo que te ponen y lo que tomas (por ejemplo, la pastilla de cada día y los pinchazos cada 21 o 28 días) para ver qué toca cada día y en qué día del ciclo estás.')}</div>`;
+}
+function apptsCard(d){
+  const up = nextAppts(d, 12), past = (CARE().appts || []).filter(a => a.d < d).sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 4);
+  return `<div class="card sec"><h2><span class="h2l">${ic('calendar', 'sm')} Citas y pruebas</span><span class="h2r"><button class="btn sm" data-act="appt-edit">${ic('plus', 'sm')} Añadir</button></span></h2>
+    ${up.length ? `<div class="aps">${up.map(a => `<div class="ap-w" data-act="appt-edit" data-id="${a.id}">${apptLine(a, d)}</div>`).join('')}</div>` : emptyBox('Apunta tus consultas, ecocardiogramas, analíticas o densitometrías. Antes de cada consulta, el informe resume cómo has estado.')}
+    ${past.length ? `<details class="more"><summary>Anteriores</summary><div class="aps" style="margin-top:8px">${past.map(a => `<div class="ap-w" data-act="appt-edit" data-id="${a.id}">${apptLine(a, d).replace(/En -?\d+ días/, shortDate(a.d))}</div>`).join('')}</div></details>` : ''}</div>`;
+}
+function medEdit(id){
+  const m = careMeds().find(x => x.id === id) || {n:'', k:'oral', every:1, start:'', hour:''};
+  openModal(`<div class="fgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="fld" style="grid-column:span 2"><label for="me-n">Nombre</label><input class="inp" id="me-n" list="me-l" value="${esc(m.n)}" placeholder="Ej.: Letrozol" data-in="me-n"><datalist id="me-l">${MED_PRE.map(p => `<option value="${esc(p[0])}">`).join('')}</datalist></div>
+      <div class="fld"><label for="me-k">Cómo</label><select class="inp" id="me-k">${Object.entries(MED_K).map(([k, n]) => `<option value="${k}" ${m.k === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="fld"><label for="me-e">Cada (días)</label><input class="inp" id="me-e" type="number" min="1" max="400" value="${m.every || 1}"></div>
+      <div class="fld"><label for="me-s">Fecha de la última dosis ${info('O la de la próxima si aún no te la han puesto. A partir de ahí, Pulso calcula las siguientes; si una se retrasa, márcala el día que te la pongan y el calendario se recoloca.')}</label><input class="inp" id="me-s" type="date" value="${esc(m.start || '')}"></div>
+      <div class="fld"><label for="me-h">Hora (opcional)</label><input class="inp" id="me-h" type="time" value="${esc(m.hour || '')}"></div>
+    </div><p class="hint" id="me-g">${m.g && MED_G[m.g] ? MED_G[m.g].fx : 'Escribe el nombre: si es un tratamiento habitual del cáncer de mama, relleno el resto.'}</p>`,
+    {title: id ? 'Editar medicación' : 'Añadir medicación', foot:`${id ? `<button class="btn ghost danger" data-act="med-del" data-id="${id}" style="margin-right:auto">${ic('trash', 'sm')} Quitar</button>` : ''}<button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="med-save" data-id="${id || ''}">Guardar</button>`});
+}
+function apptEdit(id){
+  const a = (CARE().appts || []).find(x => x.id === id) || {d:addD(todayISO(), 7), t:APPT_T[0], h:'', note:''};
+  openModal(`<div class="fgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="fld" style="grid-column:span 2"><label for="ap-t">Qué</label><input class="inp" id="ap-t" list="ap-l" value="${esc(a.t)}"><datalist id="ap-l">${APPT_T.map(t => `<option value="${t}">`).join('')}</datalist></div>
+      <div class="fld"><label for="ap-d">Fecha</label><input class="inp" id="ap-d" type="date" value="${a.d}"></div>
+      <div class="fld"><label for="ap-h">Hora</label><input class="inp" id="ap-h" type="time" value="${esc(a.h || '')}"></div>
+      <div class="fld" style="grid-column:span 2"><label for="ap-n">Nota</label><input class="inp" id="ap-n" value="${esc(a.note || '')}" placeholder="Ej.: llevar la analítica, en ayunas…"></div></div>`,
+    {title: id ? 'Editar cita' : 'Añadir cita', foot:`${id ? `<button class="btn ghost danger" data-act="appt-del" data-id="${id}" style="margin-right:auto">${ic('trash', 'sm')} Quitar</button>` : ''}<button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="appt-save" data-id="${id || ''}">Guardar</button>`});
+}
+
+/* ---------- informe para la consulta ---------- */
+function careReport(d = todayISO(), n = 28){
+  const from = addD(d, -(n - 1)), L = [], C = CARE(), ds = Array.from({length:n}, (_, i) => addD(from, i));
+  L.push(`RESUMEN DE LAS ÚLTIMAS ${n / 7} SEMANAS (${shortDate(from)} – ${shortDate(d)})`, '');
+  const ms = careMeds();
+  if(ms.length){ L.push('Medicación'); ms.forEach(m => { if(+m.every === 1){ const a = adherence(m, d, n); L.push(`· ${m.n}: ${a ? `tomada ${a.ok} de ${a.tot} días` : 'sin registros'}`); }
+    else { const xs = (doseIdx().get(m.id) || []).filter(x => x >= from && x <= d); const st = medState(m, d); L.push(`· ${m.n} (cada ${m.every} días): ${xs.length ? 'dosis el ' + xs.map(shortDate).join(', ') : 'ninguna dosis registrada'}${st.next ? `; próxima, ${shortDate(st.next)}` : ''}`); } }); L.push(''); }
+  const sxs = [['e', 'Energía (1–5)'], ...SX.map(([k, nn]) => [k, nn + ' (0–3)'])];
+  const val = (x, k) => { const c = S.check[x]; if(!c) return null; return k === 'e' ? c.e ?? null : c.sx && c.sx[k] != null ? c.sx[k] : null; };
+  const rows = sxs.map(([k, nn]) => { const v = ds.map(x => ({x, v:val(x, k)})).filter(p => p.v != null); if(!v.length) return null;
+    const worst = k === 'e' ? v.reduce((a, b) => b.v < a.v ? b : a) : v.reduce((a, b) => b.v > a.v ? b : a);
+    return `· ${nn}: media ${fmt(avgOf(v.map(p => p.v)), 1)} en ${v.length} días; ${k === 'e' ? 'peor' : 'más alto'}: ${fmt(worst.v, 0)} el ${shortDate(worst.x)}`; }).filter(Boolean);
+  if(rows.length){ L.push('Cómo se ha encontrado', ...rows); }
+  const flagged = ds.filter(x => S.check[x] && Array.isArray(S.check[x].fl) && S.check[x].fl.length);
+  if(flagged.length){ L.push('', 'Señales marcadas'); flagged.forEach(x => L.push(`· ${shortDate(x)}: ${S.check[x].fl.map(k => (FLAGS.find(f => f[0] === k) || [k, k])[1].toLowerCase()).join(', ')}`)); }
+  const W = ds.filter(x => S.body[x] && S.body[x].w).map(x => ({x, w:S.body[x].w}));
+  if(W.length){ L.push('', 'Peso y retención', `· Peso: ${fmt(W[0].w, 1)} kg (${shortDate(W[0].x)}) → ${fmt(W[W.length - 1].w, 1)} kg (${shortDate(W[W.length - 1].x)}); mínimo ${fmt(Math.min(...W.map(p => p.w)), 1)}, máximo ${fmt(Math.max(...W.map(p => p.w)), 1)}`);
+    let jumps = []; W.forEach(p => { const J = weightJump(p.x); if(J && J.d === p.x) jumps.push(`${shortDate(p.x)} (+${fmt(J.g, 1)} kg en ${J.days === 2 ? '1–2 días' : '1 semana'})`); }); if(jumps.length) L.push('· Subidas rápidas: ' + jumps.join(', ')); }
+  [['ankR', 'Tobillo dcho'], ['ankL', 'Tobillo izq'], ['armR', 'Brazo dcho'], ['armL', 'Brazo izq']].forEach(([k, nn]) => { const v = ds.filter(x => S.body[x] && S.body[x][k]); if(v.length) L.push(`· ${nn}: ${v.map(x => fmt(S.body[x][k], 1) + ' cm (' + shortDate(x) + ')').join(', ')}`); });
+  const sal = ds.map(saltOn).filter(v => v != null); if(sal.length >= 3) L.push(`· Sal: media ${fmt(avgOf(sal), 1)} g/día en ${sal.length} días con comidas apuntadas`);
+  let aer = 0, fz = 0; ds.forEach(x => workoutsOn(x).forEach(w => { if(w.sport === 'fue') fz++; else if(isCardio(w)) aer += +w.min || 0; }));
+  L.push('', 'Actividad física', `· Cardio: ${fk(aer / (n / 7))} min/semana de media · Fuerza: ${fmt(fz / (n / 7), 1)} sesiones/semana`);
+  const ap = nextAppts(d, 3); if(ap.length){ L.push('', 'Próximas citas'); ap.forEach(a => L.push(`· ${shortDate(a.d)}${a.h ? ' ' + a.h : ''}: ${a.t}${a.note ? ' (' + a.note + ')' : ''}`)); }
+  L.push('', 'Preguntas para la consulta', '· ', '· ', '', 'Generado con Pulso a partir de los registros diarios. No sustituye a la valoración médica.');
+  return L.join('\n');
+}
+function openReport(){
+  const txt = careReport();
+  openModal(`<p class="hint" style="margin:0 0 10px">Revísalo, añade tus preguntas y llévalo a la consulta (cópialo en una nota o descárgalo).</p><textarea class="inp rep-t" id="rep-t" rows="18" spellcheck="false">${esc(txt)}</textarea>`,
+    {title:'Informe para la consulta', cls:'lg', foot:`<button class="btn ghost" data-act="close-modal">Cerrar</button><button class="btn" data-act="rep-dl">${ic('down', 'sm')} Descargar</button><button class="btn pri" data-act="rep-copy">${ic('copy', 'sm')} Copiar</button>`});
+}
+
+/* ---------- página Salud ---------- */
+function pgSalud(){
+  const d = todayISO();
+  if(!careOn()) return {html: pageHead('Salud', 'Tratamiento, síntomas y retención') + `<div class="card wel"><div><h2>Seguimiento del tratamiento</h2><p>Si estás en tratamiento médico (por ejemplo, oncológico), Pulso puede llevar tu medicación y tus citas, cómo te encuentras cada día y la retención de líquidos, y adaptar el entreno a cómo estás.</p><button class="btn pri" data-act="care-on">Activarlo</button></div></div>`};
+  const st = cycMed() ? medState(cycMed(), d) : null;
+  let h = pageHead('Salud', 'Tratamiento, síntomas y retención', `<button class="btn" data-act="appt-edit">${ic('calendar', 'sm')} Cita</button><button class="btn pri" data-act="care-report">${ic('copy', 'sm')} Informe para la consulta</button>`);
+  { const nz = careAlertsHTML(d); if(nz) h += `<div class="nudges">${nz}</div>`; }
+  h += `<section class="lead care-lead"><div class="lead-l"><div class="lead-k">Entreno de hoy</div>${lightHTML(d, true)}</div>
+    <div class="lead-r"><div class="blk"><div class="sub-h">Hoy${st && st.cyc ? `<span class="muted">día ${st.cyc} de ${st.ev} del ciclo</span>` : ''}</div>${medTodayHTML(d)}</div>
+      ${nextAppts(d, 2).length ? `<div class="blk"><div class="sub-h">Próximas citas</div><div class="aps">${nextAppts(d, 2).map(a => apptLine(a, d)).join('')}</div></div>` : ''}
+      <div class="blk"><div class="sub-h">Esta semana</div>${activeWeekHTML(d)}</div></div></section>`;
+  h += checkBlock(d) + sxBlock(d);
+  h += retentionHTML(d) + cycleCard(d) + sxTrendCard(d);
+  h += `<div class="grid g-1-1">${medsCard(d)}${apptsCard(d)}</div>`;
+  const P = CARE();
+  h += `<div class="grid g-1-1"><div class="card sec"><h2><span class="h2l">${ic('alert', 'sm')} Cuándo avisar a tu equipo</span></h2><ul class="tips">
+      <li><b>Llama al 112</b> si tienes dolor en el pecho intenso o que no se pasa, mucha falta de aire en reposo o te desmayas.</li>
+      <li><b>Llama hoy a tu equipo</b> si notas falta de aire nueva o que va a más, palpitaciones, los tobillos claramente más hinchados de lo normal, subes 1,5–2 kg en pocos días, tienes fiebre de 38 °C o más, una pierna hinchada, roja y dolorida, o un brazo más hinchado o pesado.</li>
+      <li>Coméntalo en la próxima consulta si el dolor articular, los sofocos o el cansancio no te dejan hacer tu vida: hay formas de aliviarlos.</li></ul>
+      ${P.phone ? `<p style="margin:12px 0 0"><a class="btn" href="tel:${esc(P.phone.replace(/[^\d+]/g, ''))}">${ic('heart', 'sm')} Llamar a mi equipo · ${esc(P.phone)}</a></p>` : `<p class="hint">Añade el teléfono de tu equipo o del hospital de día en <a href="#ajustes">Ajustes → Tratamiento</a> para tenerlo a un toque.</p>`}</div>
+    <div class="card sec"><h2><span class="h2l">${ic('dumbbell', 'sm')} Moverte y comer con el tratamiento</span></h2><ul class="tips">
+      <li><b>Fuerza 2–3 días por semana.</b> Es lo que más ayuda al hueso, al dolor articular y a ganar músculo. Empieza con poco peso y súbelo despacio; deja siempre 2–3 repeticiones en la recámara.</li>
+      <li><b>Impacto para el hueso</b> (correr, saltos suaves, subir escaleras) si tu equipo no te lo ha desaconsejado; si te duelen las articulaciones, alterna con natación.</li>
+      <li><b>Proteína en cada comida</b> (${fmt(S.profile.protKg, 1)} g por kg al día según tu perfil) y fuentes de calcio todos los días; pregunta a tu equipo por la vitamina D.</li>
+      <li>Nada de suplementos de soja, «para la menopausia» o de plantas sin consultarlo: algunos interfieren con la hormonoterapia. La soja como alimento no es un problema.</li>
+      <li>Alcohol, cuanto menos mejor.</li></ul></div></div>`;
+  h += `<p class="hint" style="margin:6px 0 30px">Pulso ordena tus datos y te recuerda cuándo conviene avisar a tu equipo, pero no hace diagnósticos ni sustituye su criterio. Ante la duda, pregúntales.</p>`;
+  return {html:h, after(){ drawCycle(d); if($('#ch-sx')) drawSx(d); }};
+}
+
+/* ---------- acciones ---------- */
+function careAct(name, el){
+  const d = el && el.dataset.d || todayISO(), c = () => S.check[d] ||= {};
+  switch(name){
+    case 'sx': { const o = c().sx ||= {}, k = el.dataset.k, v = +el.dataset.v; if(o[k] === v) delete o[k]; else o[k] = v; if(k === 'sw' && !(o.sw >= 1)) delete c().swAt; save(); render(); return; }
+    case 'sw-at': { const a = c().swAt ||= [], k = el.dataset.k, i = a.indexOf(k); if(i >= 0) a.splice(i, 1); else a.push(k); save(); render(); return; }
+    case 'fl': { const a = c().fl ||= [], k = el.dataset.k, i = a.indexOf(k); if(i >= 0) a.splice(i, 1); else a.push(k); if(!a.length) delete c().fl; save(); render(); return; }
+    case 'dose': { const o = c().dose ||= {}, id = el.dataset.id; if(o[id]) delete o[id]; else o[id] = nowHM(); if(!Object.keys(o).length) delete c().dose; save(); render(); return; }
+    case 'med-done': { const m = careMeds().find(x => x.id === el.dataset.id); if(!m) return; const st = medState(m, todayISO());
+      openModal(`<div class="fld"><label for="md-d">¿Qué día te la pusieron?</label><input class="inp" type="date" id="md-d" value="${st.next || todayISO()}" max="${todayISO()}"></div>`, {title:esc(m.n), foot:`<button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn pri" id="md-ok">Guardar</button>`});
+      $('#md-ok').onclick = () => { const x = $('#md-d').value; if(!x) return; const cc = S.check[x] ||= {}; (cc.dose ||= {})[m.id] = m.hour || '00:00'; closeModal(true); save(); render(); toast(ic('check', 'sm') + ' Dosis del ' + shortDate(x) + ' guardada'); }; return; }
+    case 'med-edit': return medEdit(el.dataset.id);
+    case 'med-save': { const n = $('#me-n').value.trim(); if(!n){ toast('Escribe el nombre'); return; }
+      const P = CARE(), id = el.dataset.id, pre = medPre(n), m = id ? P.meds.find(x => x.id === id) : {id:uid('m'), added:todayISO()};
+      Object.assign(m, {n, k:$('#me-k').value, every: Math.max(1, Math.round(pn($('#me-e').value) || 1)), start:$('#me-s').value || '', hour:$('#me-h').value || '', g: pre ? pre[3] : m.g || ''});
+      if(!id) P.meds.push(m); closeModal(true); save(); render(); toast(ic('check', 'sm') + ' ' + esc(n) + ' guardada'); return; }
+    case 'med-del': { const P = CARE(); P.meds = P.meds.filter(x => x.id !== el.dataset.id); closeModal(true); save(); render(); return; }
+    case 'appt-edit': return apptEdit(el.dataset.id);
+    case 'appt-save': { const t = $('#ap-t').value.trim(), dd = $('#ap-d').value; if(!t || !dd){ toast('Falta qué o cuándo'); return; }
+      const P = CARE(), id = el.dataset.id, a = id ? P.appts.find(x => x.id === id) : {id:uid('a')};
+      Object.assign(a, {t, d:dd, h:$('#ap-h').value || '', note:$('#ap-n').value.trim()}); if(!id) (P.appts ||= []).push(a); closeModal(true); save(); render(); return; }
+    case 'appt-del': { const P = CARE(); P.appts = (P.appts || []).filter(x => x.id !== el.dataset.id); closeModal(true); save(); render(); return; }
+    case 'care-report': return openReport();
+    case 'rep-copy': { const t = $('#rep-t'); if(!t) return; (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast(ic('check', 'sm') + ' Copiado'), () => { t.select(); document.execCommand('copy'); toast(ic('check', 'sm') + ' Copiado'); }); return; }
+    case 'rep-dl': { const t = $('#rep-t'); if(t) download(new Blob([t.value], {type:'text/plain;charset=utf-8'}), 'Informe para la consulta ' + todayISO() + '.txt'); return; }
+    case 'care-on': { CARE().on = true; save(); render(); return; }
+  }
+}
+['sx', 'sw-at', 'fl', 'dose', 'med-done', 'med-edit', 'med-save', 'med-del', 'appt-edit', 'appt-save', 'appt-del', 'care-report', 'rep-copy', 'rep-dl', 'care-on'].forEach(k => { ACT[k] = el => careAct(k, el); });
+IN['me-n'] = el => { const p = medPre(el.value), g = $('#me-g'); if(!p){ if(g) g.textContent = 'Escribe el nombre: si es un tratamiento habitual del cáncer de mama, relleno el resto.'; return; }
+  const k = $('#me-k'), e = $('#me-e'); if(k) k.value = p[1]; if(e) e.value = p[2]; if(g) g.textContent = MED_G[p[3]].fx; };
+CH['care'] = el => { const P = CARE(), k = el.dataset.k; if(k === 'on') P.on = el.checked; else if(k === 'saltG'){ const v = pn(el.value); if(v != null && v > 0) P.saltG = v; } else P[k] = el.value.trim(); save(); render(); };
+
+function careSettingsCard(){
+  const P = CARE();
+  return `<div class="card" id="trat"><h2><span class="h2l">Tratamiento ${info('Activa el seguimiento si estás en tratamiento médico: aparece la página Salud (medicación, citas, síntomas, retención de líquidos e informe para la consulta), el registro diario de síntomas en Inicio y un semáforo que adapta el entreno a cómo estás.')}</span></h2>
+    <label class="switch"><input type="checkbox" data-ch="care" data-k="on" ${P.on ? 'checked' : ''}> Seguir mi tratamiento en Pulso</label>
+    ${P.on ? `<div class="fgrid" style="margin-top:14px">
+      <div class="fld"><label>Brazo con riesgo de linfedema ${info('Si te operaron los ganglios de la axila (o te dieron radioterapia ahí), ese brazo puede hincharse. Pulso compara sus perímetros con el otro brazo y sube más despacio el peso de los ejercicios de brazo.')}</label><select class="inp" data-ch="care" data-k="arm"><option value="">Ninguno</option><option value="izq" ${P.arm === 'izq' ? 'selected' : ''}>Izquierdo</option><option value="der" ${P.arm === 'der' ? 'selected' : ''}>Derecho</option></select></div>
+      <div class="fld"><label>Sal máxima (g/día)</label><input class="inp" type="number" step="0.5" min="1" max="10" value="${P.saltG}" data-ch="care" data-k="saltG"></div>
+      <div class="fld" style="grid-column:span 2"><label>Teléfono de tu equipo u hospital de día</label><input class="inp" type="tel" value="${esc(P.phone || '')}" data-ch="care" data-k="phone" placeholder="Ej.: 986 000 000"></div></div>
+      <p class="hint">Medicación y citas, en <a href="#salud">Salud</a>.</p>` : ''}</div>`;
+}
+
+/* =====================================================================
+   v30 · PERFILES EN ESTE DISPOSITIVO y ASISTENTE DE INICIO
+   Cada perfil guarda sus datos aparte en este navegador (claves con «~id»):
+   así dos personas pueden usar Pulso en el mismo ordenador sin mezclarse.
+   El perfil activo se elige en Ajustes; la sincronización es por perfil.
+   ===================================================================== */
+const WHO_L = 'pulso.who.list';
+const WHO = NS ? NS.slice(1) : 'main';
+function whoList(){ try{ const a = JSON.parse(localStorage.getItem(WHO_L) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id) : []; }catch(e){ return []; } }
+function whoSave(a){ try{ localStorage.setItem(WHO_L, JSON.stringify(a)); }catch(e){} }
+function whoAll(){ const a = whoList(); if(!a.some(x => x.id === 'main')) a.unshift({id:'main', n:''}); return a; }
+const whoName = p => p.n || (p.id === WHO && S.profile.name) || (p.id === 'main' ? 'Perfil principal' : 'Perfil');
+function whoSwitch(id){ try{ if(id === 'main') localStorage.removeItem('pulso.who'); else localStorage.setItem('pulso.who', id); }catch(e){} location.hash = '#inicio'; location.reload(); }
+function whoAdd(n){
+  const a = whoAll(), id = 'p' + Math.random().toString(36).slice(2, 8);
+  const me = a.find(x => x.id === WHO); if(me && !me.n) me.n = S.profile.name || (WHO === 'main' ? 'Perfil principal' : '');
+  a.push({id, n}); whoSave(a); try{ localStorage.setItem('pulso.new~' + id, '1'); }catch(e){} whoSwitch(id);
+}
+function whoDel(id){
+  if(id === WHO || id === 'main') return;
+  try{ const ks = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.startsWith('pulso.') && k.endsWith('~' + id)) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ indexedDB.deleteDatabase('pulso~' + id); }catch(e){}
+  whoSave(whoList().filter(x => x.id !== id)); render();
+}
+function whoRename(n){ const a = whoAll(), me = a.find(x => x.id === WHO); if(me){ me.n = n; whoSave(a); } }
+function profilesCard(){
+  const a = whoAll();
+  return `<div class="card"><h2><span class="h2l">Perfiles en este dispositivo ${info('Cada perfil tiene sus propios datos, su sincronización con GitHub y su apariencia, y no ve los del otro. Útil si compartís ordenador: por ejemplo, uno para cada persona de casa.')}</span></h2>
+    <div class="who">${a.map(p => `<div class="who-r ${p.id === WHO ? 'on' : ''}"><span class="who-i">${esc((whoName(p)[0] || '?').toUpperCase())}</span><b>${esc(whoName(p))}</b>${p.id === WHO ? '<span class="tag em">En uso</span>' : `<button class="btn sm" data-act="who-go" data-id="${p.id}">Cambiar</button>${p.id !== 'main' ? `<button class="icon-btn" data-act="who-del" data-id="${p.id}" aria-label="Borrar perfil">${ic('trash', 'sm')}</button>` : ''}`}</div>`).join('')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-act="who-add">${ic('plus', 'sm')} Añadir perfil</button></div></div>`;
+}
+function whoChip(){
+  if(whoList().length < 2) return '';
+  const me = whoAll().find(x => x.id === WHO) || {id:WHO, n:''};
+  return `<a class="who-chip" href="#ajustes" title="Perfil en uso · cámbialo en Ajustes"><span class="who-i">${esc((whoName(me)[0] || '?').toUpperCase())}</span><span>${esc(whoName(me))}</span></a>`;
+}
+
+/* ---------- deportes y reloj ---------- */
+const SPORT_OPTS = [['car', 'Carrera'], ['bic', 'Bici'], ['nat', 'Natación'], ['fue', 'Gimnasio']];
+const mySports = () => Array.isArray(S.profile.sports) && S.profile.sports.length ? S.profile.sports : ['car', 'bic', 'nat', 'fue'];
+const WATCHES = {garmin:'Garmin', coros:'COROS', otro:'Otro o ninguno'};
+const noWatch = () => (S.profile.watch || 'garmin') === 'garmin' ? 'Sin datos de Garmin' : 'Sin datos del reloj';
+function sportsCard(){
+  const P = S.profile, sp = mySports();
+  return `<div class="card"><h2><span class="h2l">Deportes y conexiones ${info('Entreno solo enseña las pestañas de tus deportes. El reloj decide qué script se ofrece en Conexiones; TrainingPeaks, si tu entrenador te planifica ahí.')}</span></h2>
+    <div class="fld"><label>Lo que entrenas</label><div class="chips">${SPORT_OPTS.map(([k, n]) => `<button class="chip ${sp.includes(k) ? 'on' : ''}" data-act="sp-tog" data-k="${k}">${n}</button>`).join('')}</div></div>
+    <div class="fgrid" style="margin-top:14px"><div class="fld"><label>Reloj</label><select class="inp" data-ch="prof-watch">${Object.entries(WATCHES).map(([k, n]) => `<option value="${k}" ${(P.watch || 'garmin') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <label class="switch" style="margin-top:14px"><input type="checkbox" data-ch="prof-tp" ${P.tp !== false ? 'checked' : ''}> Mi entrenador me planifica en TrainingPeaks</label></div>`;
+}
+
+/* ---------- asistente de inicio ---------- */
+const GOALS = {
+  perder:{n:'Perder grasa', r:[-0.7, -0.5], p:2.0, f:0.8, u:100},
+  tono:{n:'Tonificar', d:'perder algo de grasa y ganar músculo a la vez', r:[-0.2, 0], p:1.8, f:0.9, u:0},
+  musculo:{n:'Ganar músculo', r:[0.1, 0.25], p:1.8, f:0.9, u:0},
+  mantener:{n:'Mantenerme y comer mejor', r:[0, 0], p:1.6, f:0.9, u:0},
+  rendir:{n:'Rendir en mi deporte', r:[-0.1, 0], p:1.8, f:0.9, u:0}
+};
+const SU = {};
+function openSetup(fresh){
+  const P = S.profile, me = whoAll().find(x => x.id === WHO) || {}, pre = !fresh && !S.demo;
+  Object.assign(SU, {sex: pre ? P.sex : '', goal: pre && GOALS[P.goalK] ? P.goalK : '', sports: pre && Array.isArray(P.sports) ? P.sports.slice() : [], watch: P.watch || (pre ? 'garmin' : ''), tp: pre ? P.tp !== false : false, care:careOn()});
+  const nm = me.n || P.name || '', val = k => pre && P[k] ? esc(P[k]) : '';
+  openModal(`<p class="hint" style="margin:0 0 14px">Con esto salen tus calorías, tus macros y lo que ves en cada página. Todo se puede cambiar después en Ajustes.</p>
+    <div class="fgrid su-g">
+      <div class="fld" style="grid-column:1/-1"><label for="su-n">Nombre</label><input class="inp" id="su-n" value="${esc(nm)}" placeholder="Cómo quieres que se llame este perfil"></div>
+      <div class="fld"><label>Sexo</label><span class="seg">${[['M', 'Mujer'], ['H', 'Hombre']].map(([k, n]) => `<button class="${SU.sex === k ? 'on' : ''}" data-act="su" data-k="sex" data-v="${k}">${n}</button>`).join('')}</span></div>
+      <div class="fld"><label for="su-age">Edad</label><input class="inp" id="su-age" type="number" min="14" max="99" value="${val('age')}"></div>
+      <div class="fld"><label for="su-h">Altura (cm)</label><input class="inp" id="su-h" type="number" min="120" max="230" value="${val('height')}"></div>
+      <div class="fld"><label for="su-w">Peso hoy (kg)</label><input class="inp" id="su-w" type="number" step="0.1" min="30" max="250" value="${pre ? (() => { const ws = weightSeries(); return ws.length ? fmt(ws[ws.length - 1].w, 1).replace(',', '.') : ''; })() : ''}"></div>
+    </div>
+    <div class="fld" style="margin-top:16px"><label>Objetivo</label><div class="chips" id="su-goal">${Object.entries(GOALS).map(([k, g]) => `<button class="chip ${SU.goal === k ? 'on' : ''}" data-act="su" data-k="goal" data-v="${k}" ${g.d ? `title="${g.d}"` : ''}>${g.n}</button>`).join('')}</div></div>
+    <div class="fld" style="margin-top:16px"><label>Lo que entrenas</label><div class="chips" id="su-sp">${SPORT_OPTS.map(([k, n]) => `<button class="chip ${SU.sports.includes(k) ? 'on' : ''}" data-act="su" data-k="sports" data-v="${k}">${n}</button>`).join('')}</div></div>
+    <div class="fld" style="margin-top:16px"><label>Reloj</label><span class="seg" id="su-wt">${Object.entries(WATCHES).map(([k, n]) => `<button class="${SU.watch === k ? 'on' : ''}" data-act="su" data-k="watch" data-v="${k}">${n}</button>`).join('')}</span></div>
+    <label class="switch" style="margin-top:16px"><input type="checkbox" id="su-tp" ${SU.tp ? 'checked' : ''}> Mi entrenador me planifica en TrainingPeaks</label>
+    <label class="switch" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="su-care" ${SU.care ? 'checked' : ''}> <span>Estoy en tratamiento médico y quiero seguirlo aquí<br><small class="muted">Medicación, citas, síntomas, retención de líquidos y entreno adaptado a cómo estás</small></span></label>`,
+    {title:'Tu perfil', cls:'lg', foot:`<button class="btn ghost" data-act="close-modal">Ahora no</button><button class="btn pri" data-act="su-save">Empezar</button>`});
+}
+function suSet(k, v){
+  if(k === 'sports'){ const i = SU.sports.indexOf(v); if(i >= 0) SU.sports.splice(i, 1); else SU.sports.push(v); }
+  else SU[k] = v;
+  const sel = {sex:'.su-g .seg button', goal:'#su-goal .chip', sports:'#su-sp .chip', watch:'#su-wt button'}[k];
+  $$(sel).forEach(b => { if(b.dataset.k !== k) return; b.classList.toggle('on', k === 'sports' ? SU.sports.includes(b.dataset.v) : SU[k] === b.dataset.v); });
+}
+const nearRate = r => RATES.reduce((a, b) => Math.abs(b - r) < Math.abs(a - r) ? b : a);
+function suSave(){
+  const age = pn($('#su-age').value), h = pn($('#su-h').value), w = pn($('#su-w').value);
+  if(!SU.sex || !age || !h || !w){ toast('Falta el sexo, la edad, la altura o el peso'); return; }
+  if(!GOALS[SU.goal]){ toast('Elige un objetivo'); return; }
+  const P = S.profile, g = GOALS[SU.goal] || GOALS.tono, name = $('#su-n').value.trim(), care = $('#su-care').checked;
+  Object.assign(P, {sex:SU.sex, age:Math.round(age), height:Math.round(h), refWeight:w, sports:SU.sports.length ? SU.sports.slice() : ['car', 'bic', 'nat', 'fue'], watch:SU.watch || 'otro', tp:$('#su-tp').checked,
+    rateA:nearRate(g.r[0] * (SU.goal === 'perder' ? w / 80 : 1)), rateB:nearRate(g.r[1] * (SU.goal === 'perder' ? w / 80 : 1)), protKg: care && g.p > 1.6 ? 1.6 : g.p, fatKg:g.f, under:g.u, perio:true, mode:'auto',
+    targetWeight: SU.goal === 'perder' ? '' : w, water: clamp(Math.round(w * 35 / 250) * 250, 1750, 3500), fiber: SU.sex === 'M' ? 25 : 30,
+    activity: SU.sports.length >= 3 ? 1.6 : SU.sports.length ? 1.5 : 1.375, name, goalK:SU.goal, raceName:'', raceDate:'', raceKind:''});
+  if(SU.sports.includes('fue') && !P.gymGoal) P.gymGoal = SU.goal === 'musculo' || SU.goal === 'tono' ? 'hip' : P.gymGoal;
+  const C = CARE(); C.on = care; if(care && !C.since) C.since = todayISO();
+  (S.body[todayISO()] ||= {}).w = w;
+  if(name) whoRename(name);
+  closeModal(true); save(); render();
+  toast(ic('check', 'sm') + (care ? ' Listo. Añade tu medicación en Salud' : ' Perfil listo'));
+  if(care) setTimeout(() => { location.hash = '#salud'; }, 300);
+}
+ACT['su'] = el => suSet(el.dataset.k, el.dataset.v);
+ACT['su-save'] = () => suSave();
+ACT['setup'] = () => openSetup();
+ACT['who-go'] = el => whoSwitch(el.dataset.id);
+ACT['who-del'] = el => { const p = whoAll().find(x => x.id === el.dataset.id); if(p) askConfirm(`Se borran de este dispositivo todos los datos del perfil <b>${esc(whoName(p))}</b>. Lo que tenga sincronizado en GitHub no se toca.`, 'Borrar perfil', () => whoDel(p.id)); };
+ACT['who-add'] = () => { openModal(`<div class="fld"><label for="wa-n">Nombre del nuevo perfil</label><input class="inp" id="wa-n" placeholder="Ej.: el nombre de la persona"></div><p class="hint">Se abre vacío, sin tus datos. Al empezar te pedirá lo básico (edad, altura, peso y objetivo).</p>`, {title:'Añadir perfil', foot:`<button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn pri" id="wa-ok">Crear y abrir</button>`});
+  setTimeout(() => { const i = $('#wa-n'); if(i) i.focus(); }, 50); $('#wa-ok').onclick = () => { const n = $('#wa-n').value.trim(); if(!n){ toast('Ponle un nombre'); return; } whoAdd(n); }; };
+ACT['sp-tog'] = el => { const a = mySports().slice(), k = el.dataset.k, i = a.indexOf(k); if(i >= 0){ if(a.length === 1) return; a.splice(i, 1); } else a.push(k); S.profile.sports = a; if(!a.includes(UI.trTab) && SPORTS[UI.trTab]) UI.trTab = 'all'; save(); render(); };
+CH['prof-watch'] = el => { S.profile.watch = el.value; save(); render(); };
+CH['prof-tp'] = el => { S.profile.tp = el.checked; save(); render(); };
+
+/* ---------- conexiones: COROS ---------- */
+function corosConn(){
+  const sy = S.sync || {};
+  return `<div class="conn-c"><div class="conn-h"><span class="conn-logo cr">C</span><div><b>COROS · automático</b><small>VFC nocturna, FC en reposo y tus actividades${sy.coros ? ' · última importación ' + shortDate(sy.coros) : ''}${sy.cStatus && sy.cStatus.ok === false ? ' · <span class="bad">la última descarga falló</span>' : ''}</small></div></div>
+    <ol><li>Descarga el script <b>coros_a_pulso.py</b> (botón de abajo) en un ordenador con Python 3. No hay que instalar nada más.</li>
+    <li>En la terminal: <code>python3 coros_a_pulso.py --instalar</code>. Pide el email y la contraseña de COROS, descarga 60 días y lo deja programado cada día a las 7:40 y a las 21:40.</li>
+    <li>Arriba, <b>Elegir carpeta</b> → la carpeta <b>Pulso</b> de tu carpeta personal. Desde entonces, Pulso trae lo nuevo al abrirse.</li>
+    <li>¿Pulso en el móvil? Con la sincronización de GitHub activa, ejecuta una vez <code>python3 coros_a_pulso.py --github</code> con el repositorio de este perfil.</li></ol>
+    <p class="hint">El sueño no se puede descargar de la web de COROS; las sesiones de fuerza llegan con su duración, y los ejercicios los apuntas en Gimnasio.</p></div>`;
+}
+
+/* =====================================================================
    ARRANQUE
    ===================================================================== */
-const PAGES = {inicio:pgInicio, dieta:pgDieta, alimentos:pgAlimentos, cuerpo:pgCuerpo, entreno:pgEntreno, recuperacion:pgRecuperacion, semana:pgSemana, ajustes:pgAjustes};
+const PAGES = {inicio:pgInicio, dieta:pgDieta, alimentos:pgAlimentos, cuerpo:pgCuerpo, entreno:pgEntreno, recuperacion:pgRecuperacion, semana:pgSemana, ajustes:pgAjustes, salud:pgSalud};
 applyLook();
 S = load();
 rebuildFoods();
-if(FIRST_RUN || (S.demo && (S.v || 1) < 4)){ S = makeDemo(); save(); rebuildFoods(); }
+const FRESH = (() => { try{ return localStorage.getItem('pulso.new' + NS) === '1'; }catch(e){ return false; } })();
+if(FIRST_RUN && FRESH){ S = DEFAULT(); save(); try{ localStorage.removeItem('pulso.new' + NS); localStorage.setItem('pulso.guide' + NS, '1'); }catch(e){} setTimeout(() => openSetup(true), 350); }
+else if(FIRST_RUN || (S.demo && (S.v || 1) < 4)){ S = makeDemo(); save(); rebuildFoods(); }
 render();
-(() => { let seen = true; try{ seen = !!localStorage.getItem('pulso.guide'); }catch(e){} if(!seen) setTimeout(() => { if(!MODAL) guide(0); }, 400); })();
+(() => { let seen = true; try{ seen = !!localStorage.getItem('pulso.guide' + NS); }catch(e){} if(!seen) setTimeout(() => { if(!MODAL) guide(0); }, 400); })();
 dirInit();
 ghInit();
 setTimeout(() => { try{ if(!/[?&]a=/.test(location.search)) maybeMorning(); }catch(e){} }, 900);
@@ -7560,7 +8213,7 @@ runShortcut();
    La clave vive solo en este dispositivo (localStorage «pulso.ai»):
    no se sincroniza, no se exporta y no sale de aquí salvo hacia Anthropic.
    ===================================================================== */
-const AI_K = 'pulso.ai';
+const AI_K = 'pulso.ai' + (window.PNS || '');   // por perfil de este dispositivo
 const AI_MODELS = [['claude-sonnet-5-5', 'Sonnet 5.5 · recomendado'], ['claude-opus-5-5', 'Opus 5.5 · máxima calidad, más caro'], ['claude-haiku-5-5', 'Haiku 5.5 · rápido y barato']];
 const aiCfg = () => { try{ return JSON.parse(localStorage.getItem(AI_K) || '{}'); }catch(e){ return {}; } };
 const aiPut = c => { try{ localStorage.setItem(AI_K, JSON.stringify(c)); }catch(e){} };
@@ -7574,7 +8227,8 @@ Reglas:
 - Usa SOLO los datos del contexto. Si falta un dato importante, dilo y trabaja con supuestos prudentes; nunca inventes cifras del usuario.
 - Explica el porqué de cada decisión en una línea.
 - Seguridad: no diagnosticas. Dolor que empeora, dolor nocturno, hinchazón, mareos o síntomas raros → que lo vea un profesional. Nada de fármacos ni dietas extremas. Nunca por debajo del metabolismo basal en días de entreno.
-- El plan de natación, bici y carrera lo marca su entrenador en TrainingPeaks: no lo cambias, lo usas para colocar el gimnasio y la comida.
+- El plan de natación, bici y carrera lo marca su entrenador en TrainingPeaks: no lo cambias, lo usas para colocar el gimnasio y la comida. Si el perfil dice que no usa TrainingPeaks, no hay plan de entrenador.
+- Si el contexto incluye TRATAMIENTO MÉDICO EN CURSO: prioridad a la seguridad y a cómo se encuentra. Sigue las guías de ejercicio en cáncer (ACSM 2019): fuerza 2–3 días, empezar con poco y progresar despacio, nunca al fallo (RIR 2–3), cardio moderado; respeta el semáforo de hoy; con brazo en riesgo de linfedema, progresiones pequeñas en los ejercicios de brazo y vigilar hinchazón; impacto para el hueso solo si no hay dolor articular fuerte. Proteína suficiente y sal moderada si hay retención. No cambies medicación ni des consejos médicos; ante señales (falta de aire, dolor en el pecho, fiebre, subida brusca de peso, brazo o pierna hinchados) di que llame a su equipo y no propongas entreno.
 - Cuando el usuario quiera un cambio en la app, usa la herramienta correspondiente: Pulso le enseña la propuesta y él decide si la aplica.`;
 SK.gym = `SKILL · ENTRENADOR DE HIPERTROFIA PARA TRIATLETAS
 Objetivo: el máximo músculo posible sin romper el triatlón.
@@ -7661,6 +8315,17 @@ const TOOLS = {
 };
 
 /* ---------- contexto con tus datos ---------- */
+function ctxCare(){
+  if(typeof careOn !== 'function' || !careOn()) return '';
+  const d = todayISO(), C = CARE(), L = ['', 'TRATAMIENTO MÉDICO EN CURSO (lo apunta el usuario; manda su equipo médico)'];
+  careMeds().forEach(m => { const st = medState(m, d), g = medG(m); L.push(`- ${m.n}${g ? ' (' + g.n.toLowerCase() + ')' : ''}: ${+m.every === 1 ? 'a diario' : 'cada ' + m.every + ' días' + (st.cyc ? ', hoy es el día ' + st.cyc + ' del ciclo' : '') + (st.next ? ', próxima ' + aiDate(st.next) : '')}`); });
+  if(C.arm) L.push(`Brazo con riesgo de linfedema: ${C.arm === 'izq' ? 'izquierdo' : 'derecho'}.`);
+  const sx = []; for(let i = 6; i >= 0; i--){ const x = addD(d, -i), c = S.check[x]; if(c && (c.e != null || c.sx)) sx.push(`${aiDate(x)}: energía ${c.e ?? '—'}/5, dolor articular ${c.sx && c.sx.art != null ? c.sx.art : '—'}/3, hinchazón ${c.sx && c.sx.sw != null ? c.sx.sw : '—'}/3, sofocos ${c.sx && c.sx.hot != null ? c.sx.hot : '—'}/3${c.fl && c.fl.length ? ', SEÑALES: ' + c.fl.join(', ') : ''}`); }
+  if(sx.length) L.push('Síntomas (7 días):\n' + sx.join('\n'));
+  const al = careAlerts(d); if(al.length) L.push('Avisos de hoy: ' + al.map(a => stripTags(a.t)).join('; ') + '.');
+  L.push(`Semáforo de entreno de hoy: ${LIGHTS[careLight(d).k].t}.`);
+  return L.join('\n');
+}
 const aiDate = d => cap(pISO(d).toLocaleDateString('es-ES', {weekday:'short', day:'numeric', month:'short'}));
 function ctxProfile(){
   const P = S.profile, ws = wsCached(), last = ws[ws.length - 1], wr = weeklyRate(ws), RB = rateBand(), lines = [];
@@ -7670,8 +8335,9 @@ function ctxProfile(){
   if(meas.length) lines.push('Medidas recientes: ' + meas.map(d => aiDate(d) + ' ' + M.filter(k => S.body[d][k] != null).map(k => ({waist:'cintura', hip:'cadera', chest:'pecho', arm:'brazo', thigh:'muslo', bf:'%grasa'})[k] + ' ' + fmt(S.body[d][k], 1)).join(', ')).join(' | '));
   lines.push(`Proteína objetivo ${fmt(P.protKg, 1)} g/kg; grasa ${fmt(P.fatKg, 1)} g/kg; modo de calorías ${P.perio ? 'según entreno de cada día' : P.mode}; ajuste de calorías vigente ${P.kcalAdj ? sgn(P.kcalAdj, 0) + ' kcal/día' + (P.kcalAdjDate ? ' desde el ' + aiDate(P.kcalAdjDate) : '') : 'ninguno'}.`);
   if((P.dislikes || []).length) lines.push('No le gusta: ' + P.dislikes.map(id => FOOD_MAP.get(id) ? FOOD_MAP.get(id).n : id).slice(0, 30).join(', ') + '.');
+  lines.push(`Entrena: ${mySports().map(k => SPORTS[k].n.toLowerCase()).join(', ')}; ${P.tp !== false ? 'su entrenador le planifica en TrainingPeaks' : 'no usa TrainingPeaks (no hay plan de entrenador: tú propones también el cardio si lo pide)'}.`);
   if(P.aiAbout) lines.push('Sobre mí (escrito por el usuario): ' + P.aiAbout);
-  return 'PERFIL\n' + lines.join('\n');
+  return 'PERFIL\n' + lines.join('\n') + ctxCare();
 }
 function ctxWeek(ws){
   const W = hyWeek(ws), H = hyH();

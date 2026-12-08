@@ -120,7 +120,8 @@ def main():
     tpl = (ROOT / 'app.html').read_text('utf-8')
     out = tpl.replace('/*__FONTS__*/', css_fonts).replace('/*__FOODS__*/[]', json.dumps(foods, ensure_ascii=False, separators=(',', ':')))
     out = out.replace("/*__GARMIN__*/''", json.dumps((ROOT / 'garmin_a_pulso.py').read_text('utf-8'), ensure_ascii=False).replace('</', '<\\/'))
-    assert '__FONTS__' not in out and '__FOODS__' not in out and '__GARMIN__' not in out
+    out = out.replace("/*__COROS__*/''", json.dumps((ROOT / 'coros_a_pulso.py').read_text('utf-8'), ensure_ascii=False).replace('</', '<\\/'))
+    assert '__FONTS__' not in out and '__FOODS__' not in out and '__GARMIN__' not in out and '__COROS__' not in out
     dist = ROOT / 'dist'; dist.mkdir(exist_ok=True)
     (dist / 'Pulso Tracker.html').write_text(out, 'utf-8')
     print('OK', round(len(out.encode()) / 1024), 'KB')

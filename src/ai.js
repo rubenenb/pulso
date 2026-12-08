@@ -5,7 +5,7 @@
    La clave vive solo en este dispositivo (localStorage «pulso.ai»):
    no se sincroniza, no se exporta y no sale de aquí salvo hacia Anthropic.
    ===================================================================== */
-const AI_K = 'pulso.ai';
+const AI_K = 'pulso.ai' + (window.PNS || '');   // por perfil de este dispositivo
 const AI_MODELS = [['claude-sonnet-5-5', 'Sonnet 5.5 · recomendado'], ['claude-opus-5-5', 'Opus 5.5 · máxima calidad, más caro'], ['claude-haiku-5-5', 'Haiku 5.5 · rápido y barato']];
 const aiCfg = () => { try{ return JSON.parse(localStorage.getItem(AI_K) || '{}'); }catch(e){ return {}; } };
 const aiPut = c => { try{ localStorage.setItem(AI_K, JSON.stringify(c)); }catch(e){} };
@@ -19,7 +19,8 @@ Reglas:
 - Usa SOLO los datos del contexto. Si falta un dato importante, dilo y trabaja con supuestos prudentes; nunca inventes cifras del usuario.
 - Explica el porqué de cada decisión en una línea.
 - Seguridad: no diagnosticas. Dolor que empeora, dolor nocturno, hinchazón, mareos o síntomas raros → que lo vea un profesional. Nada de fármacos ni dietas extremas. Nunca por debajo del metabolismo basal en días de entreno.
-- El plan de natación, bici y carrera lo marca su entrenador en TrainingPeaks: no lo cambias, lo usas para colocar el gimnasio y la comida.
+- El plan de natación, bici y carrera lo marca su entrenador en TrainingPeaks: no lo cambias, lo usas para colocar el gimnasio y la comida. Si el perfil dice que no usa TrainingPeaks, no hay plan de entrenador.
+- Si el contexto incluye TRATAMIENTO MÉDICO EN CURSO: prioridad a la seguridad y a cómo se encuentra. Sigue las guías de ejercicio en cáncer (ACSM 2019): fuerza 2–3 días, empezar con poco y progresar despacio, nunca al fallo (RIR 2–3), cardio moderado; respeta el semáforo de hoy; con brazo en riesgo de linfedema, progresiones pequeñas en los ejercicios de brazo y vigilar hinchazón; impacto para el hueso solo si no hay dolor articular fuerte. Proteína suficiente y sal moderada si hay retención. No cambies medicación ni des consejos médicos; ante señales (falta de aire, dolor en el pecho, fiebre, subida brusca de peso, brazo o pierna hinchados) di que llame a su equipo y no propongas entreno.
 - Cuando el usuario quiera un cambio en la app, usa la herramienta correspondiente: Pulso le enseña la propuesta y él decide si la aplica.`;
 SK.gym = `SKILL · ENTRENADOR DE HIPERTROFIA PARA TRIATLETAS
 Objetivo: el máximo músculo posible sin romper el triatlón.
@@ -106,6 +107,17 @@ const TOOLS = {
 };
 
 /* ---------- contexto con tus datos ---------- */
+function ctxCare(){
+  if(typeof careOn !== 'function' || !careOn()) return '';
+  const d = todayISO(), C = CARE(), L = ['', 'TRATAMIENTO MÉDICO EN CURSO (lo apunta el usuario; manda su equipo médico)'];
+  careMeds().forEach(m => { const st = medState(m, d), g = medG(m); L.push(`- ${m.n}${g ? ' (' + g.n.toLowerCase() + ')' : ''}: ${+m.every === 1 ? 'a diario' : 'cada ' + m.every + ' días' + (st.cyc ? ', hoy es el día ' + st.cyc + ' del ciclo' : '') + (st.next ? ', próxima ' + aiDate(st.next) : '')}`); });
+  if(C.arm) L.push(`Brazo con riesgo de linfedema: ${C.arm === 'izq' ? 'izquierdo' : 'derecho'}.`);
+  const sx = []; for(let i = 6; i >= 0; i--){ const x = addD(d, -i), c = S.check[x]; if(c && (c.e != null || c.sx)) sx.push(`${aiDate(x)}: energía ${c.e ?? '—'}/5, dolor articular ${c.sx && c.sx.art != null ? c.sx.art : '—'}/3, hinchazón ${c.sx && c.sx.sw != null ? c.sx.sw : '—'}/3, sofocos ${c.sx && c.sx.hot != null ? c.sx.hot : '—'}/3${c.fl && c.fl.length ? ', SEÑALES: ' + c.fl.join(', ') : ''}`); }
+  if(sx.length) L.push('Síntomas (7 días):\n' + sx.join('\n'));
+  const al = careAlerts(d); if(al.length) L.push('Avisos de hoy: ' + al.map(a => stripTags(a.t)).join('; ') + '.');
+  L.push(`Semáforo de entreno de hoy: ${LIGHTS[careLight(d).k].t}.`);
+  return L.join('\n');
+}
 const aiDate = d => cap(pISO(d).toLocaleDateString('es-ES', {weekday:'short', day:'numeric', month:'short'}));
 function ctxProfile(){
   const P = S.profile, ws = wsCached(), last = ws[ws.length - 1], wr = weeklyRate(ws), RB = rateBand(), lines = [];
@@ -115,8 +127,9 @@ function ctxProfile(){
   if(meas.length) lines.push('Medidas recientes: ' + meas.map(d => aiDate(d) + ' ' + M.filter(k => S.body[d][k] != null).map(k => ({waist:'cintura', hip:'cadera', chest:'pecho', arm:'brazo', thigh:'muslo', bf:'%grasa'})[k] + ' ' + fmt(S.body[d][k], 1)).join(', ')).join(' | '));
   lines.push(`Proteína objetivo ${fmt(P.protKg, 1)} g/kg; grasa ${fmt(P.fatKg, 1)} g/kg; modo de calorías ${P.perio ? 'según entreno de cada día' : P.mode}; ajuste de calorías vigente ${P.kcalAdj ? sgn(P.kcalAdj, 0) + ' kcal/día' + (P.kcalAdjDate ? ' desde el ' + aiDate(P.kcalAdjDate) : '') : 'ninguno'}.`);
   if((P.dislikes || []).length) lines.push('No le gusta: ' + P.dislikes.map(id => FOOD_MAP.get(id) ? FOOD_MAP.get(id).n : id).slice(0, 30).join(', ') + '.');
+  lines.push(`Entrena: ${mySports().map(k => SPORTS[k].n.toLowerCase()).join(', ')}; ${P.tp !== false ? 'su entrenador le planifica en TrainingPeaks' : 'no usa TrainingPeaks (no hay plan de entrenador: tú propones también el cardio si lo pide)'}.`);
   if(P.aiAbout) lines.push('Sobre mí (escrito por el usuario): ' + P.aiAbout);
-  return 'PERFIL\n' + lines.join('\n');
+  return 'PERFIL\n' + lines.join('\n') + ctxCare();
 }
 function ctxWeek(ws){
   const W = hyWeek(ws), H = hyH();
