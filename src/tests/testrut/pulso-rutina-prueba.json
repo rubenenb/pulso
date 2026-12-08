@@ -1,0 +1,6 @@
+{"source":"pulso-rutina","version":1,"name":"Torso/Pierna/Torso · bloque 1 (del chat)","tp":true,
+ "sessions":[
+  {"name":"Torso A","ex":[{"n":"Press banca","sets":3,"reps":"6-8","rir":2,"rest":150,"note":"Pausa de 1 s en el pecho"},{"n":"Dominadas","sets":3,"reps":"6-10","rir":2,"rest":150},{"n":"Elevaciones laterales en polea","sets":3,"reps":"12-20","rir":1,"rest":60}]},
+  {"name":"Pierna","ex":[{"n":"Sentadilla hack","sets":3,"reps":"8-10","rir":2,"rest":150},{"n":"Curl femoral sentado","sets":3,"reps":"10-12","rir":1,"rest":90},{"n":"Gemelo sentado","sets":3,"reps":"12-15","rir":1,"rest":60}]},
+  {"name":"Torso B","ex":[{"n":"Press inclinado mancuernas","sets":3,"reps":"8-12","rir":2,"rest":120},{"n":"Remo pecho apoyado","sets":3,"reps":"8-12","rir":2,"rest":120},{"n":"Curl inclinado","sets":3,"reps":"10-15","rir":1,"rest":75},{"n":"Extensión sobre la cabeza","sets":3,"reps":"10-15","rir":1,"rest":75}]}],
+ "notes":["Sube 2,5 kg cuando completes el tope del rango"]}

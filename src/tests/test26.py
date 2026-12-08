@@ -1,0 +1,46 @@
+# Entrenador de hipertrofia: splits, volumen, semana de TrainingPeaks, modo en vivo e importación de rutina
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+URL = 'file://' + str(Path('dist/Pulso Tracker.html').resolve())
+errs = []; SH = 'shots26'; Path(SH).mkdir(exist_ok=True)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    for tag, vp in [('d', {'width': 1440, 'height': 900}), ('m', {'width': 390, 'height': 844})]:
+        ctx = b.new_context(viewport=vp, device_scale_factor=1 if tag == 'd' else 2); ctx.add_init_script("try{localStorage.setItem('pulso.guide','1')}catch(e){}")
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+        pg.goto(URL + '#entreno'); pg.wait_for_timeout(600); pg.click('.sp-tabs button[data-v=fue]'); pg.wait_for_timeout(400)
+        print(tag, 'intro:', pg.locator('.hy-intro h3').inner_text() if pg.locator('.hy-intro').count() else 'NO')
+        pg.click('[data-act=hy-setup]'); pg.wait_for_timeout(300)
+        print(tag, 'splits 3 días:', [x.split('\n')[0] for x in pg.locator('.hy-sp').all_inner_texts()])
+        pg.click('[data-act=hy-o][data-k=days][data-v="4"]'); pg.wait_for_timeout(200)
+        print(tag, 'splits 4 días:', [x.split('\n')[0] for x in pg.locator('.hy-sp').all_inner_texts()])
+        pg.click('[data-act=hy-o][data-k=days][data-v="3"]'); pg.wait_for_timeout(200)
+        pg.screenshot(path=f'{SH}/{tag}-setup.png', full_page=True)
+        pg.click('[data-act=hy-save]'); pg.wait_for_timeout(500)
+        print(tag, 'programa:', pg.locator('.hy h3').inner_text(), '|', pg.locator('.hy-sub').inner_text())
+        print(tag, 'casilla TP:', pg.locator('.hy-tp small').first.inner_text()[:200])
+        print(tag, 'semana:', [x.replace('\n', ' ')[:90] for x in pg.locator('.hy-d.on').all_inner_texts()])
+        print(tag, 'sesión 1:', pg.locator('.hy-s').first.locator('tbody tr').all_inner_texts()[:7])
+        print(tag, 'volumen:', [x.replace('\n', ' ') for x in pg.locator('.hy-vr').all_inner_texts()])
+        pg.screenshot(path=f'{SH}/{tag}-hyp.png', full_page=True)
+        if tag == 'd':
+            pg.click('[data-ch=hy-tp]'); pg.wait_for_timeout(400); print('sin TP:', [x.replace('\n', ' ')[:50] for x in pg.locator('.hy-d.on').all_inner_texts()])
+            pg.click('[data-ch=hy-tp]'); pg.wait_for_timeout(400)
+            # semana cargada artificialmente → pierna ligera
+            print('semana cargada:', pg.evaluate("""(() => { const ws = weekStart(todayISO()); S.plan.filter(p => p.date >= ws && p.date <= addD(ws,6) && p.sport !== 'fue').forEach(p => p.tss = (planTSS(p) * 1.6)); const W = hyWeek(ws), B = hyBuild(hyH(), ws, W), A = hyAssign(B, hyH(), W); hyLite(B, W, A); return [W.lvl, Math.round(W.tot), B.sessions.map(s => s.n + '@' + s.day + (s.lite ? '(ligera)' : '') + ' ' + s.ex.filter(e => HLEG.includes(e.m)).map(e => e.n + ' ' + e.sets).join('/'))]; })()"""))
+            pg.evaluate("render()"); pg.wait_for_timeout(300)
+            print('notas:', pg.locator('.hy-notes').first.inner_text().replace('\n', ' | ')[:300])
+            pg.click('[data-act=hy-wk][data-v="1"]'); pg.wait_for_timeout(300); print('semana siguiente:', pg.locator('.hy-sub').inner_text(), '|', [x.replace('\n', ' ')[:40] for x in pg.locator('.hy-d.on').all_inner_texts()])
+            pg.click('[data-act=hy-wk][data-v="-1"]'); pg.wait_for_timeout(300)
+            st = pg.locator('.hy-g [data-act=live-start]')
+            if st.count():
+                st.first.click(); pg.wait_for_timeout(500)
+                print('vivo:', pg.locator('.lv-ex').count(), '|', pg.locator('.lv-ex').first.inner_text().replace('\n', ' ')[:220])
+                pg.screenshot(path=f'{SH}/vivo.png'); pg.click('[data-act=live-discard]'); pg.wait_for_timeout(300)
+            pg.set_input_files('#file-import', ['testrut/pulso-rutina-prueba.json']); pg.wait_for_timeout(800)
+            print('importar rutina:', pg.locator('.modal').inner_text().replace('\n', ' | ')[:300]); pg.click('.modal [data-act=close-modal]'); pg.wait_for_timeout(400)
+            print('rutina importada:', pg.locator('.hy h3').inner_text(), [x.replace('\n', ' ')[:50] for x in pg.locator('.hy-d.on').all_inner_texts()], pg.locator('.hy-s').first.locator('tbody tr').all_inner_texts()[:3])
+            pg.click('[data-act=gym-goal][data-v=fuerza]'); pg.wait_for_timeout(300); print('objetivo fuerza:', pg.locator('.gpc h2').inner_text()[:60] if pg.locator('.gpc').count() else 'NO')
+        ctx.close()
+    b.close()
+print('errores:', errs)
