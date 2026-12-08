@@ -7015,13 +7015,18 @@ const HS = {
   fem:{m:'isquios', c:['Curl femoral sentado', 'Curl femoral', 'Curl nórdico'], lite:['Curl femoral sentado', 'Curl femoral', 'Puente de glúteo'], k:'I'},
   glu:{m:'gluteo', c:['Hip thrust', 'Puente de glúteo'], k:'C'},
   gem:{m:'gemelo', c:['Gemelo sentado', 'Elevación de gemelos'], k:'S'},
-  core:{m:'abdomen', c:['Rueda abdominal', 'Crunch en polea', 'Press Pallof', 'Dead bug', 'Plancha'], k:'S'}
+  core:{m:'abdomen', c:['Rueda abdominal', 'Crunch en polea', 'Press Pallof', 'Dead bug', 'Plancha'], k:'S'},
+  emp_m:{m:'pecho', c:['Press en máquina', 'Fondos', 'Press plano mancuernas', 'Flexiones'], k:'C'},
+  lat2:{m:'hombros', c:['Elevaciones laterales en polea', 'Elevaciones laterales'], k:'S'},
+  post2:{m:'espalda alta', c:['Pájaros', 'Face pull'], k:'S'},
+  bic3:{m:'biceps', c:['Curl en polea', 'Curl martillo', 'Curl de bíceps', 'Curl inclinado'], k:'I'},
+  tri3:{m:'triceps', c:['Press francés', 'Extensión de tríceps', 'Extensión sobre la cabeza'], k:'I'}
 };
 const HYK = {H:{r:[6, 10], rest:150}, C:{r:[8, 12], rest:120}, I:{r:[10, 15], rest:75}, S:{r:[12, 20], rest:60}};
 const HT = {
   UA:{n:'Torso A', s:['emp_h', 'tir_v', 'emp_v', 'tir_h', 'lat', 'bic', 'tri']},
   UB:{n:'Torso B', s:['emp_hi', 'tir_h', 'tir_v2', 'fly', 'lat', 'post', 'tri2', 'bic2']},
-  UC:{n:'Torso C · hombro y brazos', s:['emp_v', 'tir_h2', 'lat', 'post', 'bic', 'tri', 'bic2', 'tri2']},
+  UC:{n:'Torso C · hombro y brazos', s:['emp_v', 'tir_h2', 'lat', 'post', 'bic', 'tri', 'bic2', 'tri2'], x:['lat2', 'post2', 'emp_hi', 'tir_v2']},
   L:{n:'Pierna', s:['quad', 'bis', 'uni', 'fem', 'gem', 'core']},
   LA:{n:'Pierna A · cuádriceps', s:['quad', 'fem', 'uni', 'gem', 'core']},
   LB:{n:'Pierna B · cadena posterior', s:['bis', 'glu', 'quad_m', 'fem', 'core']},
@@ -7031,13 +7036,13 @@ const HT = {
   F2A:{n:'Full body A', s:['quad', 'emp_h', 'tir_v', 'fem', 'lat', 'bic', 'tri']},
   F2B:{n:'Full body B', s:['bis', 'emp_hi', 'tir_h', 'tir_v2', 'quad_i', 'lat', 'tri2', 'bic2']},
   FL:{n:'Full body · torso + pierna ligera', s:['emp_hi', 'tir_v2', 'tir_h', 'glu', 'quad_i', 'lat', 'tri']},
-  PU:{n:'Empuje', s:['emp_h', 'emp_v', 'emp_hi', 'lat', 'tri', 'tri2']},
-  PL:{n:'Tirón', s:['tir_v', 'tir_h', 'tir_h2', 'post', 'bic', 'bic2']},
+  PU:{n:'Empuje', s:['emp_h', 'emp_v', 'emp_hi', 'lat', 'tri', 'tri2'], x:['fly', 'emp_m', 'lat2', 'tri3', 'core'], only:1},
+  PL:{n:'Tirón', s:['tir_v', 'tir_h', 'tir_h2', 'post', 'bic', 'bic2'], x:['tir_v2', 'post2', 'bic3', 'core'], only:1},
   LG:{n:'Pierna', s:['quad', 'bis', 'uni', 'fem', 'gem', 'core']},
-  CE:{n:'Pecho y espalda', s:['emp_h', 'tir_v', 'emp_hi', 'tir_h', 'fly', 'tir_v2']},
-  HB:{n:'Hombro y brazos', s:['emp_v', 'lat', 'post', 'bic', 'tri', 'bic2', 'tri2']},
-  BP:{n:'Pecho', s:['emp_h', 'emp_hi', 'fly', 'tri']}, BE:{n:'Espalda', s:['tir_v', 'tir_h', 'tir_v2', 'tir_h2', 'post']},
-  BH:{n:'Hombro', s:['emp_v', 'lat', 'post', 'core']}, BB:{n:'Brazos', s:['bic', 'tri', 'bic2', 'tri2', 'core']}
+  CE:{n:'Pecho y espalda', s:['emp_h', 'tir_v', 'emp_hi', 'tir_h', 'fly', 'tir_v2'], x:['emp_m', 'post', 'tir_h2', 'core'], only:1},
+  HB:{n:'Hombro y brazos', s:['emp_v', 'lat', 'post', 'bic', 'tri', 'bic2', 'tri2'], x:['lat2', 'post2', 'bic3', 'tri3', 'core'], only:1},
+  BP:{n:'Pecho', s:['emp_h', 'emp_hi', 'fly', 'tri'], x:['emp_m', 'tri3', 'core'], only:1}, BE:{n:'Espalda', s:['tir_v', 'tir_h', 'tir_v2', 'tir_h2', 'post'], x:['post2', 'bic3', 'core'], only:1},
+  BH:{n:'Hombro', s:['emp_v', 'lat', 'post', 'core'], x:['lat2', 'post2', 'core', 'tri3'], only:1}, BB:{n:'Brazos', s:['bic', 'tri', 'bic2', 'tri2', 'core'], x:['bic3', 'tri3'], only:1}
 };
 const HSPL = {
   fb2:{n:'Full body ×2', d:2, ss:['F2A', 'F2B'], w:'Todo el cuerpo dos veces por semana. Lo mínimo eficaz cuando la semana de triatlón aprieta.'},
@@ -7056,6 +7061,10 @@ const HB_PH = ['Acumulación', 'Acumulación', 'Intensificación', 'Intensificac
 const hyDef = () => ({split:'ulu', days:3, len:60, lvl:'int', eq:'g', pri:['pecho', 'espalda', 'hombros'], tp:true, focus:'tri', start:weekStart(todayISO())});
 // En pretemporada (foco gimnasio) la pierna vuelve a rangos de hipertrofia normales
 const HVOL_GYM = {cuadriceps:[8, 16], isquios:[6, 12], gluteo:[4, 10], gemelo:[4, 8]};
+// Ejercicios por sesión según el tiempo: los que busco y el mínimo (por debajo relleno aunque el músculo ya vaya servido)
+const hyExN = len => len <= 45 ? 5 : len <= 60 ? 7 : len <= 75 ? 8 : 9, hyExMin = len => len <= 45 ? 5 : len <= 75 ? 6 : 7;
+const HY_POOL_UP = ['emp_hi', 'tir_v2', 'fly', 'lat', 'post', 'tir_h', 'emp_h', 'emp_v', 'tir_v', 'tir_h2', 'emp_m', 'lat2', 'post2', 'bic', 'tri', 'bic2', 'tri2', 'core'];
+const HY_POOL_LEG = ['quad_i', 'glu', 'fem', 'gem', 'quad_m', 'uni', 'bis', 'core'];
 const hyH = () => S.profile.hyp || null;
 const aiSlot = (k, ...a) => typeof AI !== 'undefined' && AI.slot ? AI.slot(k, ...a) : '';
 
@@ -7079,18 +7088,19 @@ function hyWeek(ws){
 
 /* ---- objetivo de series por músculo ---- */
 function hyTargets(H, W){
-  const lv = {pri:0.75, int:1, ava:1.15}[H.lvl] || 1, pri = new Set((H.pri || []).flatMap(k => HPRI[k] || [])), T = {}, why = [];
+  const lv = {pri:0.75, int:1, ava:1.15}[H.lvl] || 1, pri = new Set((H.pri || []).flatMap(k => HPRI[k] || [])), T = {}, C = {}, why = [];
   const rate = (() => { try{ const ws = wsCached(), wr = weeklyRate(ws), last = ws[ws.length - 1]; return wr != null && last ? wr / last.tr * 100 : null; }catch(e){ return null; } })();
   const deficit = rate != null && rate < -0.45;
   for(const m of HM){
-    const [lo, hi] = H.focus === 'gym' && HVOL_GYM[m] ? HVOL_GYM[m] : HVOL[m]; let f = pri.has(m) ? 0.9 : 0.35; if(deficit) f *= 0.8;
-    let v = (lo + (hi - lo) * f) * lv;
+    const [lo, hi] = H.focus === 'gym' && HVOL_GYM[m] ? HVOL_GYM[m] : HVOL[m]; let f = pri.has(m) ? 0.9 : 0.35, adj = 1; if(deficit) f *= 0.8;
     if(H.tp && W && W.hasPlan){
-      if(HLEG.includes(m)) v *= W.lvl === 'alta' ? 0.75 : W.lvl === 'descarga' ? 1.15 : 1;
-      else if(W.lvl === 'descarga') v *= 1.1;
-      if((m === 'dorsal' || m === 'hombros') && W.swimKm >= 8) v *= 0.9;
+      if(HLEG.includes(m)) adj *= W.lvl === 'alta' ? 0.75 : W.lvl === 'descarga' ? 1.15 : 1;
+      else if(W.lvl === 'descarga') adj *= 1.1;
+      if((m === 'dorsal' || m === 'hombros') && W.swimKm >= 8) adj *= 0.9;
     }
-    T[m] = Math.max(m === 'gemelo' ? 2 : 3, Math.round(v));
+    T[m] = Math.max(m === 'gemelo' ? 2 : 3, Math.round((lo + (hi - lo) * f) * lv * adj));
+    // techo para completar sesiones: prioridades hasta el tope del rango, el resto hasta el 70 %
+    C[m] = Math.max(T[m], Math.round((lo + (hi - lo) * (pri.has(m) ? 1.1 : 0.7)) * lv * adj * (deficit ? 0.9 : 1)));
   }
   if(deficit) why.push(`Estás bajando ${fmt(-rate, 1)} % de peso a la semana: con déficit, volumen moderado. El objetivo realista es ganar algo de músculo arriba mientras pierdes grasa (recomposición).`);
   if(H.tp && W && W.hasPlan){
@@ -7098,7 +7108,7 @@ function hyTargets(H, W){
     else if(W.lvl === 'descarga') why.push(`Semana suave en TrainingPeaks (${fk(W.tot)} TSS): aprovecha para subir un 10–15 % el volumen.`);
     if(W.swimKm >= 8) why.push(`Nadas ${fmt(W.swimKm, 1)} km esta semana: dorsal y hombros ya trabajan, les bajo un 10 %.`);
   }
-  return {T, why, pri, deficit};
+  return {T, C, why, pri, deficit};
 }
 
 /* ---- construcción del programa ---- */
@@ -7117,8 +7127,7 @@ function hyBuild(H, ws, W){
     const SP = HSPL[H.split] || HSPL.ulu, tpl = SP.ss.map(k => HT[k]), cnt = {};
     tpl.forEach(t => t.s.forEach(sl => { const m = HS[sl].m; cnt[m] = (cnt[m] || 0) + 1; }));
     const used = new Set();
-    sessions = tpl.map((t, i) => ({key:SP.ss[i], n:t.n, ex:t.s.map(sl => { const S_ = HS[sl], n = hyPick(sl, H, used); if(!n) return null; const x = HX[n], kk = x.sec ? 'S' : S_.k;
-      return {n, slot:sl, m:S_.m, sets: Math.max(2, Math.min(5, Math.round(T[S_.m] / cnt[S_.m]))), rng: x.sec ? [30, 45] : HYK[kk].r.slice(), rest:HYK[kk].rest, tip:x.t, L:x.L, sec:x.sec, k:kk}; }).filter(Boolean)}));
+    sessions = tpl.map((t, i) => ({key:SP.ss[i], n:t.n, ex:t.s.map(sl => { const n = hyPick(sl, H, used); return n ? hyEx(sl, n, Math.max(2, Math.min(5, Math.round(T[HS[sl].m] / cnt[HS[sl].m])))) : null; }).filter(Boolean)}));
     // indirecto: los básicos ya trabajan brazos, hombro y glúteo → menos series directas
     const ind = {}; sessions.forEach(s => s.ex.forEach(e => { const x = HX[e.n]; if(x && (e.k === 'H' || e.k === 'C')) for(const [m, f] of Object.entries(x.s)) ind[m] = (ind[m] || 0) + e.sets * f; }));
     for(const m of ['biceps', 'triceps', 'hombros', 'gluteo', 'espalda alta']){ const iso = sessions.flatMap(s => s.ex.filter(e => e.m === m && (e.k === 'I' || e.k === 'S'))); if(!iso.length) continue;
@@ -7126,6 +7135,8 @@ function hyBuild(H, ws, W){
       const realNeed = Math.max(2, T[m] - comp - (ind[m] || 0)); let keep = iso;
       if(realNeed < iso.length * 2 && iso.length > 1){ keep = iso.slice(0, Math.max(1, Math.ceil(realNeed / 2.5))); const drop = new Set(iso.slice(keep.length)); sessions.forEach(s => s.ex = s.ex.filter(e => !drop.has(e))); }
       keep.forEach(e => e.sets = Math.max(2, Math.min(4, Math.round(Math.max(realNeed, keep.length * 2) / keep.length)))); }
+    // sesiones completas: si se han quedado cortas, añado trabajo a los músculos que aún tienen margen esta semana
+    hyFill(sessions, tpl, H, TG, used);
     // semana del bloque
     sessions.forEach(s => s.ex.forEach(e => { const isoK = e.k === 'I' || e.k === 'S';
       e.rir = deload ? 4 : (isoK ? HB_RIRI : HB_RIR)[wk]; if(careOn()) e.rir = Math.max(e.rir, 2);
@@ -7133,9 +7144,28 @@ function hyBuild(H, ws, W){
   }
   // tiempo por sesión: recorta lo menos prioritario si no cabe
   const estMin = s => Math.round(7 + s.ex.reduce((a, e) => a + e.sets * ((e.rest || 90) + 40) / 60, 0));
-  sessions.forEach(s => { let guard = 40; while(estMin(s) > (H.len || 60) + 4 && guard--){ const cand = s.ex.filter(e => e.sets > 2).sort((a, b) => (TG.pri.has(a.m) ? 1 : 0) - (TG.pri.has(b.m) ? 1 : 0) || ((b.k === 'I' || b.k === 'S') ? 1 : 0) - ((a.k === 'I' || a.k === 'S') ? 1 : 0) || b.sets - a.sets)[0];
-      if(cand) cand.sets--; else if(s.ex.length > 4) s.ex.splice(s.ex.length - 1, 1); else break; } s.min = estMin(s); s.legs = s.ex.filter(e => HLEG.includes(e.m) && e.m !== 'gemelo' && (e.k === 'H' || e.k === 'C')).length; s.upper = s.ex.filter(e => !HLEG.includes(e.m) && e.m !== 'abdomen').length; });
+  sessions.forEach(s => { let guard = 40; while(estMin(s) > (H.len || 60) + 4 && guard--){ const cand = s.ex.filter(e => e.sets > 2).sort((a, b) => (TG.pri.has(a.m) ? 1 : 0) - (TG.pri.has(b.m) ? 1 : 0) || b.sets - a.sets || ((b.k === 'I' || b.k === 'S') ? 1 : 0) - ((a.k === 'I' || a.k === 'S') ? 1 : 0))[0];
+      if(cand) cand.sets--; else if(s.ex.length > hyExMin(H.len || 60)){ const iso = e => e.k === 'I' || e.k === 'S', ix = [...s.ex.keys()].reverse(), j = [ix.find(i => s.ex[i].fill), ix.find(i => iso(s.ex[i]) && !TG.pri.has(s.ex[i].m)), s.ex.length - 1].find(i => i != null); s.ex.splice(j, 1); } else break; } s.min = estMin(s); s.legs = s.ex.filter(e => HLEG.includes(e.m) && e.m !== 'gemelo' && (e.k === 'H' || e.k === 'C')).length; s.upper = s.ex.filter(e => !HLEG.includes(e.m) && e.m !== 'abdomen').length; });
   return {sessions, wk, deload, T, TG};
+}
+function hyEx(sl, n, sets){ const S_ = HS[sl], x = HX[n], kk = x.sec ? 'S' : S_.k; return {n, slot:sl, m:S_.m, sets, rng: x.sec ? [30, 45] : HYK[kk].r.slice(), rest:HYK[kk].rest, tip:x.t, L:x.L, sec:x.sec, k:kk}; }
+function hyFill(sessions, tpl, H, TG, used){
+  const V = hyVolume({sessions}), want = hyExN(H.len || 60), floor = hyExMin(H.len || 60);
+  const pickIn = (sl, s) => { const have = new Set(s.ex.map(e => e.n)), c = HS[sl].c.filter(n => HX[n] && (H.eq !== 'd' || HX[n].eq === 'd') && !have.has(n)); return c.find(x => !used.has(x)) || c[0]; };
+  sessions.forEach((s, i) => { const t = tpl[i], hasLeg = t.s.some(sl => HLEG.includes(HS[sl].m) && sl !== 'gem'), hasUp = t.s.some(sl => !HLEG.includes(HS[sl].m) && HS[sl].m !== 'abdomen');
+    const gen = !hasUp ? HY_POOL_LEG : !hasLeg ? HY_POOL_UP : HY_POOL_UP.concat(HY_POOL_LEG), pool = [...new Set([...(t.x || []), ...t.s, ...(t.only ? [] : gen)])];
+    const add = (force, P = pool) => { let best = null;
+      for(const sl of P){ if(s.ex.some(e => e.slot === sl)) continue; const m = HS[sl].m, n = pickIn(sl, s); if(!n) continue;
+        const room = TG.C[m] - V[m], need = TG.T[m] - V[m], here = s.ex.filter(e => e.m === m).reduce((a, e) => a + e.sets, 0); if(!force && (room < 2 || here + 2 > 8)) continue;
+        const sc = force ? -V[m] / TG.C[m] - here * 0.05 : need * (TG.pri.has(m) ? 1.5 : 1) + room * 0.2 - here * 0.4 + ((t.x || []).includes(sl) ? 3 : 0);
+        if(!best || sc > best.sc) best = {sl, n, m, sc, room, need}; }
+      if(!best) return false;
+      const e = hyEx(best.sl, best.n, force ? 2 : Math.max(2, Math.min(3, Math.round(Math.min(best.room, Math.max(best.need, 2)))))); e.fill = true; used.add(best.n);
+      V[best.m] += e.sets; for(const [m, f] of Object.entries(HX[best.n].s)) V[m] += e.sets * f;
+      let pos = s.ex.length; if(e.m !== 'abdomen') while(pos > 0 && s.ex[pos - 1].m === 'abdomen') pos--; s.ex.splice(pos, 0, e); return true; };
+    while(s.ex.length < want && add(false));
+    while(s.ex.length < floor && (add(true) || (t.only && add(true, gen))));
+  });
 }
 function hyVolume(B){
   const V = {}; HM.forEach(m => V[m] = 0);

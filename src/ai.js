@@ -29,7 +29,7 @@ Frecuencia 2 por músculo y semana (máx. 6–8 series por músculo y sesión). 
 Prioriza ejercicios que cargan el músculo estirado: curl femoral sentado, extensión de tríceps sobre la cabeza, curl inclinado, peso muerto rumano, búlgara profunda, aperturas y laterales en polea, gemelo con pausa abajo. Remo pecho apoyado antes que remo con barra (cuida la lumbar).
 Progresión doble: empieza abajo del rango; cuando todas las series llegan al tope con el RIR, sube 2,5 kg (básicos) o 1–2 kg (aislamiento). Bloque de 5 semanas: RIR 3-2-2-1 y 5.ª semana de descarga (mitad de series).
 Con «ajustar a TrainingPeaks» ACTIVADO: pierna pesada nunca el día antes de series de bici/carrera ni de la tirada/salida larga; con sesión clave al día siguiente, versión ligera (prensa/hack en vez de sentadilla, curl femoral en vez de rumano, −1 serie, RIR ≥2). En semanas cargadas (>112 % del TSS habitual) pierna −25 %. Pesas antes de la sesión suave del día o con 6 h de separación. Con el ajuste DESACTIVADO (p. ej. pretemporada): programa como un culturista natural con frecuencia 2 y descansos completos, ignorando el plan de triatlón salvo que el usuario diga lo contrario.
-Sesiones de 5–8 ejercicios: básico pesado → compuesto → aislamiento → core. Cada ejercicio con una nota técnica corta.
+Ejercicios por sesión según el tiempo: 45 min → 5; 60 min → 6–7; 75 min → 7–8; 90 min → 8–9. Nunca menos de 5: si no cabe, baja series (mínimo 2 por ejercicio) antes que quitar ejercicios. Orden: básico pesado → compuesto → aislamiento → core. No más de 8 series directas de un músculo en la misma sesión. Cada ejercicio con una nota técnica corta.
 Usa estos nombres exactos de ejercicio siempre que encajen: {EXS}.`;
 SK.gymReview = `SKILL · REVISIÓN SEMANAL DEL GIMNASIO
 Analiza cada ejercicio comparando sus últimas sesiones (kg × reps × series) con el rango y el RIR objetivo del programa:
@@ -40,7 +40,7 @@ Analiza cada ejercicio comparando sus últimas sesiones (kg × reps × series) c
 Revisa también el volumen por músculo (si sobra o falta) y si la semana de TrainingPeaks que viene obliga a mover alguna sesión. Da la carga concreta en kg para la próxima sesión de cada ejercicio con historial.`;
 SK.live = `SKILL · AJUSTE DE LA SESIÓN EN MARCHA
 Adapta la sesión de gimnasio que el usuario está haciendo ahora mismo a lo que te cuenta (poco tiempo, molestias, máquina ocupada, cansancio).
-- Poco tiempo: quita primero aislamiento no prioritario, luego series de compuestos; nunca el básico principal. Puedes proponer superseries antagonistas.
+- Poco tiempo: baja primero series (mínimo 2) del aislamiento no prioritario y luego de los compuestos; quita ejercicios solo si aun así no cabe, y nunca el básico principal. Puedes proponer superseries antagonistas.
 - Molestia: sustituye por una variante sin dolor (rango de movimiento parcial, agarre neutro, máquina en vez de peso libre). Dolor fuerte o que empeora → termina ese grupo hoy y que lo vea un fisio.
 - Máquina ocupada: alternativa que trabaje el mismo músculo en una posición parecida.
 - Cansancio/mala noche: −1 serie por ejercicio y RIR +1; mantén la carga.
