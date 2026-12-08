@@ -1063,6 +1063,10 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
 .tg-sum{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2);margin-bottom:10px}
 .tg-sum b{color:var(--ink)}
 .tg-g{margin-top:14px}
+.tg-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tg-q{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.tg-q label{font-size:13.5px;color:var(--ink);font-weight:600}
+.seg.wrap{flex-wrap:wrap;height:auto;border-radius:14px;width:fit-content;max-width:100%}
 .tg-g .chips,.tg-lg{gap:6px}
 .tg-lg{display:flex;flex-wrap:wrap;margin:8px 0 2px;pointer-events:none}
 .chip.tg{display:inline-flex;align-items:center;gap:4px}
@@ -5324,10 +5328,14 @@ let TSC = {v:-1};
 function tasteCtx(){
   if(TSC.v === VER) return TSC; const P = S.profile, likes = new Set(P.likes || []);
   const ok = P.picky && (likes.size || (P.tasteOk || []).length) ? new Set([...likes, ...(P.tasteOk || []), ...recentIds(400)]) : null;
-  return TSC = {v:VER, likes, ok};
+  const q = P.taste || {}, no = new Set();   // lo que sus respuestas descartan: pescado, ensaladas o verdura a la vista
+  if(q.veg || q.fish) for(const f of FOOD_MAP.values()){
+    if((f.cat === 'pes' || f.cat === 'mar') && (q.fish === 'no' || (q.fish === 'lik' && !likes.has(f.id)))) no.add(f.id);
+    else if(q.veg && !likes.has(f.id) && ((f.cat === 'ver' && !SAUCE_RX.test(f.id) && (q.veg === 'esc' || RAW_VEG.test(f.id))) || f.id === 'ensalada-mixta')) no.add(f.id); }
+  return TSC = {v:VER, likes, ok, no, q, dl:new Set(P.dishLike || []), dn:new Set(P.dishNo || [])};
 }
 function mnNoHave(d){ const o = S.profile.noHave || {}, ref = d || todayISO(), out = new Set(); for(const k in o) if(o[k] >= ref) out.add(k); return out; }
-function mnBlocked(d){ const s = mnDislikes(); mnNoHave(d).forEach(x => s.add(x)); return s; }
+function mnBlocked(d){ const s = mnDislikes(); mnNoHave(d).forEach(x => s.add(x)); tasteCtx().no.forEach(x => s.add(x)); return s; }
 function mnPruneNoHave(){ const o = S.profile.noHave || {}, t = addD(todayISO(), -1); for(const k in o) if(o[k] < t) delete o[k]; }
 
 /* ---------- papel de cada alimento en el plato ---------- */
@@ -5480,6 +5488,9 @@ function mealCands(d, m){
       if(src === 'base' && role !== 'ver' && role !== 'fru') continue;   // el queso o la salsa que no le gusta se quita, no se cambia por otra cosa
       const a = role === 'ver' || role === 'fru' ? roleFood(role, m, d, ex) || (altFoods(f, m, d, ex, 1)[0] || {}).id : (altFoods(f, m, d, ex, 1)[0] || {}).id; if(a) fx.push(a); }
     if(!fx.length || (src !== 'tpl' && mealOdd(fx, m))) return;
+    if(src !== 'tpl'){ const cats = fx.map(id => FOOD_MAP.get(id).cat);
+      if(m === 'alm' && TS.q.tupper && pISO(d).getDay() % 6 !== 0 && cats.some(c => c === 'pes' || c === 'mar')) return;   // pescado en el táper del trabajo, no
+      if(m === 'des' && TS.q.bfast && (TS.q.bfast === 'dulce') === cats.some(c => ['emb', 'hue', 'car', 'pes'].includes(c))) w -= 5; }
     fx.splice(0, fx.length, ...completeMeal(fx, m, d));
     w += 2.5 * fx.filter(id => TS.likes.has(id)).length;
     const key = [...fx].sort().join('+'), o = out.get(key);
@@ -5489,7 +5500,7 @@ function mealCands(d, m){
   S.tpl.filter(t => t.m === m).forEach(t => add(t.items.map(i => i.f), 'tpl', 6 + Math.min(6, t.used || 0), t.n));
   Object.keys(S.days).sort().slice(-120).forEach(x => { const f = dayItems(x).filter(i => i.m === m).map(i => i.f); if(f.length >= 2) add(f, 'hist', 1.2); });
   Object.keys(S.menu).forEach(x => { if(x === d) return; const f = mnItems(x).filter(i => i.m === m).map(i => i.f); if(f.length >= 2) add(f, 'menu', 0.8); });
-  (MEAL_TPL[m] || []).forEach(([n, f, top]) => add(f, 'base', top ? 3 : 1.5, n));
+  (MEAL_TPL[m] || []).forEach(([n, f, top]) => { const k = m + ':' + n; if(!TS.dn.has(k)) add(f, 'base', (top ? 3 : 1.5) + (TS.dl.has(k) ? 7 : 0), n); });
   if(isMain(m)) [...TS.likes].filter(id => FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === 'plato').forEach(id => add([id], 'like', 3));   // platos que le encantan
   return [...out.values()].map(c => Object.assign(c, {n: c.n || comboName(c.fids)}));
 }
@@ -5500,7 +5511,8 @@ function weekRep(d, m){
   const ws = weekStart(d), used = new Map(), prot = new Map();
   for(let i = 0; i < 7; i++){ const x = addD(ws, i); if(x === d) continue; const k = mealKey(x, m), near = Math.abs(diffD(x, d)) === 1 ? 2 : 1; if(!k) continue; used.set(k, (used.get(k) || 0) + near);
     if(isMain(m)) mainProt(k.split('+')).forEach(id => prot.set(id, (prot.get(id) || 0) + near)); }
-  return c => (used.get(c.key) || 0) * 4 + (isMain(m) ? mainProt(c.fids).reduce((a, id) => a + (prot.get(id) || 0), 0) * 1.5 : 0);
+  const k = (S.profile.taste || {}).variety === 'mucha' ? 1.7 : 1;
+  return c => k * ((used.get(c.key) || 0) * 4 + (isMain(m) ? mainProt(c.fids).reduce((a, id) => a + (prot.get(id) || 0), 0) * 1.5 : 0));
 }
 function rankMeals(d, m, seed){
   const C = mealCands(d, m), rep = weekRep(d, m), R = rng(strSeed(seed));
@@ -5747,7 +5759,7 @@ function mnTools(d){
 }
 function mnPrefsHTML(d){
   const P = S.profile, dl = (P.dislikes || []).map(id => FOOD_MAP.get(id)).filter(Boolean), nh = [...mnNoHave(d)].map(id => FOOD_MAP.get(id)).filter(Boolean), nl = (P.likes || []).filter(id => FOOD_MAP.has(id)).length;
-  const head = `<div class="tg-sum"><span>${P.tasteAt ? `<b>Tus gustos</b> · ♥ ${nl} que te encantan · ✕ ${dl.length} que no${P.picky ? ' · <b>poco variado</b>: el menú solo usa lo que te gusta' : ''}` : '¿Eres de comer poco variado? Marca en 3 minutos lo que te encanta y lo que no, y el menú se hará con eso.'}</span><button class="btn sm ${P.tasteAt ? '' : 'pri'}" data-act="taste">${P.tasteAt ? 'Cambiar mis gustos' : '♥ Test de gustos'}</button></div>`;
+  const head = `<div class="tg-sum"><span>${P.tasteAt ? `<b>Tus gustos</b> · ♥ ${nl} alimentos${(P.dishLike || []).length ? ' y ' + P.dishLike.length + ' platos' : ''} · ✕ ${dl.length + (P.dishNo || []).length} que no${P.picky ? ' · <b>poco variado</b>: el menú solo usa lo que te gusta' : ''}${P.taste ? '' : ' · <b>nuevo:</b> añade tus platos y cómo comes'}` : '¿Eres de comer poco variado? Marca en 3 minutos lo que te encanta y lo que no, y el menú se hará con eso.'}</span><button class="btn sm ${P.tasteAt ? '' : 'pri'}" data-act="taste">${P.tasteAt ? 'Cambiar mis gustos' : '♥ Test de gustos'}</button></div>`;
   if(!dl.length && !nh.length) return `<div class="blk mn-prefs">${head}</div>`;
   const chip = (f, a) => `<button class="chip sm" data-act="${a}" data-f="${f.id}" title="Quitar de la lista">${esc(f.n.split(/[,(]/)[0].trim())} ${ic('x','sm')}</button>`;
   return `<div class="blk mn-prefs">${head}${dl.length ? `<div class="sub-h">No te gustan</div><div class="chips">${dl.map(f => chip(f, 'mn-undislike')).join('')}</div>` : ''}
@@ -5755,37 +5767,68 @@ function mnPrefsHTML(d){
 }
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target && e.target.id === 'swp-q'){ e.preventDefault(); swpCheck(); } });
 
-/* ---------- test de gustos: me encanta / no me gusta / normal ---------- */
+/* ---------- test de gustos: cómo comes, platos y alimentos (me encanta / no me gusta / normal) ---------- */
 const TASTE = [
-  ['Carnes, pescados y huevos', [['pollo-pechuga__a-la-plancha', 'Pechuga de pollo'], ['pollo-muslo__asado-sin-piel', 'Muslo de pollo'], ['pavo-pechuga__a-la-plancha', 'Pavo'], ['ternera-filete-magro__a-la-plancha', 'Filete de ternera'], ['carne-picada-mixta__cerdo-y-ternera-cruda', 'Carne picada'], ['hamburguesa-de-ternera__cruda', 'Hamburguesa'], ['lomo-de-cerdo__a-la-plancha', 'Lomo de cerdo'], ['salchichas-frankfurt', 'Salchichas'], ['salmon__a-la-plancha', 'Salmón'], ['merluza__a-la-plancha', 'Merluza'], ['merluza-rebozada__congelada', 'Pescado rebozado'], ['bacalao__fresco', 'Bacalao'], ['dorada', 'Dorada'], ['atun-en-lata__al-natural', 'Atún de lata'], ['sardinas-en-lata__en-aceite-escurridas', 'Sardinas'], ['gambas__crudas-peladas', 'Gambas'], ['huevo__cocido', 'Huevo cocido'], ['huevo__revuelto-tortilla-francesa', 'Revuelto o tortilla'], ['jamon-cocido-york__extra', 'Jamón cocido'], ['jamon-serrano', 'Jamón serrano'], ['pechuga-de-pavo-fiambre', 'Pavo en lonchas'], ['tofu__firme', 'Tofu']]],
-  ['Lácteos', [['leche-semidesnatada', 'Leche'], ['leche-sin-lactosa__semidesnatada', 'Leche sin lactosa'], ['bebida-de-avena', 'Bebida de avena'], ['bebida-de-soja__sin-azucar', 'Bebida de soja'], ['yogur-natural', 'Yogur natural'], ['yogur-griego', 'Yogur griego'], ['yogur-proteinas__natural', 'Yogur de proteínas'], ['skyr', 'Skyr'], ['queso-fresco-batido__0', 'Queso batido'], ['queso-fresco-tipo-burgos', 'Queso fresco'], ['queso-semicurado', 'Queso curado'], ['mozzarella__fresca', 'Mozzarella'], ['kefir', 'Kéfir']]],
-  ['Hidratos', [['arroz-blanco__cocido', 'Arroz blanco'], ['arroz-integral__cocido', 'Arroz integral'], ['pasta-macarrones-espaguetis__cocida', 'Pasta'], ['patata-papa__cocida', 'Patata cocida'], ['patata-papa__al-horno', 'Patata al horno'], ['boniato__asado', 'Boniato'], ['pan-blanco-barra', 'Pan de barra'], ['pan-de-molde__blanco', 'Pan de molde'], ['pan-integral', 'Pan integral'], ['copos-de-avena', 'Avena'], ['copos-de-maiz-corn-flakes', 'Cereales'], ['muesli__sin-azucar-anadido', 'Muesli'], ['tortitas-de-arroz__integral', 'Tortitas de arroz'], ['tortilla-de-trigo-wrap', 'Wraps'], ['arepa__asada', 'Arepa'], ['cuscus__cocido', 'Cuscús'], ['quinoa__cocida', 'Quinoa'], ['platano-macho__cocido-al-horno', 'Plátano macho']]],
-  ['Legumbres', [['lentejas__cocidas', 'Lentejas'], ['garbanzos__cocidos-bote', 'Garbanzos'], ['alubias-blancas__cocidas-bote', 'Alubias'], ['caraotas-negras-frijoles__cocidas', 'Caraotas'], ['guisantes__cocidos', 'Guisantes'], ['edamame__cocido', 'Edamame'], ['hummus', 'Hummus']]],
-  ['Verduras', [['brocoli__cocido', 'Brócoli'], ['judias-verdes-vainitas__cocidas', 'Judías verdes'], ['calabacin', 'Calabacín'], ['zanahoria', 'Zanahoria'], ['tomate__crudo', 'Tomate'], ['mezcla-de-lechugas-bolsa', 'Lechuga'], ['espinacas__crudas', 'Espinacas'], ['pimiento-rojo', 'Pimiento'], ['cebolla', 'Cebolla'], ['champinones', 'Champiñones'], ['coliflor', 'Coliflor'], ['calabaza-auyama', 'Calabaza'], ['berenjena', 'Berenjena'], ['pepino', 'Pepino'], ['maiz-dulce__conserva', 'Maíz'], ['esparragos-verdes', 'Espárragos'], ['alcachofa__cocida', 'Alcachofa'], ['menestra-de-verduras__congelada', 'Menestra'], ['crema-de-verduras', 'Crema de verduras'], ['tomate-triturado__conserva', 'Tomate triturado']]],
-  ['Frutas', [['platano', 'Plátano'], ['manzana', 'Manzana'], ['naranja', 'Naranja'], ['mandarina', 'Mandarina'], ['kiwi', 'Kiwi'], ['fresas', 'Fresas'], ['arandanos', 'Arándanos'], ['frambuesas', 'Frambuesas'], ['pera', 'Pera'], ['uvas', 'Uvas'], ['pina', 'Piña'], ['melon', 'Melón'], ['sandia-patilla', 'Sandía'], ['mango', 'Mango'], ['melocoton-durazno', 'Melocotón'], ['aguacate', 'Aguacate']]],
-  ['Platos', [['tortilla-de-patatas', 'Tortilla de patatas'], ['pizza-margarita', 'Pizza'], ['lasana-bolonesa', 'Lasaña'], ['croquetas-de-jamon__fritas', 'Croquetas'], ['nuggets-de-pollo', 'Nuggets'], ['sandwich-mixto', 'Sándwich mixto'], ['ensalada-mixta', 'Ensalada mixta'], ['gazpacho', 'Gazpacho'], ['paella-mixta', 'Paella'], ['cocido-madrileno', 'Cocido'], ['empanada-venezolana__frita-carne', 'Empanada']]],
-  ['Grasas, salsas y extras', [['aceite-de-oliva-virgen-extra', 'Aceite de oliva'], ['almendras__crudas', 'Almendras'], ['nueces', 'Nueces'], ['cacahuetes-mani__tostados', 'Cacahuetes'], ['crema-de-cacahuete__100', 'Crema de cacahuete'], ['chocolate-negro-85', 'Chocolate negro'], ['miel', 'Miel'], ['mermelada', 'Mermelada'], ['tomate-frito', 'Tomate frito'], ['ketchup', 'Ketchup'], ['mayonesa', 'Mayonesa'], ['salsa-de-soja', 'Salsa de soja']]]
+  ['Carnes y embutidos', [['pollo-pechuga__a-la-plancha', 'Pechuga de pollo'], ['pollo-muslo__asado-sin-piel', 'Muslo de pollo'], ['pollo-alitas__asadas', 'Alitas de pollo'], ['pavo-pechuga__a-la-plancha', 'Pavo'], ['ternera-filete-magro__a-la-plancha', 'Filete de ternera'], ['entrecot-de-ternera__a-la-plancha', 'Entrecot'], ['solomillo-de-ternera__a-la-plancha', 'Solomillo'], ['carne-picada-de-ternera__5-grasa-cruda', 'Carne picada'], ['hamburguesa-de-ternera__cruda', 'Hamburguesa'], ['lomo-de-cerdo__a-la-plancha', 'Lomo de cerdo'], ['costillas-de-cerdo__asadas', 'Costillas'], ['cordero-pierna__asada', 'Cordero'], ['bacon__lonchas', 'Bacon'], ['salchichas-frankfurt', 'Salchichas'], ['jamon-cocido-york__extra', 'Jamón cocido'], ['jamon-serrano', 'Jamón serrano'], ['pechuga-de-pavo-fiambre', 'Pavo en lonchas'], ['lomo-embuchado', 'Lomo embuchado'], ['chorizo__curado', 'Chorizo']]],
+  ['Pescados y mariscos', [['salmon__a-la-plancha', 'Salmón'], ['salmon-ahumado', 'Salmón ahumado'], ['merluza__a-la-plancha', 'Merluza'], ['merluza-rebozada__congelada', 'Pescado rebozado'], ['bacalao__fresco', 'Bacalao'], ['dorada', 'Dorada'], ['lubina', 'Lubina'], ['atun-en-lata__al-natural', 'Atún de lata'], ['sardinas-en-lata__en-aceite-escurridas', 'Sardinas'], ['gambas__crudas-peladas', 'Gambas'], ['calamares-a-la-romana__fritos', 'Calamares'], ['mejillones__cocidos-carne', 'Mejillones'], ['pulpo__cocido', 'Pulpo'], ['palitos-de-surimi', 'Surimi']]],
+  ['Huevos y proteína vegetal', [['huevo__cocido', 'Huevo cocido'], ['huevo__revuelto-tortilla-francesa', 'Revuelto o tortilla'], ['huevo__frito', 'Huevo frito'], ['clara-de-huevo', 'Claras'], ['tofu__firme', 'Tofu']]],
+  ['Lácteos', [['leche-semidesnatada', 'Leche'], ['leche-sin-lactosa__semidesnatada', 'Leche sin lactosa'], ['bebida-de-avena', 'Bebida de avena'], ['bebida-de-soja__sin-azucar', 'Bebida de soja'], ['bebida-de-almendra__sin-azucar', 'Bebida de almendra'], ['yogur-natural', 'Yogur natural'], ['yogur-natural__sin-lactosa', 'Yogur sin lactosa'], ['yogur-griego', 'Yogur griego'], ['yogur-proteinas__natural', 'Yogur de proteínas'], ['skyr', 'Skyr'], ['kefir', 'Kéfir'], ['queso-fresco-batido__0', 'Queso batido'], ['queso-fresco-tipo-burgos', 'Queso fresco'], ['queso-cottage', 'Cottage'], ['queso-semicurado', 'Queso curado'], ['queso-en-lonchas-sandwich', 'Queso en lonchas'], ['mozzarella__fresca', 'Mozzarella'], ['mozzarella__rallada', 'Queso rallado'], ['queso-crema-tipo-philadelphia', 'Queso de untar'], ['queso-blanco-llanero-duro', 'Queso llanero']]],
+  ['Hidratos', [['arroz-blanco__cocido', 'Arroz blanco'], ['arroz-basmati__cocido', 'Arroz basmati'], ['arroz-integral__cocido', 'Arroz integral'], ['pasta-macarrones-espaguetis__cocida', 'Pasta'], ['pasta-integral__cocida', 'Pasta integral'], ['noquis-de-patata__cocidos', 'Ñoquis'], ['patata-papa__cocida', 'Patata cocida'], ['patata-papa__al-horno', 'Patata al horno'], ['patata-papa__frita-casera', 'Patatas fritas'], ['boniato__asado', 'Boniato'], ['yuca__cocida', 'Yuca'], ['platano-macho__cocido-al-horno', 'Plátano macho'], ['platano-macho__frito-tajadas', 'Tajadas'], ['cuscus__cocido', 'Cuscús'], ['quinoa__cocida', 'Quinoa'], ['pan-blanco-barra', 'Pan de barra'], ['pan-de-molde__blanco', 'Pan de molde'], ['pan-integral', 'Pan integral'], ['pan-de-hamburguesa', 'Pan de hamburguesa'], ['tortilla-de-trigo-wrap', 'Wraps'], ['arepa__asada', 'Arepa'], ['cachapa__con-mantequilla', 'Cachapa'], ['copos-de-avena', 'Avena'], ['copos-de-maiz-corn-flakes', 'Cereales'], ['muesli__sin-azucar-anadido', 'Muesli'], ['granola__con-miel', 'Granola'], ['tortitas-de-arroz__integral', 'Tortitas de arroz'], ['galletas-maria', 'Galletas']]],
+  ['Legumbres', [['lentejas__cocidas', 'Lentejas'], ['garbanzos__cocidos-bote', 'Garbanzos'], ['alubias-blancas__cocidas-bote', 'Alubias blancas'], ['alubias-rojas__cocidas-bote', 'Alubias rojas'], ['caraotas-negras-frijoles__cocidas', 'Caraotas'], ['guisantes__cocidos', 'Guisantes'], ['edamame__cocido', 'Edamame'], ['hummus', 'Hummus']]],
+  ['Verduras', [['tomate__crudo', 'Tomate'], ['mezcla-de-lechugas-bolsa', 'Lechuga'], ['rucula-canonigos', 'Rúcula y canónigos'], ['pepino', 'Pepino'], ['zanahoria', 'Zanahoria'], ['pimiento-rojo', 'Pimiento rojo'], ['pimiento-verde', 'Pimiento verde'], ['cebolla', 'Cebolla'], ['champinones', 'Champiñones'], ['calabacin', 'Calabacín'], ['berenjena', 'Berenjena'], ['calabaza-auyama', 'Calabaza'], ['brocoli__cocido', 'Brócoli'], ['coliflor', 'Coliflor'], ['judias-verdes-vainitas__cocidas', 'Judías verdes'], ['espinacas__crudas', 'Espinacas crudas'], ['espinacas__cocidas', 'Espinacas cocidas'], ['esparragos-verdes', 'Espárragos'], ['alcachofa__cocida', 'Alcachofa'], ['puerro', 'Puerro'], ['col-repollo', 'Repollo'], ['remolacha__cocida', 'Remolacha'], ['maiz-dulce__conserva', 'Maíz'], ['menestra-de-verduras__congelada', 'Menestra'], ['crema-de-verduras', 'Crema de verduras'], ['aceitunas__verdes', 'Aceitunas']]],
+  ['Frutas', [['platano', 'Plátano'], ['manzana', 'Manzana'], ['naranja', 'Naranja'], ['mandarina', 'Mandarina'], ['kiwi', 'Kiwi'], ['fresas', 'Fresas'], ['arandanos', 'Arándanos'], ['frambuesas', 'Frambuesas'], ['cerezas', 'Cerezas'], ['pera', 'Pera'], ['uvas', 'Uvas'], ['pina', 'Piña'], ['melon', 'Melón'], ['sandia-patilla', 'Sandía'], ['mango', 'Mango'], ['papaya-lechosa', 'Papaya'], ['melocoton-durazno', 'Melocotón'], ['granada', 'Granada'], ['datiles__medjool', 'Dátiles'], ['aguacate', 'Aguacate']]],
+  ['Platos preparados', [['tortilla-de-patatas', 'Tortilla de patatas'], ['espaguetis-a-la-bolonesa', 'Espaguetis boloñesa'], ['arroz-con-pollo', 'Arroz con pollo'], ['paella-mixta', 'Paella'], ['lasana-bolonesa', 'Lasaña'], ['pizza-margarita', 'Pizza'], ['hamburguesa-con-pan-comida-rapida', 'Hamburguesa completa'], ['pabellon-criollo', 'Pabellón'], ['carne-mechada', 'Carne mechada'], ['empanada-venezolana__frita-carne', 'Empanada'], ['tequenos__fritos', 'Tequeños'], ['lentejas-estofadas-con-chorizo', 'Lentejas estofadas'], ['cocido-madrileno', 'Cocido'], ['croquetas-de-jamon__fritas', 'Croquetas'], ['nuggets-de-pollo', 'Nuggets'], ['sandwich-mixto', 'Sándwich mixto'], ['ensalada-mixta', 'Ensalada mixta'], ['ensaladilla-rusa', 'Ensaladilla'], ['gazpacho', 'Gazpacho'], ['arroz-tres-delicias', 'Arroz tres delicias'], ['sushi-maki-nigiri', 'Sushi'], ['kebab-durum', 'Kebab']]],
+  ['Frutos secos, salsas y extras', [['aceite-de-oliva-virgen-extra', 'Aceite de oliva'], ['mantequilla', 'Mantequilla'], ['almendras__crudas', 'Almendras'], ['nueces', 'Nueces'], ['cacahuetes-mani__tostados', 'Cacahuetes'], ['anacardos-merey', 'Anacardos'], ['pistachos__tostados', 'Pistachos'], ['crema-de-cacahuete__100', 'Crema de cacahuete'], ['chocolate-negro-85', 'Chocolate negro'], ['chocolate-con-leche', 'Chocolate con leche'], ['crema-de-cacao-y-avellanas', 'Crema de cacao'], ['miel', 'Miel'], ['mermelada', 'Mermelada'], ['tomate-frito', 'Tomate frito'], ['tomate-triturado__conserva', 'Tomate triturado'], ['ketchup', 'Ketchup'], ['mayonesa', 'Mayonesa'], ['mostaza', 'Mostaza'], ['salsa-barbacoa', 'Barbacoa'], ['salsa-de-soja', 'Salsa de soja'], ['pesto', 'Pesto'], ['guacamole', 'Guacamole']]]
 ];
+// Preguntas rápidas: el primer valor de cada una ('') es «me da igual»
+const TASTE_Q = [
+  ['variety', '¿Cuánta variedad quieres en el menú?', [['poca', 'Poca: repetir lo que me gusta'], ['', 'Normal'], ['mucha', 'Mucha']]],
+  ['bfast', 'El desayuno', [['dulce', 'Dulce'], ['salado', 'Salado'], ['', 'Los dos']]],
+  ['veg', 'La verdura', [['', 'Cruda y cocinada'], ['coc', 'Mejor cocinada, sin ensaladas'], ['esc', 'Solo si no se nota (cremas, salsas)']]],
+  ['fish', 'Pescado y marisco', [['', 'Sí, casi todo'], ['lik', 'Solo los que marco con ♥'], ['no', 'No']]],
+  ['tupper', 'El almuerzo entre semana', [['', 'En casa'], ['tup', 'En táper, en el trabajo']]],
+  ['time', 'Tiempo para cocinar', [['poco', 'Poco: 15 minutos'], ['', 'Normal'], ['mucho', 'Me gusta cocinar']]]
+];
+const TASTE_M = [['des', 'Desayunos'], ['mm', 'Media mañana'], ['alm', 'Almuerzos'], ['mer', 'Meriendas'], ['cen', 'Cenas']];
+const RAW_VEG = /lechuga|rucula|canonigo|ensalada|tomate__crudo|pepino|espinacas__crudas|apio/;
 const tasteIds = () => TASTE.flatMap(([, L]) => L.map(x => x[0])).filter(id => FOOD_MAP.has(id));
 let TG = null;
-const tgSt = id => TG.likes.has(id) ? 'like' : TG.dis.has(id) ? 'dis' : '';
-function tgChip(id, n){ const f = FOOD_MAP.get(id); if(!f) return ''; const st = tgSt(id), lab = n || f.n.split(/[,(]/)[0].trim();
-  return `<button class="chip tg ${st}" data-act="tg" data-f="${id}" data-n="${esc(lab)}" aria-label="${esc(lab)}: ${st === 'like' ? 'te encanta' : st === 'dis' ? 'no te gusta' : 'normal'}"><i>${st === 'like' ? '♥' : st === 'dis' ? '✕' : ''}</i>${esc(lab)}</button>`; }
+const tgSt = k => TG.likes.has(k) || TG.dl.has(k) ? 'like' : TG.dis.has(k) || TG.dn.has(k) ? 'dis' : '';
+function tgChip(id, n, dish){ const f = dish ? null : FOOD_MAP.get(id); if(!dish && !f) return ''; const st = tgSt(id), lab = n || f.n.split(/[,(]/)[0].trim();
+  return `<button class="chip tg ${st}" data-act="tg" data-f="${esc(id)}" ${dish ? 'data-dish="1"' : ''} data-n="${esc(lab)}" aria-label="${esc(lab)}: ${st === 'like' ? 'te encanta' : st === 'dis' ? 'no te gusta' : 'normal'}"><i>${st === 'like' ? '♥' : st === 'dis' ? '✕' : ''}</i>${esc(lab)}</button>`; }
+function tgCount(){ const el = $('#tg-cnt'); if(el) el.innerHTML = `♥ <b>${TG.likes.size}</b> alimentos y <b>${TG.dl.size}</b> platos · ✕ <b>${TG.dis.size + TG.dn.size}</b>`; }
 function tasteOpen(){
-  const P = S.profile, ids = new Set(tasteIds()); TG = {likes:new Set(P.likes || []), dis:new Set(P.dislikes || [])};
-  const extra = [...TG.likes, ...TG.dis].filter(id => FOOD_MAP.has(id) && !ids.has(id));
-  openModal(`<p class="hint" style="margin:0 0 6px">Toca cada alimento: <b>una vez</b> = te encanta, <b>dos</b> = no te gusta, <b>tres</b> = normal (lo comes sin problema). El menú, los cambios de alimento y la IA se basan en esto.</p>
-    <div class="tg-lg"><span class="chip tg like"><i>♥</i>Me encanta</span><span class="chip tg dis"><i>✕</i>No me gusta</span><span class="chip tg"><i></i>Normal</span></div>
-    ${TASTE.map(([g, L]) => `<div class="tg-g"><div class="sub-h">${g}</div><div class="chips">${L.filter(([id]) => FOOD_MAP.has(id)).map(([id, n]) => tgChip(id, n)).join('')}</div></div>`).join('')}
-    <div class="tg-g"><div class="sub-h">¿Falta algo?</div><input class="inp" id="tg-q" data-in="tg-q" placeholder="Busca un alimento o un plato" autocomplete="off"><div class="chips" id="tg-res" style="margin-top:8px"></div>${extra.length ? `<div class="chips" style="margin-top:8px">${extra.map(id => tgChip(id)).join('')}</div>` : ''}</div>
-    <div class="fld" style="margin-top:16px"><label for="tg-notes">Cómo te gustan las cosas</label><textarea id="tg-notes" class="inp" rows="3" placeholder="Ej.: la verdura solo en crema o en tortilla; el pollo a la plancha o empanado, nunca guisado; el pescado solo merluza o salmón; nada picante">${esc(P.foodNotes || '')}</textarea></div>
-    <label class="switch" style="margin-top:14px;align-items:flex-start"><input type="checkbox" id="tg-picky" ${P.picky || (!P.tasteAt && (P.dislikes || []).length >= 8) ? 'checked' : ''}> <span>Como poco variado: prefiero repetir lo que me gusta<br><small class="muted">El menú solo usará lo que te encanta, lo que marcas como normal y lo que ya comes.</small></span></label>`,
-    {title:'Tus gustos', cls:'lg', foot:`<button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="tg-save">${ic('check', 'sm')} Guardar mis gustos</button>`});
+  const P = S.profile, ids = new Set(tasteIds()), q0 = P.taste || {};
+  TG = {likes:new Set(P.likes || []), dis:new Set(P.dislikes || []), dl:new Set(P.dishLike || []), dn:new Set(P.dishNo || []), tab:'q', q:Object.assign({variety: P.picky ? 'poca' : '', bfast:'', veg:'', fish:'', tupper:'', time:''}, q0)};
+  const extra = [...TG.likes, ...TG.dis].filter(id => FOOD_MAP.has(id) && !ids.has(id)), lg = `<div class="tg-lg"><span class="chip tg like"><i>♥</i>Me encanta</span><span class="chip tg dis"><i>✕</i>No me gusta</span><span class="chip tg"><i></i>Normal</span></div>`;
+  const how = 'Toca: <b>una vez</b> = te encanta, <b>dos</b> = no te gusta, <b>tres</b> = normal.';
+  openModal(`<div class="tg-top"><span class="seg" id="tg-tabs">${[['q', '1 · Cómo comes'], ['d', '2 · Platos'], ['f', '3 · Alimentos']].map(([k, n]) => `<button class="${k === 'q' ? 'on' : ''}" data-act="tg-tab" data-v="${k}">${n}</button>`).join('')}</span><span class="muted" id="tg-cnt" style="font-size:12.5px"></span></div>
+    <div class="tg-pane" data-tab="q">
+      <p class="hint" style="margin:0 0 4px">Seis preguntas rápidas. Con esto, tus platos y tus alimentos, el menú, los cambios de alimento y la IA saben cómo comes.</p>
+      ${TASTE_Q.map(([k, n, O]) => `<div class="tg-q"><label>${n}</label><span class="seg wrap" data-q="${k}">${O.map(([v, t]) => `<button class="${(TG.q[k] || '') === v ? 'on' : ''}" data-act="tg-q" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</span></div>`).join('')}
+      <div class="fld" style="margin-top:16px"><label for="tg-notes">Cómo te gustan las cosas (lo que no cabe en un toque)</label><textarea id="tg-notes" class="inp" rows="3" placeholder="Ej.: el pollo a la plancha o empanado, nunca guisado; nada picante; la fruta mejor entera que en batido; los fines de semana como fuera">${esc(P.foodNotes || '')}</textarea></div>
+    </div>
+    <div class="tg-pane" data-tab="d" style="display:none">
+      <p class="hint" style="margin:0 0 6px">Marca los platos tal como te los pondría el menú. ${how} Los que te encantan saldrán más; los que no, nunca.</p>${lg}
+      ${TASTE_M.map(([m, n]) => `<div class="tg-g"><div class="sub-h">${n}</div><div class="chips">${(MEAL_TPL[m] || []).map(([nm]) => tgChip(m + ':' + nm, nm, true)).join('')}</div></div>`).join('')}
+    </div>
+    <div class="tg-pane" data-tab="f" style="display:none">
+      <p class="hint" style="margin:0 0 6px">${how} Lo que dejes en normal se usa sin darle prioridad.</p>${lg}
+      ${TASTE.map(([g, L]) => `<div class="tg-g"><div class="sub-h">${g}</div><div class="chips">${L.filter(([id]) => FOOD_MAP.has(id)).map(([id, n]) => tgChip(id, n)).join('')}</div></div>`).join('')}
+      <div class="tg-g"><div class="sub-h">¿Falta algo?</div><input class="inp" id="tg-q" data-in="tg-q" placeholder="Busca un alimento o un plato" autocomplete="off"><div class="chips" id="tg-res" style="margin-top:8px"></div>${extra.length ? `<div class="chips" style="margin-top:8px">${extra.map(id => tgChip(id)).join('')}</div>` : ''}</div>
+    </div>`,
+    {title:'Tus gustos', cls:'lg', foot:`<button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn" data-act="tg-next" id="tg-next">Siguiente</button><button class="btn pri" data-act="tg-save">${ic('check', 'sm')} Guardar mis gustos</button>`});
+  tgCount();
+}
+function tgTab(k){
+  if(!TG) return; const order = ['q', 'd', 'f']; if(k === 'next') k = order[(order.indexOf(TG.tab) + 1) % 3]; TG.tab = k;
+  $$('.tg-pane').forEach(el => { el.style.display = el.dataset.tab === k ? '' : 'none'; }); $$('#tg-tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === k));
+  const nx = $('#tg-next'); if(nx) nx.style.display = k === 'f' ? 'none' : ''; const mb = MODAL && MODAL.el.querySelector('.modal-b'); if(mb) mb.scrollTop = 0;
 }
 function tgCycle(el){
-  const id = el.dataset.f, st = tgSt(id);
-  if(st === '') TG.likes.add(id); else if(st === 'like'){ TG.likes.delete(id); TG.dis.add(id); } else TG.dis.delete(id);
-  $$(`.tg[data-f="${id}"]`).forEach(b => { if(b.closest('.tg-lg')) return; b.outerHTML = tgChip(id, b.dataset.n); });
+  const id = el.dataset.f, dish = !!el.dataset.dish, L = dish ? TG.dl : TG.likes, D = dish ? TG.dn : TG.dis, st = tgSt(id);
+  if(st === '') L.add(id); else if(st === 'like'){ L.delete(id); D.add(id); } else D.delete(id);
+  $$('.tg[data-f]').forEach(b => { if(b.dataset.f === id) b.outerHTML = tgChip(id, b.dataset.n, dish); }); tgCount();
 }
 function tgSearch(q){
   const box = $('#tg-res'); if(!box) return; q = norm(q).trim(); if(q.length < 2){ box.innerHTML = ''; return; }
@@ -5797,9 +5840,10 @@ function tgSearch(q){
 function tgSave(){
   if(!TG) return; const P = S.profile, u = snapshotUndo('Gustos guardados');
   P.likes = [...TG.likes]; P.dislikes = [...TG.dis]; P.tasteOk = tasteIds().filter(id => !TG.likes.has(id) && !TG.dis.has(id));
-  P.foodNotes = ($('#tg-notes').value || '').trim().slice(0, 600); P.picky = $('#tg-picky').checked; P.tasteAt = todayISO();
+  P.dishLike = [...TG.dl]; P.dishNo = [...TG.dn]; P.taste = Object.assign({}, TG.q); P.picky = TG.q.variety === 'poca';
+  P.foodNotes = ($('#tg-notes').value || '').trim().slice(0, 600); P.tasteAt = todayISO();
   save(); closeModal(true); render(); u();
-  toast(ic('check', 'sm') + ` Gustos guardados: ♥ ${P.likes.length} · ✕ ${P.dislikes.length}${P.picky ? ' · menú poco variado' : ''}`);
+  toast(ic('check', 'sm') + ` Gustos guardados: ♥ ${P.likes.length} alimentos y ${P.dishLike.length} platos · ✕ ${P.dislikes.length + P.dishNo.length}`);
 }
 
 /* =====================================================================
@@ -7822,6 +7866,8 @@ const ACT = {
   'mwc-go': () => mwcGo(),
   'mwc-prev': () => mwcPrev(),
   'taste': () => tasteOpen(), 'tg': el => tgCycle(el), 'tg-save': () => tgSave(),
+  'tg-tab': el => tgTab(el.dataset.v), 'tg-next': () => tgTab('next'),
+  'tg-q': el => { if(!TG) return; TG.q[el.dataset.k] = el.dataset.v; $$(`[data-q="${el.dataset.k}"] button`).forEach(b => b.classList.toggle('on', b === el)); },
   'mn-undislike': el => { S.profile.dislikes = (S.profile.dislikes || []).filter(x => x !== el.dataset.f); save(); render(); },
   'mn-unnohave': el => { delete (S.profile.noHave || {})[el.dataset.f]; save(); render(); },
   'mnc-t': el => { if(!MNCP) return; const d = el.dataset.d; if(MNCP.sel.has(d)) MNCP.sel.delete(d); else MNCP.sel.add(d); el.classList.toggle('on', MNCP.sel.has(d)); },

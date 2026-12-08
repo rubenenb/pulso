@@ -215,6 +215,9 @@ function ctxProfile(){
   const fnm = id => FOOD_MAP.get(id) ? FOOD_MAP.get(id).n : id;
   if((P.likes || []).length) lines.push('Le encanta: ' + P.likes.map(fnm).slice(0, 80).join(', ') + '.');
   if((P.dislikes || []).length) lines.push('No le gusta (no lo propongas nunca): ' + P.dislikes.map(fnm).slice(0, 80).join(', ') + '.');
+  if((P.dishLike || []).length) lines.push('Platos que le encantan: ' + P.dishLike.map(k => k.split(':').slice(1).join(':')).join('; ') + '.');
+  if((P.dishNo || []).length) lines.push('Platos que NO quiere: ' + P.dishNo.map(k => k.split(':').slice(1).join(':')).join('; ') + '.');
+  { const q = P.taste || {}, T = [q.variety === 'mucha' ? 'quiere mucha variedad' : '', q.bfast ? 'desayuno ' + q.bfast : '', q.veg === 'coc' ? 'verdura cocinada, sin ensaladas' : q.veg === 'esc' ? 'verdura solo si no se nota (cremas, salsas, tortillas)' : '', q.fish === 'no' ? 'no come pescado ni marisco' : q.fish === 'lik' ? 'de pescado, solo los que le encantan' : '', q.tupper ? 'el almuerzo entre semana es de táper en el trabajo (que aguante bien recalentado, sin pescado)' : '', q.time === 'poco' ? 'poco tiempo para cocinar (recetas de 15 min)' : q.time === 'mucho' ? 'le gusta cocinar' : ''].filter(Boolean); if(T.length) lines.push('Cómo come: ' + T.join('; ') + '.'); }
   if(P.foodNotes) lines.push('Cómo le gustan las cosas: ' + P.foodNotes);
   if(P.picky) lines.push('COME POCO VARIADO: usa solo lo que le encanta, lo que marcó como normal y lo que ya come (lista de alimentos); repetir está bien.');
   lines.push(`Entrena: ${mySports().map(k => SPORTS[k].n.toLowerCase()).join(', ')}; ${P.tp !== false ? 'su entrenador le planifica en TrainingPeaks' : 'no usa TrainingPeaks (no hay plan de entrenador: tú propones también el cardio si lo pide)'}.`);
