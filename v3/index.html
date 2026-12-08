@@ -1479,6 +1479,10 @@ html[data-theme=light] .bm-l0{fill:var(--axis);background:var(--axis)}
 .hy-sub b{color:var(--ink)}
 .hy-act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .hy-wn{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--ink-2)}
+.hy-from{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:14px 0 12px;font-size:13.5px;color:var(--ink-2)}
+.hy-from .seg button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:34px;padding:4px 6px;line-height:1.1}
+.hy-from .seg small{font-size:10.5px;opacity:.7}
+.hy-from>small{flex-basis:100%;font-size:12.5px}
 .hy-tp{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:rgb(var(--fgc) / .03);cursor:pointer}
 .hy-tp input{width:20px;height:20px;margin-top:2px;accent-color:var(--amber);flex:none;cursor:pointer}
 .hy-tp-b b{display:block;font-size:14px;color:var(--ink)}
@@ -7766,10 +7770,13 @@ function hySplits(H, W){
 /* ---- qué día va cada sesión ---- */
 const HY_DEF_DAYS = {2:[0, 3], 3:[0, 3, 4], 4:[0, 1, 3, 4], 5:[0, 1, 2, 4, 5], 6:[0, 1, 2, 3, 4, 5]};
 function hyAssign(B, H, W){
-  const N = B.sessions.length, idx = [...Array(7).keys()];
-  if(!(H.tp && W && W.hasPlan)){ const fx = H.split === 'custom' && H.custom && Array.isArray(H.custom.days) && H.custom.days.length === N && H.custom.days.every(x => x >= 0 && x < 7) ? H.custom.days : null; const dd = fx || HY_DEF_DAYS[N] || idx.slice(0, N); return {map: B.sessions.map((s, i) => dd[i] ?? i), auto:false}; }
+  const NA = B.sessions.length, idx = [...Array(7).keys()], from = hyFrom(H, W && W.ws), N = Math.min(NA, 7 - from), SS = B.sessions.slice(0, N);   // si la semana empieza tarde, caben las primeras N sesiones
+  if(!(H.tp && W && W.hasPlan)){ const fx = H.split === 'custom' && H.custom && Array.isArray(H.custom.days) && H.custom.days.length === NA && H.custom.days.every(x => x >= 0 && x < 7) ? H.custom.days : null; let dd = fx || HY_DEF_DAYS[NA] || idx.slice(0, NA);
+    if(from > 0){ const sh = from - Math.min(...dd), L = idx.slice(from);   // rutina con días propios: se desplaza; si no, un día sí y otro no desde el inicio, o repartidas si no caben así
+      dd = fx && N === NA && Math.max(...dd) + sh <= 6 ? dd.map(x => x + sh) : from + 2 * (N - 1) <= 6 ? Array.from({length:N}, (_, i) => from + 2 * i) : Array.from({length:N}, (_, i) => L[Math.round(i * (L.length - 1) / Math.max(1, N - 1))]); }
+    return {map: B.sessions.map((s, i) => from > 0 ? dd[i] : dd[i] ?? i), auto:false, from, out:NA - N}; }
   const D = W.days, musc = s => new Set(s.ex.filter(e => e.sets >= 2 && e.m !== 'abdomen').map(e => e.m));
-  const M = B.sessions.map(musc);
+  const M = SS.map(musc);
   const costDay = (s, i) => { const d = D[i], nx = D[i + 1], pv = D[i - 1]; let c = 0;
     if(s.legs >= 2){ if(nx && nx.legKey) c += 100; if(d.legKey) c += 30; if(pv && pv.long.some(x => x === 'car')) c += 20; if(d.tss >= 150) c += 25; if(nx && nx.swimKey) c += 4; }
     else if(s.legs === 1){ if(nx && nx.legKey) c += 30; if(d.legKey) c += 10; }
@@ -7780,18 +7787,20 @@ function hyAssign(B, H, W){
   let best = null;
   const choose = (start, k, acc) => { if(k === 0){ permute(acc); return; } for(let i = start; i < 7; i++) choose(i + 1, k - 1, acc.concat(i)); };
   const permute = days => { const go = (rest, cur) => { if(!rest.length){ evalA(cur); return; } rest.forEach((d, j) => go(rest.filter((_, q) => q !== j), cur.concat(d))); }; go(days, []); };
-  const evalA = map => { let c = 0; B.sessions.forEach((s, i) => c += costDay(s, map[i]));
+  const evalA = map => { let c = 0; SS.forEach((s, i) => c += costDay(s, map[i]));
     for(let a = 0; a < N; a++) for(let b = 0; b < N; b++){ if(a === b) continue; const gap = map[b] - map[a]; if(gap <= 0) continue; const ov = [...M[a]].filter(m => M[b].has(m)).length;
-      if(gap === 1 && ov >= 2) c += 45; if(gap === 1 && B.sessions[a].legs >= 2 && B.sessions[b].legs >= 1) c += 60; if(gap === 2 && B.sessions[a].legs >= 2 && B.sessions[b].legs >= 2) c += 25; }
+      if(gap === 1 && ov >= 2) c += 45; if(gap === 1 && SS[a].legs >= 2 && SS[b].legs >= 1) c += 60; if(gap === 2 && SS[a].legs >= 2 && SS[b].legs >= 2) c += 25; }
     const order = map.map((d, i) => [d, i]).sort((x, y) => x[0] - y[0]).map(x => x[1]); order.forEach((si, pos) => { if(si !== pos) c += 0.5; });   // respeta el orden A/B si da igual
     if(!best || c < best.c) best = {c, map: map.slice()}; };
-  choose(0, N, []);
-  return {map: best.map, auto:true};
+  choose(from, N, []);
+  return {map: B.sessions.map((s, i) => best.map[i]), auto:true, from, out:NA - N};
 }
+// Día en que empieza el gimnasio una semana concreta (0 = lunes): se elige en la tarjeta del programa
+const hyFrom = (H, ws) => clamp(+((H && H.from || {})[ws]) || 0, 0, 6);
 function hyLite(B, W, A){
   B.sessions.forEach((s, i) => { s.day = A.map[i]; });
   if(!W) return;
-  B.sessions.forEach((s, i) => { const d = W.days[A.map[i]], nx = W.days[A.map[i] + 1]; s.day = A.map[i];
+  B.sessions.forEach((s, i) => { if(A.map[i] == null) return; const d = W.days[A.map[i]], nx = W.days[A.map[i] + 1]; s.day = A.map[i];
     s.lite = !!(s.legs >= 2 && ((nx && nx.legKey) || (d && d.tss >= 150)));
     if(s.lite){ const used = new Set(s.ex.map(e => e.n)); s.ex.forEach(e => { if(e.slot && HS[e.slot].lite && HLEG.includes(e.m)){ used.delete(e.n); const n = hyPick(e.slot, {eq:hyH().eq}, used, true); if(n && n !== e.n){ e.from = e.n; e.n = n; e.tip = HX[n].t; } e.sets = Math.max(2, e.sets - 1); e.rir = Math.max(e.rir, 2); } }); }
     s.why = hyWhy(s, d, nx, W);
@@ -7823,12 +7832,13 @@ function hyCard(d){
     <div class="hy-act"><div class="hy-wn"><button class="icon-btn" data-act="hy-wk" data-v="-1" aria-label="Semana anterior">${ic('left')}</button><span>${shortDate(ws)} – ${shortDate(addD(ws, 6))}</span><button class="icon-btn" data-act="hy-wk" data-v="1" aria-label="Semana siguiente">${ic('right')}</button></div>${aiSlot('gym-head', H, ws)}<button class="btn sm" data-act="hy-setup">${ic('set', 'sm')} Cambiar programa</button></div></div>
     ${aiSlot('gym-note', H, ws)}
     ${hyTri() && S.profile.tp !== false ? `<label class="hy-tp"><input type="checkbox" data-ch="hy-tp" ${H.tp ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>${!H.tp ? 'Desactivado: días fijos y volumen estándar.' : W.hasPlan ? `${fk(W.tot)} TSS esta semana${W.avg ? ` · lo habitual ${fk(W.avg)}` : ''} · semana <b>${W.lvl === 'alta' ? 'cargada' : W.lvl === 'descarga' ? 'suave' : 'normal'}</b>. Coloco cada sesión donde menos interfiere y adapto la pierna.` : 'No hay plan de TrainingPeaks para esta semana: importa el CSV «Workout Summary» con fechas futuras.'}</small></span></label>` : ''}
+    <div class="hy-from"><span>Esta semana empiezo el</span><span class="seg">${W.days.map((dd, i) => `<button class="${A.from === i ? 'on' : ''}" data-act="hy-from" data-v="${i}" title="${cap(pISO(dd.x).toLocaleDateString('es-ES', {weekday:'long', day:'numeric'}))}">${dn[i]}<small>${pISO(dd.x).getDate()}</small></button>`).join('')}</span>${ws === weekStart(t) && A.from !== Math.min(6, diffD(ws, t) + 1) && diffD(ws, t) < 6 ? `<button class="btn sm ghost" data-act="hy-from" data-v="${diffD(ws, t) + 1}">Empezar mañana</button>` : ''}${A.out ? `<small class="warn">Desde ese día caben ${B.sessions.length - A.out} de ${B.sessions.length} sesiones: ${B.sessions.slice(-A.out).map(s => '«' + esc(s.n) + '»').join(' y ')} ${A.out === 1 ? 'se queda' : 'se quedan'} fuera esta semana.</small>` : A.from ? '<small class="muted">Solo cambia esta semana; la siguiente vuelve a empezar el lunes.</small>' : ''}</div>
     <div class="hy-wk">${W.days.map((dd, i) => { const si = B.sessions.findIndex(s => s.day === i), s = B.sessions[si];
       return `<div class="hy-d ${dd.x === t ? 'today' : ''} ${s ? 'on' : ''}"><div class="hy-dh"><b>${dn[i]}</b><span>${pISO(dd.x).getDate()}</span></div>
         <div class="hy-e">${dd.E.length ? dd.E.map(o => `<span style="--c:${(SPORTS[o.w.sport] || SPORTS.otr).hex}" title="${esc(o.w.title || '')}">${ic((SPORTS[o.w.sport] || SPORTS.otr).icon, 'sm')}${esc((o.w.title || SPORTS[o.w.sport].n).slice(0, 16))}</span>`).join('') : '<span class="hy-rest">Descanso</span>'}</div>
         ${s ? `<div class="hy-g ${s.lite ? 'lite' : ''}"><b>${esc(s.n)}</b><small>~${s.min} min${s.lite ? ' · ligera' : ''}</small>${!dd.past || dd.x === t ? `<button class="btn sm pri" data-act="live-start" data-v="h:${ws}:${si}">${ic('act', 'sm')} Empezar</button>` : ''}</div><p class="hy-why">${s.why || ''}</p>` : ''}</div>`; }).join('')}</div>
     ${B.TG.why.length ? `<ul class="hy-notes">${B.TG.why.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
-    <div class="hy-ss">${B.sessions.map((s, si) => `<details class="hy-s" ${si === 0 ? 'open' : ''}><summary><b>${esc(s.n)}</b><span class="muted">${dn[s.day] != null ? cap(pISO(W.days[s.day].x).toLocaleDateString('es-ES', {weekday:'long'})) + ' · ' : ''}${s.ex.length} ejercicios · ${s.ex.reduce((a, e) => a + e.sets, 0)} series · ~${s.min} min</span></summary>
+    <div class="hy-ss">${B.sessions.map((s, si) => `<details class="hy-s" ${si === 0 ? 'open' : ''}><summary><b>${esc(s.n)}</b><span class="muted">${dn[s.day] != null ? cap(pISO(W.days[s.day].x).toLocaleDateString('es-ES', {weekday:'long'})) + ' · ' : A.out ? 'No cabe esta semana · ' : ''}${s.ex.length} ejercicios · ${s.ex.reduce((a, e) => a + e.sets, 0)} series · ~${s.min} min</span></summary>
       <div class="tbl-wrap" style="max-height:none"><table class="tbl hy-t"><thead><tr><th>Ejercicio</th><th class="num">Series</th><th class="num">Reps</th><th class="num">RIR</th><th class="num">Descanso</th><th class="num">Peso</th></tr></thead><tbody>${s.ex.map(e => { const sg = hySug(e);
         return `<tr><td><b>${esc(e.n)}</b>${e.L ? ' <span class="hy-L" title="Trabaja el músculo estirado: lo que más hace crecer según los estudios recientes">estiramiento</span>' : ''}${e.from ? ` <span class="hy-L lite" title="Cambiado por la carga de triatlón">en vez de ${esc(e.from)}</span>` : ''}<small>${HM_N[e.m] || ''} · ${esc(e.tip || '')}</small></td><td class="num">${e.sets}</td><td class="num">${e.rng[0]}${e.rng[1] !== e.rng[0] ? '–' + e.rng[1] : ''}${e.sec ? ' s' : ''}</td><td class="num">${e.rir}</td><td class="num">${e.rest >= 90 ? fmt(e.rest / 60, 1).replace(',0', '') + ' min' : e.rest + ' s'}</td><td class="num">${sg.kg ? fmt(sg.kg, 1) + ' kg' : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div></details>`).join('')}</div>
     <div class="grid g-2-1" style="margin:18px 0 0"><div><div class="sub-h">Series por músculo esta semana ${info('Series duras (cerca del fallo) por semana. Cuenta las directas y una parte de las indirectas (un press de banca también trabaja tríceps). La marca verde es el objetivo de esta semana del bloque, ya ajustado a tus prioridades, tu déficit y (si eres triatleta) tu semana de entreno: la semana 1 empieza un 20 % más baja y la de descarga es la mitad.')}</div>
@@ -7972,6 +7982,8 @@ const ACT = {
   'hy-o': el => { if(!HYS) return; const k = el.dataset.k, v = el.dataset.v; HYS[k] = /^(days|len)$/.test(k) ? +v : v; if(k === 'split' && HSPL[v]) HYS.days = HSPL[v].d; hySetupRefresh(); },
   'hy-pri': el => { if(!HYS) return; const v = el.dataset.v, i = HYS.pri.indexOf(v); if(i >= 0) HYS.pri.splice(i, 1); else HYS.pri.push(v); hySetupRefresh(); },
   'hy-save': () => hySave(),
+  'hy-from': el => { const H = hyH(); if(!H) return; const ws = HY_WS || weekStart(todayISO()), v = +el.dataset.v, F = H.from = Object.assign({}, H.from); if(v > 0) F[ws] = v; else delete F[ws];
+    Object.keys(F).forEach(k => { if(diffD(k, ws) > 60) delete F[k]; }); save(); render(); },
   'hy-wk': el => { const base = weekStart(todayISO()), cur = HY_WS || base, nx = addD(cur, 7 * +el.dataset.v); if(Math.abs(diffD(base, nx)) > 35) return; HY_WS = nx === base ? null : nx; render(); },
   'tr-tab': el => { UI.trTab = el.dataset.v; UI.sessLimit = 8; if(SPORTS[el.dataset.v]) UI.sport = el.dataset.v; else UI.sport = 'all'; try{ sessionStorage.setItem('pulso.trTab' + NS, UI.trTab); }catch(e){} render(); window.scrollTo({top:0}); },
   'wo-sport': el => { WO.sport = el.dataset.v; $$('#wo-sp button').forEach(b => { const on = b.dataset.v === WO.sport; b.classList.toggle('on', on); b.style.color = on ? SPORTS[b.dataset.v].hex : ''; });
