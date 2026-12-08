@@ -9008,8 +9008,8 @@ function ctxWeek(ws){
 function ctxGym(){
   const H = hyH(), out = [];
   if(H){ const ws = weekStart(todayISO()), W = hyWeek(ws), B = hyBuild(H, ws, W), A = hyAssign(B, H, W); hyLite(B, H.tp ? W : null, A);
-    out.push(`PROGRAMA ACTUAL: ${H.split === 'custom' ? (H.custom && H.custom.name) || 'rutina propia' : HSPL[H.split].n} · ${H.days} días · ${H.len} min · nivel ${({pri:'principiante', int:'intermedio', ava:'avanzado'})[H.lvl]} · material ${H.eq === 'd' ? 'mancuernas' : 'gimnasio completo'} · prioridades ${(H.pri || []).join(', ') || 'ninguna'} · semana ${B.wk + 1} de 5 (${HB_PH[B.wk]})`);
-    B.sessions.forEach(s => out.push(`- ${s.n}${s.day != null ? ' (' + ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'][s.day] + ')' : ''}: ` + s.ex.map(e => `${e.n} ${e.sets}×${e.rng[0]}-${e.rng[1]} RIR${e.rir}`).join('; ')));
+    out.push(`PROGRAMA ACTUAL: ${H.split === 'custom' ? (H.custom && H.custom.name) || 'rutina propia' : HSPL[H.split].n} · ${H.days} días · ${H.len} min · nivel ${({pri:'principiante', int:'intermedio', ava:'avanzado'})[H.lvl]} · material ${H.eq === 'd' ? 'mancuernas' : 'gimnasio completo'} · prioridades ${(H.pri || []).join(', ') || 'ninguna'} · semana ${B.wk + 1} de 5 (${HB_PH[B.wk]})${A.from ? ' · esta semana empieza el ' + ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'][A.from] + ' por decisión del usuario' : ''}`);
+    B.sessions.forEach(s => out.push(`- ${s.n}${s.day != null ? ' (' + ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'][s.day] + ')' : A.out ? ' (no cabe esta semana)' : ''}: ` + s.ex.map(e => `${e.n} ${e.sets}×${e.rng[0]}-${e.rng[1]} RIR${e.rir}`).join('; ')));
   } else out.push('PROGRAMA ACTUAL: ninguno todavía.');
   const Hs = gymHistory().filter(h => diffD(h.ss[h.ss.length - 1].d, todayISO()) <= 56);
   if(Hs.length) out.push('HISTORIAL (últimas sesiones por ejercicio, kg×reps×series):\n' + Hs.map(h => `${h.n}: ` + h.ss.slice(-4).map(x => `${aiDate(x.d)} ${x.kg ? fmt(x.kg, 1) : 'PC'}×${x.reps}×${x.sets}`).join(' · ')).join('\n'));
