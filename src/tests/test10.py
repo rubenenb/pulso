@@ -38,7 +38,7 @@ with sync_playwright() as p:
     print('  tasa carrera ahora:', pg.evaluate("sweatRate('car')"), '| hidratación 2 h carrera:', pg.evaluate("hydration({sport:'car', min:120})"))
     # 3. Recuperación
     pg.evaluate("location.hash = '#recuperacion'"); pg.wait_for_timeout(500)
-    print('3 sueño:', pg.locator('.card', has_text='Sueño que necesitas').inner_text()[:200].replace('\n', ' | '))
+    print('3 sueño:', pg.locator('.card', has_text='Planificador de sueño').inner_text()[:200].replace('\n', ' | '))
     print('  hábitos:', pg.locator('.card', has_text='Hábitos y recuperación').inner_text()[:300].replace('\n', ' | '))
     pg.locator('.card', has_text='Hábitos y recuperación').scroll_into_view_if_needed(); pg.screenshot(path='shots10/habitos.png')
     # 4. Dieta: hidratos por comida, micronutrientes y escribir

@@ -143,6 +143,7 @@ def dia(g, fecha):
             "wake": hora_local(dto.get("sleepEndTimestampLocal")),
             "spo2": dto.get("averageSpO2Value") or dto.get("avgSpO2"),
             "resp": dto.get("averageRespirationValue"),
+            "skinT": dto.get("avgSkinTempDeviationC"),
         })
     h = seguro(g.get_hrv_data, fecha) or {}
     hs = h.get("hrvSummary") or {}
@@ -215,11 +216,132 @@ CLAVES = {"sumDuration": "t", "directTimestamp": "ts", "directHeartRate": "hr", 
           "directElevation": "alt", "directRunCadence": "cad", "directBikeCadence": "cad", "sumDistance": "d"}
 
 
-def detalle(g, aid):
-    """Series (submuestreadas a ~600 puntos) y vueltas de una actividad. Sin GPS."""
+EF_P = [5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600, 5400, 7200]
+EF_R = [400, 1000, 1609, 5000, 10000, 21097, 42195]
+
+
+def esfuerzos(deporte_, s):
+    """Mejores esfuerzos (potencia por duración, tiempo por distancia) y desacoplamiento aeróbico.
+    Misma lógica que effortsOf() de la app."""
+    num = lambda x: isinstance(x, (int, float))
+    t = s.get("t") or []
+    idx = []
+    for i, v in enumerate(t):
+        if num(v) and (not idx or v > t[idx[-1]]):
+            idx.append(i)
+    if len(idx) < 20:
+        return None
+    T = [t[i] for i in idx]
+    difs = sorted(T[k + 1] - T[k] for k in range(len(T) - 1))
+    paso = difs[len(difs) // 2] or 1
+    col = lambda k: [(s[k][i] if i < len(s[k]) and num(s[k][i]) else None) for i in idx] if s.get(k) else None
+    P, V, H, D = col("pw"), col("v"), col("hr"), col("d")
+    dur = T[-1] - T[0]
+    out = {"v": 1}
+    if deporte_ == "bic" and P and any(x and x > 0 for x in P):
+        E = [0.0]
+        for k in range(1, len(T)):
+            E.append(E[-1] + (P[k] if P[k] and P[k] > 0 else 0) * (T[k] - T[k - 1]))
+        pp, prev = {}, None
+        for W in EF_P:
+            if W < 2 * paso or W > dur + paso:
+                continue
+            best, j = 0, 0
+            for k in range(1, len(T)):
+                while j < k - 1 and T[k] - T[j + 1] >= W - paso:
+                    j += 1
+                span = T[k] - T[j]
+                if W - paso <= span <= W * 1.25 + paso:
+                    best = max(best, (E[k] - E[j]) / span)
+            if best > 0:
+                b = round(best) if prev is None else min(round(best), prev)
+                pp[str(W)] = prev = b
+        if pp:
+            out["p"] = pp
+    Dc = None
+    if D and any(x and x > 0 for x in D):
+        Dc, ult = [], 0
+        for x in D:
+            if x is not None and x >= ult:
+                ult = x
+            Dc.append(ult)
+    elif V and any(x and x > 0 for x in V):
+        Dc = [0.0]
+        for k in range(1, len(T)):
+            Dc.append(Dc[-1] + (V[k] if V[k] and V[k] > 0 else 0) * (T[k] - T[k - 1]))
+    if deporte_ == "car" and Dc:
+        rr, tot = {}, Dc[-1] - Dc[0]
+        for Dist in EF_R:
+            if Dist > tot * 1.001:
+                continue
+            best, j = None, 0
+            for k in range(1, len(T)):
+                while j < k - 1 and Dc[k] - Dc[j + 1] >= Dist:
+                    j += 1
+                dd = Dc[k] - Dc[j]
+                if Dist <= dd <= Dist * 1.2 + 50:
+                    tm = (T[k] - T[j]) * Dist / dd
+                    if tm / Dist * 1000 >= 140 and (best is None or tm < best):
+                        best = tm
+            if best:
+                rr[str(Dist)] = round(best)
+        prev = None
+        for Dist in EF_R:
+            k = str(Dist)
+            if k in rr:
+                if prev is not None and rr[k] / Dist < prev:
+                    rr[k] = round(prev * Dist)
+                prev = rr[k] / Dist
+        if rr:
+            out["r"] = rr
+    O = P if deporte_ == "bic" and P and sum(1 for x in P if x and x > 0) > len(T) * 0.6 else V
+    if deporte_ in ("car", "bic") and H and O and dur >= (3500 if deporte_ == "bic" else 2640):
+        ini = T[0] + min(600, dur * 0.15)
+        mid = ini + (T[-1] - ini) / 2
+        acc, tw, bloques = [[0, 0], [0, 0]], [0, 0], {}
+        for k in range(1, len(T)):
+            h, o, d = H[k], O[k], T[k] - T[k - 1]
+            if not (h and h > 60) or not (o and o > 0) or T[k] < ini or d > 30:
+                continue
+            m = 0 if T[k] < mid else 1
+            acc[m][0] += o * d
+            acc[m][1] += h * d
+            tw[m] += d
+            b = bloques.setdefault(int((T[k] - ini) // 60), [0, 0])
+            b[0] += o * d
+            b[1] += d
+        bm = [b[0] / b[1] for b in bloques.values() if b[1] >= 30]
+        cv = 1
+        if len(bm) >= 10:
+            med = sum(bm) / len(bm)
+            cv = (sum((x - med) ** 2 for x in bm) / len(bm)) ** 0.5 / med
+        o1 = acc[0][0] / tw[0] if tw[0] else 0
+        o2 = acc[1][0] / tw[1] if tw[1] else 0
+        if acc[0][1] and acc[1][1] and cv < (0.22 if deporte_ == "bic" else 0.12) and o1 and abs(o2 / o1 - 1) < 0.1:
+            e1, e2 = acc[0][0] / acc[0][1], acc[1][0] / acc[1][1]
+            out["dec"] = round((e1 - e2) / e1 * 100, 1)
+            out["decK"] = "pw" if O is P else "v"
+    return out
+
+
+def detalle(g, aid, deporte_=None):
+    """Series (submuestreadas a ~600 puntos), vueltas y mejores esfuerzos de una actividad. Sin GPS."""
     det = seguro(g.get_activity_details, aid, 2000, 0) or {}
     idx = {m.get("metricsIndex"): CLAVES[m["key"]] for m in det.get("metricDescriptors") or [] if m.get("key") in CLAVES}
     filas = [x.get("metrics") or [] for x in det.get("activityDetailMetrics") or []]
+    ef = None
+    if deporte_ in ("car", "bic") and filas:
+        completa = {}
+        for i, k in idx.items():
+            if k not in completa:
+                completa[k] = [(f[i] if i < len(f) else None) for f in filas]
+        if "t" not in completa and "ts" in completa:
+            t0 = next((v for v in completa["ts"] if v), 0)
+            completa["t"] = [((v - t0) / 1000) if v else None for v in completa["ts"]]
+        try:
+            ef = esfuerzos(deporte_, completa)
+        except (TypeError, ValueError, ZeroDivisionError):
+            ef = None
     paso = max(1, -(-len(filas) // 600))
     serie = {}
     for i, k in idx.items():
@@ -241,23 +363,39 @@ def detalle(g, aid):
                                "up": num("elevationGain"), "dn": num("elevationLoss")}))
     if not serie and not vueltas:
         return None
-    return {"id": str(aid), "s": serie, "laps": vueltas}
+    o = {"id": str(aid), "s": serie, "laps": vueltas}
+    if ef:
+        o["ef"] = ef
+    return o
 
 
 def detalles(g, carpeta, ids, mostrar=True):
+    """ids: lista de (id, deporte). Devuelve {id: esfuerzos} de las que los tienen."""
     sub = carpeta / "actividades"
     sub.mkdir(exist_ok=True)
-    nuevos = [i for i in ids if not (sub / f"{i}.json").exists()][:60]
-    for n, aid in enumerate(nuevos, 1):
-        d = detalle(g, aid)
+    efs = {}
+    for aid, _ in ids:
+        f = sub / f"{aid}.json"
+        if f.exists():
+            try:
+                ef = json.loads(f.read_text(encoding="utf-8")).get("ef")
+                if ef:
+                    efs[aid] = ef
+            except (OSError, ValueError):
+                pass
+    nuevos = [(i, dep) for i, dep in ids if not (sub / f"{i}.json").exists()][:60]
+    for n, (aid, dep) in enumerate(nuevos, 1):
+        d = detalle(g, aid, dep)
         if d:
             (sub / f"{aid}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            if d.get("ef"):
+                efs[aid] = d["ef"]
         if mostrar:
             print(f"\r  detalle de actividades {n}/{len(nuevos)}", end="", flush=True)
         time.sleep(0.3)
     if mostrar and nuevos:
         print()
-    return len(nuevos)
+    return efs
 
 
 def actividades(g, desde, hasta):
@@ -339,8 +477,14 @@ def descargar(g, dias, carpeta, mostrar=True):
     acts = {a["id"]: a for a in o.get("activities") or [] if isinstance(a, dict) and a.get("id")}
     nuevas = actividades(g, fechas[0], fechas[-1])
     for a in nuevas:
+        viejo = acts.get(a["id"]) or {}
+        if viejo.get("ef") and not a.get("ef"):
+            a["ef"] = viejo["ef"]
         acts[a["id"]] = a
-    detalles(g, carpeta, [a["id"] for a in nuevas], mostrar)
+    efs = detalles(g, carpeta, [(a["id"], a.get("sport")) for a in nuevas], mostrar)
+    for aid, ef in efs.items():
+        if aid in acts:
+            acts[aid]["ef"] = ef
     corte = (hoy - dt.timedelta(days=DIAS_GUARDADOS)).isoformat()
     o["days"] = {k: v for k, v in sorted(o["days"].items()) if k >= corte}
     o["activities"] = sorted((a for a in acts.values() if a.get("date", "") >= corte), key=lambda a: (a["date"], a.get("time", "")))
