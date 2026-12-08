@@ -161,6 +161,7 @@ function ctxNutrition(){
   if(w.length) out.push('Tendencia de peso semanal: ' + w.join(' → '));
   const today = dayItems(d); if(today.length) out.push('Hoy lleva comido: ' + today.map(i => `${(MEALS.find(m => m.id === i.m) || {}).n || i.m}: ${FOOD_MAP.get(i.f) ? FOOD_MAP.get(i.f).n : i.f} ${fk(i.g)} g`).join('; '));
   const mt = mnItems(d); if(mt.length) out.push('Menú de hoy: ' + MEALS.map(m => { const L = mt.filter(i => i.m === m.id); return L.length ? m.n + ': ' + L.map(i => FOOD_MAP.get(i.f) ? FOOD_MAP.get(i.f).n : i.f).join(', ') : ''; }).filter(Boolean).join(' | '));
+  { const C = ctStats(d, 14); if(C.tot) out.push(`Comidas respetadas (control de comidas, 14 días): ${C.pct} % de ${C.tot} marcadas (${C.ok} respetadas, ${C.cam} cambiadas, ${C.no} sin hacer)` + (() => { const w = Object.entries(C.per).filter(([, p]) => p.n >= 3).map(([k, p]) => [(MEALS.find(m => m.id === k) || {}).n, Math.round(p.s / p.n * 100)]).sort((a, b) => a[1] - b[1])[0]; return w && w[1] < 85 ? `; la que más le cuesta: ${w[0]} (${w[1]} %)` : ''; })() + '.'); }
   const log = (S.profile.aiNut || []).slice(-3); if(log.length) out.push('Revisiones anteriores: ' + log.map(r => `${aiDate(r.date)} ${r.decision} ${sgn(r.delta, 0)} kcal`).join(' · '));
   return out.join('\n');
 }
