@@ -1060,6 +1060,11 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
 .swp-ot{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:12.5px}
 .mwc-prev{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
 .mn-prefs .chips{gap:6px}
+.sk-opts{display:flex;flex-direction:column;gap:8px}
+.sk-opts .btn{justify-content:flex-start;text-align:left}
+.meal.skipped{opacity:.7}
+.meal.skipped .meal-h{margin-bottom:0}
+.sk-t{font-size:13px;margin-right:auto}
 .tg-sum{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2);margin-bottom:10px}
 .tg-sum b{color:var(--ink)}
 .tg-g{margin-top:14px}
@@ -4036,9 +4041,11 @@ function pgMenu(){
     return `<button class="mn-day ${x === d ? 'on' : ''}" data-act="mn-day" data-d="${x}"><span>${x === t ? 'hoy' : WD[i]}<b>${pISO(x).getDate()}</b></span><small>${n ? fk(s.tot.kcal) + ' / ' + fk(s.T.kcal) : 'máx. ' + fk(s.T.kcal)}</small><em>${DAYTYPES[s.T.type]}</em>${st ? `<i class="cp ${st}" title="${st === 'green' ? 'Cuadra' : st === 'red' ? 'Se pasa del máximo' : 'Revisa los avisos'}"></i>` : ''}</button>`; }).join('')}</div>`;
   const have = sol.rows.map(r => r.it.f), prev = addD(d, -1), wk = addD(d, -7);
   const intro = sol.rows.length ? '' : `<div class="mn-empty"><b>Elige qué vas a comer; Pulso pone las cantidades.</b><p>Añade alimentos a cada comida sin preocuparte de los gramos: se calculan para cuadrar tus ${fk(T.kcal)} kcal y ${fk(T.p)} g de proteína de este día. Si quieres una cantidad fija (por ejemplo, 2 huevos o 30 g de whey), escríbela y se respeta. ¿Prefieres que te lo prepare Claude? Pulsa «Exportar», pásale el archivo y arrastra aquí el menú que te devuelva.</p>${mnItems(prev).length || dayItems(wk).length ? `<div class="mq" style="margin:0">${mnItems(prev).length ? `<button class="btn sm" data-act="mn-from" data-src="menu" data-d="${prev}">${ic('copy','sm')} Copiar el menú del ${midDate(prev).toLowerCase()}</button>` : ''}${dayItems(wk).length ? `<button class="btn sm" data-act="mn-from" data-src="diary" data-d="${wk}">${ic('book','sm')} Partir de lo que comí el ${midDate(wk).toLowerCase()}</button>` : ''}</div>` : ''}</div>`;
+  const SK = mealSkip(d);
   const meals = MEALS.map(m => { const rs = sol.rows.filter(r => r.it.m === m.id), tt = sumItems(rs.map(r => ({f:r.it.f, g:r.g})));
+    if(SK.has(m.id) && !rs.length) return `<section class="card meal skipped"><div class="meal-h"><h3>${m.n}</h3><span class="muted sk-t">${(S.profile.skipMeals || []).includes(m.id) ? 'No la haces nunca' : 'No la haces este día'}</span><button class="btn sm ghost" data-act="mn-unskip" data-meal="${m.id}">${ic('plus','sm')}<span class="bl"> Recuperar</span></button></div></section>`;
     const eaten = d <= todayISO() && rs.length ? dayItems(d).some(i => i.m === m.id) : null;
-    return `<section class="card meal ${eaten ? 'eaten' : ''}"><div class="meal-h"><h3>${m.n}</h3>${d <= todayISO() && rs.length ? mlBtns(d, m.id, true) : ''}${eaten === true ? `<span class="ate" title="Esta comida ya está en el diario">${ic('check','sm')} En el diario</span>` : eaten === false ? `<button class="btn sm ate-b" data-act="mn-eaten" data-meal="${m.id}" title="Pasar esta comida al diario">${ic('check','sm')}<span class="bl"> Comido</span></button>` : ''}${rs.length ? `<span class="mk">${fk(tt.kcal)}<small>kcal</small></span><span class="mm">P ${fk(tt.p)} · HC ${fk(tt.c)} · G ${fk(tt.fat)}</span>` : ''}${m.id !== 'ent' || rs.length ? `<button class="btn sm ghost mh-sw" data-act="${rs.length ? 'mn-meal-swap' : 'mn-meal-prop'}" data-meal="${m.id}" title="${rs.length ? 'Otra opción para ' + m.n.toLowerCase() : 'Proponer ' + m.n.toLowerCase()}">${ic(rs.length ? 'swap' : 'bolt','sm')}<span class="bl"> ${rs.length ? 'Otra opción' : 'Proponer'}</span></button>` : ''}<button class="btn sm ghost" data-act="mn-add" data-meal="${m.id}">${ic('plus','sm')}<span class="bl"> Añadir</span></button></div>
+    return `<section class="card meal ${eaten ? 'eaten' : ''}"><div class="meal-h"><h3>${m.n}</h3>${d <= todayISO() && rs.length ? mlBtns(d, m.id, true) : ''}${eaten === true ? `<span class="ate" title="Esta comida ya está en el diario">${ic('check','sm')} En el diario</span>` : eaten === false ? `<button class="btn sm ate-b" data-act="mn-eaten" data-meal="${m.id}" title="Pasar esta comida al diario">${ic('check','sm')}<span class="bl"> Comido</span></button>` : ''}${rs.length ? `<span class="mk">${fk(tt.kcal)}<small>kcal</small></span><span class="mm">P ${fk(tt.p)} · HC ${fk(tt.c)} · G ${fk(tt.fat)}</span>` : ''}${m.id !== 'ent' || rs.length ? `<button class="btn sm ghost mh-sw" data-act="${rs.length ? 'mn-meal-swap' : 'mn-meal-prop'}" data-meal="${m.id}" title="${rs.length ? 'Otra opción para ' + m.n.toLowerCase() : 'Proponer ' + m.n.toLowerCase()}">${ic(rs.length ? 'swap' : 'bolt','sm')}<span class="bl"> ${rs.length ? 'Otra opción' : 'Proponer'}</span></button>` : ''}<button class="btn sm ghost" data-act="mn-add" data-meal="${m.id}">${ic('plus','sm')}<span class="bl"> Añadir</span></button>${m.id !== 'ent' ? `<button class="btn sm ghost sk-b" data-act="mn-skip" data-meal="${m.id}" title="No hago ${m.n.toLowerCase()}: quitarla un día, la semana o siempre" aria-label="No hago ${m.n.toLowerCase()}">${ic('x','sm')}<span class="bl"> No la hago</span></button>` : ''}</div>
       ${rs.length ? `<div class="items">${rs.map(mnRow).join('')}</div>` : ''}</section>`; }).join('');
   const pct = T.kcal ? sol.tot.kcal / T.kcal * 100 : 0;
   const right = `<aside class="mn-r">
@@ -4853,7 +4860,7 @@ function carbPlan(d){
   const T = targets(d), P = S.profile, kg = T.w || latestWeight() || P.refWeight || 80, ss = sessionsOf(d), mt = Object.assign({}, MEAL_T0, P.mealT || {});
   let ent = 0; ss.forEach(s => { const F = fuelPlan(s.w); if(F.during) ent += (F.during.tot[0] + F.during.tot[1]) / 2; });
   ent = Math.min(ent, T.c * 0.35);
-  const rows = MEAL_SHARE.map(([m, sh]) => { const tm = hm2m(mt[m]); let mul = 1, why = '';
+  const sk = mealSkip(d), rows = MEAL_SHARE.filter(([m]) => !sk.has(m) || dayItems(d).some(i => i.m === m)).map(([m, sh]) => { const tm = hm2m(mt[m]); let mul = 1, why = '';
     ss.forEach(s => { const f = clamp(s.tss / 80, 0.3, 1.2);
       if(tm != null && s.st - tm >= 0 && s.st - tm <= 240){ const x = 1 + 0.6 * f; if(x > mul){ mul = x; why = 'antes de ' + SPN(s.w.sport); } }
       if(tm != null && tm - s.en >= 0 && tm - s.en <= 150){ const x = 1 + 0.5 * f; if(x > mul){ mul = x; why = 'después de ' + SPN(s.w.sport); } } });
@@ -5518,6 +5525,37 @@ function rankMeals(d, m, seed){
   const C = mealCands(d, m), rep = weekRep(d, m), R = rng(strSeed(seed));
   return C.map(c => ({c, s: c.w + R() * 3 - rep(c) + balanceScore(c.fids, m, d)})).sort((a, b) => b.s - a.s).map(x => x.c);
 }
+/* ---------- comidas que no haces: un día, toda la semana o siempre ---------- */
+function mealSkip(d){ const s = new Set(S.profile.skipMeals || []); ((S.check[d] || {}).sk || []).forEach(m => s.add(m)); return s; }
+const mealsFor = d => { const sk = mealSkip(d); return mealsUsed().filter(m => !sk.has(m)); };
+function skipOpen(m, d){
+  const n = MEALS.find(x => x.id === m).n.toLowerCase(), ws = weekStart(d), t = todayISO(), wk = Array.from({length:7}, (_, i) => addD(ws, i)).filter(x => x >= t || ws > t);
+  openModal(`<p class="ink2" style="margin:0 0 14px">Si no haces <b style="color:var(--ink)">${n}</b>, se quita del menú y sus calorías se reparten entre las demás comidas del día.</p>
+    <div class="sk-opts"><button class="btn" data-act="mn-skip-go" data-meal="${m}" data-d="${d}" data-v="day">Solo el ${midDate(d).toLowerCase()}</button>
+    ${wk.length > 1 ? `<button class="btn" data-act="mn-skip-go" data-meal="${m}" data-d="${d}" data-v="week">Toda la semana (${wk.length === 7 ? 'del ' + shortDate(ws) + ' al ' + shortDate(addD(ws, 6)) : 'lo que queda: ' + wk.length + ' días'})</button>` : ''}
+    <button class="btn" data-act="mn-skip-go" data-meal="${m}" data-d="${d}" data-v="always">Siempre: nunca hago ${n}</button></div>`, {title:'No hago ' + n});
+}
+function skipGo(m, d, how){
+  const P = S.profile, n = MEALS.find(x => x.id === m).n, ws = weekStart(d), t = todayISO(), u = snapshotUndo(n + ' quitada' + (how === 'always' ? ' de todos los días' : how === 'week' ? ' de la semana' : ' del ' + midDate(d).toLowerCase()));
+  let days = how === 'day' ? [d] : how === 'week' ? Array.from({length:7}, (_, i) => addD(ws, i)).filter(x => x >= t || ws > t) : Object.keys(S.menu).filter(x => x >= t);
+  if(how === 'always') P.skipMeals = [...new Set([...(P.skipMeals || []), m])];
+  else days.forEach(x => { const c = S.check[x] ||= {}; c.sk = [...new Set([...(c.sk || []), m])]; });
+  days.forEach(x => { if(S.menu[x] && S.menu[x].items) S.menu[x].items = S.menu[x].items.filter(i => i.m !== m); });
+  save(); closeModal(true); render(); u();
+}
+function skipUndo(m, d, all){
+  const P = S.profile, ws = weekStart(d); let days = [d];
+  if((P.skipMeals || []).includes(m)) P.skipMeals = P.skipMeals.filter(x => x !== m);
+  if(all) days = Array.from({length:7}, (_, i) => addD(ws, i));
+  days.forEach(x => { const c = S.check[x]; if(c && c.sk){ c.sk = c.sk.filter(k => k !== m); if(!c.sk.length) delete c.sk; } });
+  save(); closeModal(true); render();
+}
+function skipBack(m, d){
+  const n = MEALS.find(x => x.id === m).n.toLowerCase(), ws = weekStart(d), others = Array.from({length:7}, (_, i) => addD(ws, i)).filter(x => x !== d && ((S.check[x] || {}).sk || []).includes(m)).length;
+  if((S.profile.skipMeals || []).includes(m)) askConfirm(`Tenías marcado que nunca haces ${n}. ¿Recuperarla en todos los días?`, 'Recuperar', () => skipUndo(m, d, true), false);
+  else if(others) openModal(`<div class="sk-opts"><button class="btn" data-act="mn-unskip-go" data-meal="${m}" data-d="${d}" data-v="">Solo el ${midDate(d).toLowerCase()}</button><button class="btn" data-act="mn-unskip-go" data-meal="${m}" data-d="${d}" data-v="1">Toda la semana</button></div>`, {title:'Recuperar ' + n});
+  else skipUndo(m, d);
+}
 function mealsUsed(){
   const ds = Object.keys(S.days).sort().slice(-30).filter(x => dayItems(x).length), cnt = {};
   ds.forEach(x => new Set(dayItems(x).map(i => i.m)).forEach(m => cnt[m] = (cnt[m] || 0) + 1));
@@ -5529,7 +5567,7 @@ function mnFillMeal(d, m, seed, avoidKey){
   c.fids.forEach(f => mnPush(d, m, f)); return true;
 }
 function mnPropose(d, all){
-  const its = mnItems(d), ms = mealsUsed().filter(m => all || !its.some(i => i.m === m)); if(!ms.length) return 0;
+  const its = mnItems(d), ms = mealsFor(d).filter(m => all || !its.some(i => i.m === m)); if(!ms.length) return 0;
   const old = {}; ms.forEach(m => old[m] = mealKey(d, m));
   if(all) S.menu[d] = {items: its.filter(i => !ms.includes(i.m))};
   UI.mnSeed = (UI.mnSeed || 0) + 1;
@@ -5555,7 +5593,7 @@ function mnTune(d, ms, old){
   });
 }
 function mnProposeDay(){
-  const d = UI.mnDay, empty = mealsUsed().filter(m => !mnItems(d).some(i => i.m === m)).length;
+  const d = UI.mnDay, empty = mealsFor(d).filter(m => !mnItems(d).some(i => i.m === m)).length;
   const go = all => { const u = snapshotUndo('Menú propuesto para el ' + midDate(d).toLowerCase()); const n = mnPropose(d, all); save(); render(); if(n) u(); else toast('No he encontrado comidas que proponer'); };
   if(empty || !mnItems(d).length) go(false);
   else askConfirm(`El ${midDate(d).toLowerCase()} ya tiene todas sus comidas. ¿Proponer otro menú completo? Se sustituyen las comidas de este día.`, 'Proponer otro', () => go(true), false);
@@ -5753,7 +5791,7 @@ function mwcPrev(){
 
 /* ---------- piezas de la página ---------- */
 function mnTools(d){
-  const its = mnItems(d), empty = mealsUsed().filter(m => !its.some(i => i.m === m)).length;
+  const its = mnItems(d), empty = mealsFor(d).filter(m => !its.some(i => i.m === m)).length;
   return `<div class="mn-tools"><button class="btn pri" data-act="mn-prop">${ic('bolt','sm')} ${!its.length ? 'Proponme el menú del día' : empty ? 'Proponer lo que falta' : 'Proponer otro menú'}</button>
     <button class="btn" data-act="mn-prop-wk">${ic('calendar','sm')} Proponer la semana</button><button class="btn ghost" data-act="mn-copy-wk">${ic('copy','sm')} Copiar semana</button><button class="btn ghost" data-act="mn-batch">${ic('flame','sm')} Batch cooking</button></div>`;
 }
@@ -7844,6 +7882,8 @@ const ACT = {
   'under-off': () => { S.profile.under = 0; save(); render(); toast(ic('check','sm') + ' Margen quitado: vuelves a tu ritmo objetivo'); },
   'plan-detail': el => openPlanDetail(el.dataset.id),
   'mn-eaten': el => mnEaten(UI.mnDay, el.dataset.meal),
+  'mn-skip': el => skipOpen(el.dataset.meal, UI.mnDay), 'mn-skip-go': el => skipGo(el.dataset.meal, el.dataset.d, el.dataset.v),
+  'mn-unskip': el => skipBack(el.dataset.meal, UI.mnDay), 'mn-unskip-go': el => skipUndo(el.dataset.meal, el.dataset.d, !!el.dataset.v),
   'mn-prop-wk': () => mnProposeWeek(),
   'mn-copy-wk': () => openWeekCopy(),
   'mn-swap': el => openSwap(el.dataset.id),
@@ -8559,7 +8599,7 @@ function mlSet(d, m, v){ const c = S.check[d] ||= {}, o = c.ml ||= {}; if(!v || 
 function ctMeals(d){
   const mn = mnItems(d), di = dayItems(d), ids = new Set(mn.map(i => i.m)), c = S.check[d], marked = c && c.ml ? Object.keys(c.ml) : [];
   let list = MEALS.filter(m => ids.has(m.id) || marked.includes(m.id));
-  if(!ids.size) list = MEALS.filter(m => m.id !== 'ent' || di.some(i => i.m === 'ent') || marked.includes('ent'));
+  if(!ids.size){ const sk = mealSkip(d); list = MEALS.filter(m => (m.id !== 'ent' && !sk.has(m.id)) || di.some(i => i.m === m.id) || marked.includes(m.id)); }
   return list.map(m => ({id:m.id, n:m.n, plan:mn.filter(i => i.m === m.id), log:di.filter(i => i.m === m.id), st:mlOf(d, m.id)}));
 }
 function ctDay(d){

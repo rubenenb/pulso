@@ -221,6 +221,7 @@ function ctxProfile(){
   if(P.foodNotes) lines.push('Cómo le gustan las cosas: ' + P.foodNotes);
   if(P.picky) lines.push('COME POCO VARIADO: usa solo lo que le encanta, lo que marcó como normal y lo que ya come (lista de alimentos); repetir está bien.');
   lines.push(`Entrena: ${mySports().map(k => SPORTS[k].n.toLowerCase()).join(', ')}; ${P.tp !== false ? 'su entrenador le planifica en TrainingPeaks' : 'no usa TrainingPeaks (no hay plan de entrenador: tú propones también el cardio si lo pide)'}.`);
+  if((P.skipMeals || []).length) lines.push('Comidas que no hace nunca: ' + P.skipMeals.map(m => (MEALS.find(x => x.id === m) || {}).n).join(', ') + '. No las propongas.');
   if(P.aiAbout) lines.push('Sobre mí (escrito por el usuario): ' + P.aiAbout);
   return 'PERFIL\n' + lines.join('\n') + ctxCare();
 }
@@ -449,7 +450,7 @@ function aiMenuOpen(ws, pre){
 function aiMenuGo(ws){
   const brief = $('#ai-m-brief').value.trim(), keep = $('#ai-m-keep').checked, days = Array.from({length:7}, (_, i) => addD(ws, i)).filter(d => !keep || !mnItems(d).length);
   if(!days.length){ toast('Todos los días ya tienen menú: desmarca «Respetar…» para rehacerlos'); return; }
-  const tgt = days.map(d => { const T = targets(d), W = workoutsOn(d).concat(planOn(d)).filter(w => w.sport !== 'fue' || true); return `${d} (${aiDate(d)}): día ${DAYTYPES[T.type].toLowerCase()} · ${fk(T.kcal)} kcal, P ${fk(T.p)}, HC ${fk(T.c)}, G ${fk(T.fat)} · entreno: ${W.length ? W.map(w => (SPORTS[w.sport] || SPORTS.otr).n + ' ' + fmtMin(w.min || planMinOf(w)) + ' «' + (w.title || '') + '»').join(' + ') : 'descanso'}`; }).join('\n');
+  const tgt = days.map(d => { const T = targets(d), W = workoutsOn(d).concat(planOn(d)).filter(w => w.sport !== 'fue' || true); return `${d} (${aiDate(d)}): día ${DAYTYPES[T.type].toLowerCase()} · ${fk(T.kcal)} kcal, P ${fk(T.p)}, HC ${fk(T.c)}, G ${fk(T.fat)} · entreno: ${W.length ? W.map(w => (SPORTS[w.sport] || SPORTS.otr).n + ' ' + fmtMin(w.min || planMinOf(w)) + ' «' + (w.title || '') + '»').join(' + ') : 'descanso'}${typeof mealSkip === 'function' && mealSkip(d).size ? ' · NO hace (déjalas vacías): ' + [...mealSkip(d)].map(m => (MEALS.find(x => x.id === m) || {}).n).join(', ') : ''}`; }).join('\n');
   const ctx = [ctxProfile(), 'DÍAS A PLANIFICAR:\n' + tgt, ctxFoods()].join('\n\n');
   aiGo('Preparando tu menú…', () => aiRun('menu', ctx, `Prepara el menú de estos días.${brief ? ' ' + brief : ''}`, 'menu_semana', {max:9000, spec:aiSpec('nutri')}), r => {
     AIW = {menu:r};
@@ -461,7 +462,7 @@ function aiMenuGo(ws){
 }
 function aiMenuApply(){
   const r = AIW && AIW.menu; if(!r) return; const u = snapshotUndo('Menú de la IA puesto');
-  const o = {source:'pulso-menu', days:Object.fromEntries((r.dias || []).map(d => [d.fecha, {meals:Object.fromEntries(Object.entries(d.comidas || {}).map(([k, L]) => [k, (L || []).map(it => ({id:it.id, food:it.food, g:it.g}))]))}]))};
+  const o = {source:'pulso-menu', days:Object.fromEntries((r.dias || []).map(d => [d.fecha, {meals:Object.fromEntries(Object.entries(d.comidas || {}).filter(([k]) => typeof mealSkip !== 'function' || !mealSkip(d.fecha).has(k)).map(([k, L]) => [k, (L || []).map(it => ({id:it.id, food:it.food, g:it.g}))]))}]))};
   const lines = importMenu(o); save(); closeModal(true); location.hash = '#dieta'; render(); u();
   const miss = lines.find(l => /bad/.test(l)); if(miss) setTimeout(() => toast(miss.replace(/<[^>]+>/g, '').slice(0, 160)), 400);
 }
