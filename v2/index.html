@@ -8858,15 +8858,15 @@ function ctxFoods(){
 // la herramienta se pide en el prompt, el esfuerzo de razonamiento va en output_config.effort y max_tokens deja sitio para pensar.
 let AI_NOEFF = false;
 async function aiCall(o){
-  const {system, messages, tools, max = 4000, cache, effort, allowCut} = o;
+  const {system, messages, tools, max = 4000, cache, effort, allowCut, model} = o;
   const c = aiCfg(); if(!c.key) throw Object.assign(new Error('Falta tu clave de la API de Anthropic (Ajustes → Pulso IA).'), {code:'nokey'});
-  const body = {model: c.model || AI_MODELS[0][0], max_tokens: max, system: cache ? [{type:'text', text:system, cache_control:{type:'ephemeral'}}] : system, messages};
+  const body = {model: model || c.model || AI_MODELS[0][0], max_tokens: max, system: Array.isArray(system) ? system : cache ? [{type:'text', text:system, cache_control:{type:'ephemeral'}}] : system, messages};
   if(tools && tools.length) body.tools = tools;
   if(effort && !AI_NOEFF) body.output_config = {effort};
   let r; try{ r = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', headers:{'x-api-key':c.key, 'anthropic-version':'2023-06-01', 'content-type':'application/json', 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify(body)}); }
   catch(e){ throw new Error('No hay conexión con la IA. Revisa tu internet.'); }
   let j = null; try{ j = await r.json(); }catch(e){}
-  if(!r.ok){ const m = (j && j.error && j.error.message) || ''; if(r.status === 400 && body.output_config && /output_config|effort/i.test(m)){ AI_NOEFF = true; return aiCall(o); } throw new Error(r.status === 401 ? 'La clave no es válida. Revísala en Ajustes → Pulso IA.' : r.status === 429 ? 'Has llegado al límite de uso de la API por ahora. Prueba en un minuto o revisa tu saldo.' : r.status === 529 || r.status === 503 ? 'La IA está saturada en este momento. Prueba en unos minutos.' : r.status === 400 && /credit|balance/i.test(m) ? 'Tu cuenta de la API no tiene saldo. Recárgala en console.anthropic.com.' : 'La IA ha fallado (' + r.status + ')' + (m ? ': ' + m : '.')); }
+  if(!r.ok){ const m = (j && j.error && j.error.message) || ''; if(r.status === 400 && body.output_config && /output_config|effort/i.test(m)){ AI_NOEFF = true; return aiCall(o); } throw Object.assign(new Error(r.status === 401 ? 'La clave no es válida. Revísala en Ajustes → Pulso IA.' : r.status === 429 ? 'Has llegado al límite de uso de la API por ahora. Prueba en un minuto o revisa tu saldo.' : r.status === 529 || r.status === 503 ? 'La IA está saturada en este momento. Prueba en unos minutos.' : r.status === 400 && /credit|balance/i.test(m) ? 'Tu cuenta de la API no tiene saldo. Recárgala en console.anthropic.com.' : 'La IA ha fallado (' + r.status + ')' + (m ? ': ' + m : '.')), {status:r.status}); }
   const u = j.usage || {}, mo = todayISO().slice(0, 7), cc = aiCfg(); cc.usage ||= {}; const U = cc.usage[mo] ||= {in:0, out:0, n:0}; U.in += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); U.out += u.output_tokens || 0; U.n++; aiPut(cc);
   if(j.stop_reason === 'max_tokens' && !allowCut) throw new Error('La respuesta de la IA se ha cortado por larga. Prueba a pedir algo más acotado.');
   return j;
@@ -8997,11 +8997,11 @@ function aiLiveApply(){
 }
 
 /* ========== 4 · NUTRICIÓN: revisión semanal por peso y medidas ========== */
-function aiNutriOpen(){
+function aiNutriOpen(extra){
   aiModal('Revisión nutricional', '', '');
   const who = aiWho(aiSpec('nutri'));
   const ctx = [ctxProfile(), ctxNutrition(), ctxRecovery(), ctxWeek(weekStart(todayISO()))].join('\n\n');
-  aiGo('Analizando tu peso, tus medidas y lo que has comido…', () => aiRun('nutri', ctx, 'Haz mi revisión nutricional semanal: ¿ajustamos calorías y comidas según cómo bajan mi peso y mis medidas?', 'ajuste_nutricional', {max:2500, spec:aiSpec('nutri')}), r => {
+  aiGo('Analizando tu peso, tus medidas y lo que has comido…', () => aiRun('nutri', ctx, 'Haz mi revisión nutricional semanal: ¿ajustamos calorías y comidas según cómo bajan mi peso y mis medidas?' + (typeof extra === 'string' && extra ? '\nIndicaciones del comité de Pulso Lab: ' + extra : ''), 'ajuste_nutricional', {max:2500, spec:aiSpec('nutri')}), r => {
     AIW = {nut:r}; const P = S.profile, nowAdj = +P.kcalAdj || 0, nx = clamp(nowAdj + (+r.kcal_cambio || 0), -500, 500), T0 = targets(todayISO());
     const wk = Array.from({length:7}, (_, i) => addD(todayISO(), i)), avg = (adj) => { const keep = P.kcalAdj; P.kcalAdj = adj; const v = avgOf(wk.map(x => targets(x).kcal)); P.kcalAdj = keep; return v; }, a0 = avg(nowAdj), a1 = avg(nx);
     const floorHit = r.kcal_cambio < 0 && Math.abs((a1 - a0) - (nx - nowAdj)) > 20;

@@ -22,7 +22,7 @@ def icon(size, pad, rounded, ai=False):
     for x, y in (pts[0], pts[-1]): d.ellipse([x - r, y - r, x + r, y + r], fill=AMBER)
     if ai:   # destello violeta arriba a la derecha
         cx, cy, R, q = b - w * 0.08, a + w * 0.06, S * 0.12, S * 0.035
-        d.polygon([(cx, cy - R), (cx + q, cy - q), (cx + R, cy), (cx + q, cy + q), (cx, cy + R), (cx - q, cy + q), (cx - R, cy), (cx - q, cy - q)], fill=VIOLET)
+        d.polygon([(cx, cy - R), (cx + q, cy - q), (cx + R, cy), (cx + q, cy + q), (cx, cy + R), (cx - q, cy + q), (cx - R, cy), (cx - q, cy - q)], fill=ai if isinstance(ai, tuple) else VIOLET)
     return im.resize((size, size), Image.LANCZOS)
 
 def sc_icon(kind, size=96):
@@ -112,4 +112,11 @@ html2 = base.replace('</head>', '<style>\n' + ai_css + '\n</style>\n</head>', 1)
 import re
 html2 = re.sub(r'<title>[^<]*</title>', '<title>Pulso IA · Peso, dieta y entreno con IA</title>', html2, count=1)
 v2 = build(html2, WEB / 'v2', 'Pulso IA', 'Pulso IA', 'Pulso con entrenador de IA', 'pulso-ia', ai=True)
-print('web OK · v1', v1, '· v2', v2)
+
+# Pulso Lab (v3): la v2 + el equipo de agentes (director, especialistas y auditores)
+team_js, team_css = (ROOT / 'team.js').read_text('utf-8'), (ROOT / 'team.css').read_text('utf-8')
+assert '</script>' not in team_js and '</style>' not in team_css
+html3 = html2.replace('</head>', '<style>\n' + team_css + '\n</style>\n</head>', 1).replace('</body>', '<script>\n' + team_js + '\n</script>\n</body>', 1)
+html3 = re.sub(r'<title>[^<]*</title>', '<title>Pulso Lab · Tu equipo de alto rendimiento con IA</title>', html3, count=1)
+v3 = build(html3, WEB / 'v3', 'Pulso Lab', 'Pulso Lab', 'Pulso con un equipo de agentes de IA', 'pulso-lab', ai=(52, 211, 153))
+print('web OK · v1', v1, '· v2', v2, '· v3', v3)
