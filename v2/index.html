@@ -359,6 +359,16 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .rpe b{font-family:var(--f-d);font-size:22px;font-weight:500;width:28px;text-align:center}
 
 /* medidas */
+.bcm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 44px}
+.bcm-how{font-size:12.5px;color:var(--ink-3);margin:4px 0 12px;line-height:1.45}
+.bcm-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-2)}
+.bcm-r b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.bcm-r small{grid-column:1/-1;font-size:12px;color:var(--ink-3)}
+.bcm-tip{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--ink-3);margin:12px 0 0;line-height:1.5}
+.bcm-tip .ic{flex:none;margin-top:1px}
+.bcm-tip.warn{color:var(--ink-2);padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb, var(--warn) 45%, transparent);background:color-mix(in srgb, var(--warn) 8%, transparent)}
+.bcm-tip.warn .ic{color:var(--warn)}
+@media (max-width:860px){ .bcm{grid-template-columns:1fr} }
 .sm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 40px}
 .smc-h{display:flex;justify-content:space-between;align-items:baseline}
 .smc-h span{font-size:13px;color:var(--ink-2)}
@@ -3094,12 +3104,56 @@ function rcSave(){
 /* =====================================================================
    PÁGINA: CUERPO
    ===================================================================== */
+/* ---- composición corporal estimada y metabolismo basal (se recalculan con cada pesada y cada medida) ---- */
+const bmrOf = w => { const P = S.profile; return 10 * w + 6.25 * P.height - 5 * P.age + (P.sex === 'H' ? 5 : -161); };
+function lastMeas(k, d, maxAge = 60){ const ds = Object.keys(S.body).filter(x => x <= d && S.body[x][k] != null && S.body[x][k] !== '').sort(), x = ds[ds.length - 1]; return x && diffD(x, d) <= maxAge ? {v:+S.body[x][k], d:x} : null; }
+function bodyComp(d){
+  d = d || todayISO(); const P = S.profile, h = +P.height, w = trendAt(wsCached(), d) || (lastMeas('w', d, 400) || {}).v; if(!w || !h) return null;
+  const man = P.sex === 'H', bf0 = lastMeas('bf', d, 45), wa = lastMeas('waist', d), ne = lastMeas('neck', d), hi = lastMeas('hip', d); let bf, how;
+  if(bf0){ bf = bf0.v; how = 'medido'; }
+  else if(wa && ne && (man ? wa.v - ne.v > 0 : hi && wa.v + hi.v - ne.v > 0)){ how = 'navy';   // método de la Marina de EE. UU. (Hodgdon y Beckett)
+    bf = man ? 495 / (1.0324 - 0.19077 * Math.log10(wa.v - ne.v) + 0.15456 * Math.log10(h)) - 450 : 495 / (1.29579 - 0.35004 * Math.log10(wa.v + hi.v - ne.v) + 0.221 * Math.log10(h)) - 450; }
+  else if(wa){ bf = (man ? 64 : 76) - 20 * h / wa.v; how = 'rfm'; }   // masa grasa relativa (Woolcott y Bergman, 2018)
+  else { bf = 1.2 * w / Math.pow(h / 100, 2) + 0.23 * P.age - 10.8 * (man ? 1 : 0) - 5.4; how = 'imc'; }   // Deurenberg, solo orientativo
+  bf = clamp(bf, 3, 60); const lean = w * (1 - bf / 100), need = how === 'medido' || how === 'navy' ? [] : [!wa && 'cintura', !ne && 'cuello', !man && !hi && 'cadera'].filter(Boolean);
+  return {d, w, bf, how, lean, fat:w - lean, ffmi:lean / Math.pow(h / 100, 2), need, at:(bf0 || wa || {}).d, bmr:bmrOf(w), katch:370 + 21.6 * lean};
+}
+function compSeries(){
+  const ds = Object.keys(S.body).filter(d => S.body[d].waist != null || S.body[d].bf != null).sort();
+  return ds.map(d => bodyComp(d)).filter(c => c && c.how !== 'imc').map(c => ({x:c.d, y:Math.round(c.bf * 10) / 10, lean:c.lean}));
+}
+function compCard(){
+  const t = todayISO(), C = bodyComp(t), ws = wsCached(), last = ws[ws.length - 1], P = S.profile; if(!C) return '';
+  const HOW = {medido:`Medido por ti${C.at ? ' el ' + shortDate(C.at) : ''}`, navy:`Estimado con cintura, cuello${P.sex === 'H' ? '' : ' y cadera'} y altura · margen de ±3–4 puntos`, rfm:'Estimado con cintura y altura · margen de ±5 puntos', imc:'Muy aproximado: solo con peso y altura (con mucho músculo sale más alto de lo real)'}[C.how];
+  const Sx = compSeries(), f0 = Sx.length > 1 ? Sx[0] : null, dBf = f0 ? C.bf - f0.y : null, dLean = f0 ? C.lean - f0.lean : null, dFat = f0 ? C.fat - f0.lean * f0.y / (100 - f0.y) : null;
+  const w30 = trendAt(ws, addD(t, -30)), b30 = w30 ? bmrOf(w30) : null, w0 = ws.length ? ws[0] : null, b0 = w0 && diffD(w0.d, t) > 35 ? bmrOf(w0.tr) : null;
+  const rec = (() => { try{ return adaptRec(t); }catch(e){ return null; } })(), RB = rateBand(), t21 = trendAt(ws, addD(t, -21)), nW = Object.keys(S.body).filter(d => d >= addD(t, -21) && S.body[d].w).length;
+  const flat = RB.mid < 0 && last && t21 != null && nW >= 8 && last.tr - t21 > -0.2, logged = Array.from({length:21}, (_, i) => addD(t, -i - 1)).filter(d => dayItems(d).length).length;
+  const row = (n, v, sub) => `<div class="bcm-r"><span>${n}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  return `<div class="card sec"><h2><span class="h2l">Composición y metabolismo ${info('<b>% de grasa:</b> si lo apuntas tú (báscula, plicómetro, DEXA) se usa ese. Si no, se estima con el método de la Marina de EE. UU. (cintura, cuello, altura y, en mujeres, cadera) o, si falta el cuello, con cintura y altura. Mide la cintura a la altura del ombligo, relajado y sin meter barriga; el cuello, justo por debajo de la nuez; la cadera, por la parte más ancha. Siempre igual y a la misma hora.<br><br><b>Metabolismo basal:</b> lo que gastas en reposo, con la fórmula de Mifflin-St Jeor y tu peso de tendencia. Baja unas 10 kcal por cada kilo que pierdes, y tus calorías objetivo se recalculan solas con él.')}</span></h2>
+    <div class="bcm"><div class="bcm-c">
+      <div class="lead-k">Grasa corporal</div><div class="kpi-v">${fmt(C.bf, 1)}<small>%</small></div><div class="bcm-how">${HOW}${dBf != null ? `<br><span class="${dBf <= 0 ? 'good' : 'warn'}">${sgn(dBf, 1)} puntos</span> desde ${shortDate(f0.x)}` : ''}</div>
+      ${row('Masa magra', fmt(C.lean, 1) + ' kg', dLean != null ? `<span class="${dLean >= -0.3 ? 'good' : 'warn'}">${sgn(dLean, 1)} kg</span> desde ${shortDate(f0.x)}` : '')}
+      ${row('Masa grasa', fmt(C.fat, 1) + ' kg', dFat != null ? `<span class="${dFat <= 0 ? 'good' : 'warn'}">${sgn(dFat, 1)} kg</span> desde ${shortDate(f0.x)}` : '')}
+      ${row('Índice de masa magra (FFMI)', fmt(C.ffmi, 1), 'kg de masa magra por m²')}
+      ${C.need.length ? `<p class="bcm-tip">${ic('info', 'sm')} Apunta ${C.need.join(' y ')} en «Medidas y % de grasa» para una estimación mejor.</p>` : ''}
+      ${Sx.length > 1 ? '<div class="chart" id="ch-comp" style="margin-top:12px"></div>' : C.how !== 'imc' ? '<p class="bcm-tip">Con otra medida dentro de 2–4 semanas verás aquí la evolución.</p>' : ''}
+    </div><div class="bcm-c">
+      <div class="lead-k">Metabolismo basal</div><div class="kpi-v">${fk(C.bmr)}<small>kcal/día</small></div><div class="bcm-how">Con tu peso de tendencia de hoy (${fmt(C.w, 1)} kg). Se actualiza solo con cada pesada.</div>
+      ${b30 ? row('Hace 30 días', fk(b30) + ' kcal', `<span class="muted">${sgn(C.bmr - b30, 0)} kcal</span>`) : ''}
+      ${b0 ? row('Al empezar · ' + shortDate(w0.d), fk(b0) + ' kcal', `<span class="muted">${sgn(C.bmr - b0, 0)} kcal con ${sgn(C.w - w0.tr, 1)} kg</span>`) : ''}
+      ${C.how !== 'imc' ? row('Según tu masa magra', fk(C.katch) + ' kcal', 'fórmula de Katch-McArdle') : ''}
+      ${row('Mantenimiento estimado', fk(C.bmr * P.activity) + ' kcal', `basal × ${fmt(P.activity, 2)} de actividad`)}
+      ${rec && rec.A ? row('Tu gasto real', fk(rec.A.est) + ' kcal', 'según lo que comes y cómo cambia tu peso') : ''}
+      <p class="bcm-tip ${flat ? 'warn' : ''}">${flat ? `${ic('alert', 'sm')} <span><b>Llevas 3 semanas sin bajar</b> (${sgn(last.tr - t21, 1)} kg). Primero la adherencia: has registrado ${logged} de los últimos 21 días. Si comes lo planificado, baja 100–150 kcal al día o suma unos 2.000 pasos; no recortes más de golpe.</span>` : `${ic('check', 'sm')} <span>Tus calorías objetivo se calculan con este basal, así que bajan contigo y no hace falta recalcular a mano.</span>`}</p>
+    </div></div></div>`;
+}
 function pgCuerpo(){
   const ws = weightSeries(), last = ws[ws.length-1], P = S.profile, goalNeg = rateBand().mid <= 0, RB = rateBand();
   const rate = weeklyRate(ws), tw = pn(P.targetWeight);
   const d7 = last ? last.tr - (trendAt(ws, addD(last.d,-7)) ?? last.tr) : null, d30 = last ? last.tr - (trendAt(ws, addD(last.d,-30)) ?? last.tr) : null;
   const bmi = last ? last.tr / Math.pow(P.height/100, 2) : null;
-  const bfDs = Object.keys(S.body).filter(d => S.body[d].bf).sort(), bf = bfDs.length ? S.body[bfDs[bfDs.length-1]].bf : null;
+  const CP = bodyComp(todayISO()), bf = CP && CP.how !== 'imc' ? CP.bf : null;
   let eta = '', plan = '';
   if(last && tw && Math.abs(last.tr - tw) > 0.2 && RB.mid !== 0 && Math.sign(tw - last.tr) === Math.sign(RB.mid)){
     const dt = r => r ? pISO(addD(last.d, Math.round(Math.abs((tw - last.tr) / r) * 7))).toLocaleDateString('es-ES',{day:'numeric', month:'short'}).replace('.','') : '';
@@ -3131,7 +3185,8 @@ function pgCuerpo(){
     <div class="card kpi"><div class="kpi-h">Última pesada</div><div class="kpi-v">${last ? fmt(last.w,1) : '—'}<small>kg</small></div><div class="kpi-d muted">${last ? midDate(last.d) : 'Sin registros'}</div></div>
     <div class="card kpi"><div class="kpi-h">Cambio · 7 días</div><div class="kpi-v">${d7 == null ? '—' : sgn(d7)}<small>kg</small></div><div class="kpi-d">${dirTxt(d7, goalNeg)}</div></div>
     <div class="card kpi"><div class="kpi-h">Cambio · 30 días</div><div class="kpi-v">${d30 == null ? '—' : sgn(d30)}<small>kg</small></div><div class="kpi-d">${dirTxt(d30, goalNeg)}</div></div>
-    <div class="card kpi"><div class="kpi-h">IMC</div><div class="kpi-v">${bmi ? fmt(bmi,1) : '—'}</div><div class="kpi-d">${bf ? `<span>Grasa <b>${fmt(bf,1)} %</b></span>${last ? `<span class="muted">· magra ≈ ${fmt(last.tr*(1-bf/100),1)} kg</span>` : ''}` : '<span class="muted">Añade tu % de grasa para ver la masa magra</span>'}</div></div></div>`;
+    <div class="card kpi"><div class="kpi-h">IMC</div><div class="kpi-v">${bmi ? fmt(bmi,1) : '—'}</div><div class="kpi-d">${bf ? `<span>Grasa <b>${fmt(bf,1)} %</b></span>${last ? `<span class="muted">· magra ≈ ${fmt(last.tr*(1-bf/100),1)} kg</span>` : ''}` : '<span class="muted">Apunta cintura y cuello para estimar tu % de grasa</span>'}</div></div></div>`;
+  h += compCard();
   h += `<div class="card sec"><h2><span class="h2l">Evolución del peso</span><span class="h2r">${weightLegend()}<button class="btn sm ghost" data-act="note-open">${ic('flag','sm')} Notas</button><span class="seg">${[[30,'30 d'],[90,'90 d'],[180,'6 m'],[365,'1 año'],[0,'Todo']].map(([v,n]) => `<button class="${UI.wRange===v?'on':''}" data-act="w-range" data-v="${v}">${n}</button>`).join('')}</span></span></h2><div class="chart" id="ch-wb"></div></div>`;
   h += adaptSection();
   h += `<div class="card sec"><h2><span class="h2l">Medidas</span></h2><div class="sm-grid" id="sm"></div></div>`;
@@ -3140,6 +3195,7 @@ function pgCuerpo(){
     ${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Fecha</th>${BODY.map(([,n]) => `<th class="num">${n}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(d => `<tr><td>${midDate(d)}</td>${BODY.map(([k]) => `<td class="num ${k==='w'?'strong':''}">${S.body[d][k] != null ? fmt(S.body[d][k],1) : '<span class="muted">—</span>'}</td>`).join('')}<td class="num"><button class="icon-btn" data-act="bd-edit" data-d="${d}" aria-label="Editar">${ic('edit','sm')}</button><button class="icon-btn del" data-act="bd-del" data-d="${d}" aria-label="Eliminar">${ic('trash','sm')}</button></td></tr>`).join('')}</tbody></table></div>` : emptyBox('Sin registros todavía.')}</div>`;
   return {html:h, after(){
     drawWeight('#ch-wb', ws, UI.wRange, 300); drawAdapt('#ch-ad');
+    if($('#ch-comp')){ const Sx = compSeries(); lineChart('#ch-comp', {height:110, padL:34, ticks:2, label:'% de grasa', tipFmt: v => fmt(v, 1) + ' %', series:[{name:'% de grasa', color:COL.ink, w:1.8, endDot:true, data:Sx.map(p => ({x:p.x, y:p.y}))}]}); }
     const sm = $('#sm'), keys = BODY.filter(([k]) => k !== 'w');
     const have = keys.filter(([k]) => Object.keys(S.body).some(d => S.body[d][k] != null));
     if(!have.length){ sm.innerHTML = emptyBox('Registra cintura, cadera, pecho… para ver su evolución.'); sm.style.display = 'block'; return; }
@@ -5395,7 +5451,7 @@ function altFoods(f, m, d, excl, k = 6, mode){
     if(mode === 'same' ? x.cat !== f.cat : fRole(x) !== role) continue;
     if(mode === 'other' && x.cat === f.cat) continue;
     if(x.cat === 'sup' && f.cat !== 'sup') continue;
-    const nx = norm(x.n); if(BAD_ALT.test(nx) && !BAD_ALT.test(norm(f.n))) continue;
+    const nx = norm(x.n); if(BAD_ALT.test(nx) && !BAD_ALT.test(norm(f.n))) continue; if(SAUCE_RX.test(x.id) && !SAUCE_RX.test(f.id) && f.cat !== 'sal') continue;
     const s2 = cookSt(x), vf = mode === 'same' && (f.cat === 'ver' || f.cat === 'fru'); if(!vf && st && s2 && st !== s2) continue;
     if(!vf && s2 === 'raw' && st !== 'raw' && role !== 'ver' && role !== 'fru') continue;
     const e = eSplit(x);
@@ -5449,7 +5505,16 @@ const MEAL_TPL = {
        ['Queso batido con frambuesas y nueces', ['queso-fresco-batido__0','frambuesas','nueces']],
        ['Tortitas con crema de cacahuete', ['tortitas-de-arroz__integral','crema-de-cacahuete__100','platano']],
        ['Kiwi, yogur y almendras', ['yogur-natural','kiwi','almendras__crudas']]],
-  alm:[['Arroz con pollo y brócoli', ['arroz-blanco__cocido','pollo-pechuga__a-la-plancha','brocoli__cocido','aceite-de-oliva-virgen-extra']],
+  alm:[['Pollo con arroz', ['pollo-pechuga__a-la-plancha','arroz-blanco__cocido','aceite-de-oliva-virgen-extra'], 1],
+       ['Filete de ternera con patatas', ['ternera-filete-magro__a-la-plancha','patata-papa__al-horno','aceite-de-oliva-virgen-extra'], 1],
+       ['Ternera con pimiento, cebolla y patata', ['ternera-filete-magro__a-la-plancha','pimiento-rojo','cebolla','patata-papa__cocida','aceite-de-oliva-virgen-extra'], 1],
+       ['Pollo con patatas y pimiento', ['pollo-pechuga__a-la-plancha','patata-papa__al-horno','pimiento-rojo','aceite-de-oliva-virgen-extra'], 1],
+       ['Pasta con carne picada y tomate', ['pasta-macarrones-espaguetis__cocida','carne-picada-de-ternera__5-grasa-cruda','tomate-frito'], 1],
+       ['Lomo con arroz y pimientos', ['lomo-de-cerdo__a-la-plancha','arroz-blanco__cocido','pimiento-rojo','aceite-de-oliva-virgen-extra'], 1],
+       ['Muslo de pollo asado con patatas', ['pollo-muslo__asado-sin-piel','patata-papa__al-horno'], 1],
+       ['Hamburguesa con patatas', ['hamburguesa-de-ternera__cruda','patata-papa__al-horno'], 1],
+       ['Pasta con pollo', ['pasta-macarrones-espaguetis__cocida','pollo-pechuga__a-la-plancha','tomate-frito'], 1],
+       ['Arroz con pollo y brócoli', ['arroz-blanco__cocido','pollo-pechuga__a-la-plancha','brocoli__cocido','aceite-de-oliva-virgen-extra']],
        ['Pasta con atún y tomate', ['pasta-macarrones-espaguetis__cocida','atun-en-lata__al-natural','tomate-triturado__conserva','aceite-de-oliva-virgen-extra']],
        ['Lentejas con arroz y verduras', ['lentejas__cocidas','arroz-integral__cocido','zanahoria','aceite-de-oliva-virgen-extra']],
        ['Merluza con patata y judías', ['patata-papa__cocida','merluza__a-la-plancha','judias-verdes-vainitas__cocidas','aceite-de-oliva-virgen-extra']],
@@ -5462,7 +5527,13 @@ const MEAL_TPL = {
        ['Queso batido con fresas y almendras', ['queso-fresco-batido__0','fresas','almendras__crudas']],
        ['Batido de proteína y plátano', ['proteina-whey__aislado','leche-semidesnatada','platano']],
        ['Tortitas con jamón cocido y mandarina', ['tortitas-de-arroz__integral','jamon-cocido-york__extra','mandarina']]],
-  cen:[['Salmón con patata y calabacín', ['salmon__a-la-plancha','patata-papa__al-horno','calabacin']],
+  cen:[['Pollo con patata', ['pollo-pechuga__a-la-plancha','patata-papa__cocida','aceite-de-oliva-virgen-extra'], 1],
+       ['Filete de ternera con arroz', ['ternera-filete-magro__a-la-plancha','arroz-blanco__cocido','aceite-de-oliva-virgen-extra'], 1],
+       ['Pavo con arroz', ['pavo-pechuga__a-la-plancha','arroz-blanco__cocido','aceite-de-oliva-virgen-extra'], 1],
+       ['Lomo con patatas', ['lomo-de-cerdo__a-la-plancha','patata-papa__al-horno','aceite-de-oliva-virgen-extra'], 1],
+       ['Tortilla francesa con patata', ['huevo__revuelto-tortilla-francesa','patata-papa__cocida','aceite-de-oliva-virgen-extra'], 1],
+       ['Ternera con pimiento y cebolla', ['ternera-filete-magro__a-la-plancha','pimiento-rojo','cebolla','patata-papa__al-horno','aceite-de-oliva-virgen-extra'], 1],
+       ['Salmón con patata y calabacín', ['salmon__a-la-plancha','patata-papa__al-horno','calabacin']],
        ['Tortilla con ensalada y pan', ['huevo__revuelto-tortilla-francesa','mezcla-de-lechugas-bolsa','tomate__crudo','pan-integral','aceite-de-oliva-virgen-extra']],
        ['Pavo con boniato y brócoli', ['pavo-pechuga__a-la-plancha','boniato__asado','brocoli__cocido','aceite-de-oliva-virgen-extra']],
        ['Merluza con arroz y menestra', ['merluza__a-la-plancha','arroz-blanco__cocido','menestra-de-verduras__congelada','aceite-de-oliva-virgen-extra']],
@@ -5471,33 +5542,49 @@ const MEAL_TPL = {
        ['Tofu salteado con arroz', ['tofu__firme','arroz-basmati__cocido','champinones','salsa-de-soja']]]
 };
 const SKIP_RX = /^(agua|cafe-solo|te-infusion|sal)$/;
+// Almuerzos y cenas con cara de plato normal: una proteína principal, uno o dos hidratos y pocos ingredientes
+function mealOdd(fids, m){
+  if(!isMain(m)) return false; const F = fids.map(id => FOOD_MAP.get(id)).filter(Boolean), meat = F.filter(f => ['car', 'pes', 'mar'].includes(f.cat)).length, leg = F.some(f => f.cat === 'leg' && fRole(f) !== 'plato');
+  if(fids.some(id => SAUCE_RX.test(id)) && !F.some(f => f.cat === 'cer' || f.cat === 'pla')) return true;   // tomate de salsa sin pasta ni arroz
+  return meat >= 2 || (leg && meat >= 1) || F.filter(f => fRole(f) === 'hc' && f.cat !== 'leg').length >= 3 || F.length > 6;
+}
 function comboName(fids){ const ns = fids.map(id => FOOD_MAP.get(id)).filter(Boolean).map(f => f.n.split(/[,(]/)[0].trim()); return ns.length ? cap(ns.slice(0, 3).map((n, i) => i ? n.toLowerCase() : n).join(', ') + (ns.length > 3 ? '…' : '')) : ''; }
 function mealCands(d, m){
   const bl = mnBlocked(d), out = new Map(), TS = tasteCtx();
   const add = (fids, src, w, n) => {
     fids = [...new Set(fids)].filter(id => FOOD_MAP.has(id) && !SKIP_RX.test(id)); if(!fids.length) return;
     const fx = [];
-    for(const id of fids){ if(!bl.has(id) && (!TS.ok || TS.ok.has(id))){ fx.push(id); continue; } const a = altFoods(FOOD_MAP.get(id), m, d, new Set(fids.concat(fx)), 1)[0]; if(a) fx.push(a.id); }
-    if(!fx.length) return;
+    for(const id of fids){ if(!bl.has(id) && (!TS.ok || TS.ok.has(id))){ fx.push(id); continue; }
+      const f = FOOD_MAP.get(id), role = fRole(f), ex = new Set(fids.concat(fx));
+      if(src === 'base' && (role === 'prot' || role === 'hc' || role === 'plato' || f.cat === 'leg')) return;   // si no le gusta lo principal del plato, ese plato no se propone
+      if(src === 'base' && role !== 'ver' && role !== 'fru') continue;   // el queso o la salsa que no le gusta se quita, no se cambia por otra cosa
+      const a = role === 'ver' || role === 'fru' ? roleFood(role, m, d, ex) || (altFoods(f, m, d, ex, 1)[0] || {}).id : (altFoods(f, m, d, ex, 1)[0] || {}).id; if(a) fx.push(a); }
+    if(!fx.length || (src !== 'tpl' && mealOdd(fx, m))) return;
     fx.splice(0, fx.length, ...completeMeal(fx, m, d));
     w += 2.5 * fx.filter(id => TS.likes.has(id)).length;
     const key = [...fx].sort().join('+'), o = out.get(key);
-    if(o){ o.w += w; if(!o.n && n) o.n = n; return; }
+    if(o){ o.w = src === 'hist' || src === 'menu' ? Math.min(o.w + w, Math.max(o.w, 7)) : o.w + w; if(!o.n && n) o.n = n; return; }
     out.set(key, {key, fids:fx, src, w, n: n || ''});
   };
   S.tpl.filter(t => t.m === m).forEach(t => add(t.items.map(i => i.f), 'tpl', 6 + Math.min(6, t.used || 0), t.n));
   Object.keys(S.days).sort().slice(-120).forEach(x => { const f = dayItems(x).filter(i => i.m === m).map(i => i.f); if(f.length >= 2) add(f, 'hist', 1.2); });
   Object.keys(S.menu).forEach(x => { if(x === d) return; const f = mnItems(x).filter(i => i.m === m).map(i => i.f); if(f.length >= 2) add(f, 'menu', 0.8); });
-  (MEAL_TPL[m] || []).forEach(([n, f]) => add(f, 'base', 1.5, n));
+  (MEAL_TPL[m] || []).forEach(([n, f, top]) => add(f, 'base', top ? 3 : 1.5, n));
   if(isMain(m)) [...TS.likes].filter(id => FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === 'plato').forEach(id => add([id], 'like', 3));   // platos que le encantan
   return [...out.values()].map(c => Object.assign(c, {n: c.n || comboName(c.fids)}));
 }
 const strSeed = s => { let h = 2166136261; for(const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (Math.abs(h) % 2147483646) + 1; };
 const mealKey = (d, m) => [...new Set(mnItems(d).filter(i => i.m === m).map(i => i.f))].sort().join('+');
+const mainProt = fids => fids.filter(id => { const f = FOOD_MAP.get(id); return f && ['car', 'pes', 'mar', 'hue', 'leg', 'pla'].includes(f.cat); });
+function weekRep(d, m){
+  const ws = weekStart(d), used = new Map(), prot = new Map();
+  for(let i = 0; i < 7; i++){ const x = addD(ws, i); if(x === d) continue; const k = mealKey(x, m), near = Math.abs(diffD(x, d)) === 1 ? 2 : 1; if(!k) continue; used.set(k, (used.get(k) || 0) + near);
+    if(isMain(m)) mainProt(k.split('+')).forEach(id => prot.set(id, (prot.get(id) || 0) + near)); }
+  return c => (used.get(c.key) || 0) * 4 + (isMain(m) ? mainProt(c.fids).reduce((a, id) => a + (prot.get(id) || 0), 0) * 1.5 : 0);
+}
 function rankMeals(d, m, seed){
-  const C = mealCands(d, m), ws = weekStart(d), used = new Map(), R = rng(strSeed(seed));
-  for(let i = 0; i < 7; i++){ const x = addD(ws, i); if(x === d) continue; const k = mealKey(x, m); if(k) used.set(k, (used.get(k) || 0) + (Math.abs(diffD(x, d)) === 1 ? 2 : 1)); }
-  return C.map(c => ({c, s: c.w + R() * 3 - (used.get(c.key) || 0) * 4 + balanceScore(c.fids, m, d)})).sort((a, b) => b.s - a.s).map(x => x.c);
+  const C = mealCands(d, m), rep = weekRep(d, m), R = rng(strSeed(seed));
+  return C.map(c => ({c, s: c.w + R() * 3 - rep(c) + balanceScore(c.fids, m, d)})).sort((a, b) => b.s - a.s).map(x => x.c);
 }
 function mealsUsed(){
   const ds = Object.keys(S.days).sort().slice(-30).filter(x => dayItems(x).length), cnt = {};
@@ -5526,9 +5613,10 @@ function dayPenalty(sol){
 function mnTune(d, ms, old){
   ms.forEach(m => {
     const keep = mnItems(d).filter(i => i.m !== m), cur = mnItems(d).filter(i => i.m === m); if(!cur.length) return;
-    let best = {items:cur, p:dayPenalty(solveDay0(d, keep.concat(cur))) - 1};
+    const rep = weekRep(d, m), cf = [...new Set(cur.map(i => i.f))];
+    let best = {items:cur, p:dayPenalty(solveDay0(d, keep.concat(cur))) - 1 + rep({key:cf.slice().sort().join('+'), fids:cf}) * 0.8};
     rankMeals(d, m, d + m + 'tune' + UI.mnSeed).filter(c => c.key !== mealKey(d, m) && c.key !== old[m]).slice(0, 4).forEach(c => {
-      const its = c.fids.map(f => ({id:uid('n'), m, f, g:null, lock:false})), p = dayPenalty(solveDay0(d, keep.concat(its)));
+      const its = c.fids.map(f => ({id:uid('n'), m, f, g:null, lock:false})), p = dayPenalty(solveDay0(d, keep.concat(its))) + rep(c) * 0.8;
       if(p < best.p) best = {items:its, p};
     });
     if(best.items !== cur) S.menu[d].items = keep.concat(best.items);
@@ -5922,13 +6010,14 @@ function realPortion(f){
 /* ---------- comidas equilibradas ---------- */
 const ROLE_FB = {ver:['brocoli__cocido', 'ensalada-mixta', 'judias-verdes-vainitas__cocidas', 'mezcla-de-lechugas-bolsa'], prot:['pollo-pechuga__a-la-plancha', 'merluza__a-la-plancha', 'huevo__cocido', 'pavo-pechuga__a-la-plancha'], hc:['arroz-blanco__cocido', 'patata-papa__cocida', 'pan-integral', 'pasta-macarrones-espaguetis__cocida']};
 function mealRoles(fids){
-  const r = new Set(); fids.map(id => FOOD_MAP.get(id)).filter(Boolean).forEach(f => { const x = fRole(f); r.add(x); if(x === 'plato'){ r.add('prot'); r.add('hc'); } if(x === 'lac' && eSplit(f)[0] >= 0.35) r.add('prot'); }); return r;
+  const r = new Set(); fids.map(id => FOOD_MAP.get(id)).filter(Boolean).forEach(f => { const x = fRole(f); r.add(x); if(x === 'plato' || f.cat === 'leg'){ r.add('prot'); r.add('hc'); } if(x === 'lac' && eSplit(f)[0] >= 0.35) r.add('prot'); }); return r;
 }
+const SAUCE_RX = /^tomate-(triturado|frito|concentrado)/;   // son para salsa, no para acompañar
 function roleFood(role, m, d, excl){
   const bl = mnBlocked(d), mf = mealFreq(m), TS = tasteCtx(), ok = id => !TS.ok || TS.ok.has(id);
-  const lk = [...TS.likes].filter(id => !excl.has(id) && !bl.has(id) && FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === role && ((MEAL_AFF[m] || {})[FOOD_MAP.get(id).cat] || 0) > -5);
+  const lk = [...TS.likes].filter(id => !excl.has(id) && !bl.has(id) && !SAUCE_RX.test(id) && FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === role && ((MEAL_AFF[m] || {})[FOOD_MAP.get(id).cat] || 0) > -5);
   if(lk.length) return lk[strSeed(d + m + role) % lk.length];   // lo que le encanta primero, rotando
-  const own = [...mf.entries()].filter(([id]) => !excl.has(id) && !bl.has(id) && ok(id) && FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === role).sort((a, b) => b[1] - a[1]);
+  const own = [...mf.entries()].filter(([id]) => !excl.has(id) && !bl.has(id) && ok(id) && !SAUCE_RX.test(id) && FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === role).sort((a, b) => b[1] - a[1]);
   if(own.length) return own[0][0];
   return (ROLE_FB[role] || []).find(id => FOOD_MAP.has(id) && !excl.has(id) && !bl.has(id) && ok(id)) || null;
 }
@@ -5940,12 +6029,12 @@ function completeMeal(fids, m, d){
   const out = fids.slice(), R = mealRoles(out), ex = new Set(out), add = role => { const id = roleFood(role, m, d, ex); if(id){ out.push(id); ex.add(id); } };
   if(!R.has('prot')) add('prot');
   if(!R.has('hc') && (carbLv(d, m) !== 'bajo' || m === 'alm')) add('hc');
-  if(!R.has('ver') && !R.has('plato')) add('ver');
+  if(!R.has('ver') && !R.has('plato') && !out.some(id => SAUCE_RX.test(id))) add('ver');
   return out;
 }
 function balanceScore(fids, m, d){
   const R = mealRoles(fids), lv = carbLv(d, m); let s = 0;
-  if(isMain(m)){ if(!R.has('prot')) s -= 4; if(!R.has('hc')) s -= lv === 'alto' ? 6 : 2; if(!R.has('ver')) s -= 3; }
+  if(isMain(m)){ if(!R.has('prot')) s -= 4; if(!R.has('hc')) s -= lv === 'alto' ? 6 : 2; if(!R.has('ver')) s -= S.profile.picky ? 1 : 3; if(fids.length > 5) s -= 2 * (fids.length - 5); if(mealOdd(fids, m)) s -= 8; }
   else { if(!R.has('prot') && !R.has('lac')) s -= 2; if(lv === 'alto' && !R.has('hc') && !R.has('fru')) s -= 4; }
   if(lv === 'bajo' && m === 'cen'){ const nhc = fids.map(id => FOOD_MAP.get(id)).filter(f => f && fRole(f) === 'hc').length; if(nhc >= 2) s -= 2; }
   return s;
@@ -8708,6 +8797,7 @@ SK.picky = `SKILL · COMEDOR SELECTIVO (come poco variado) · manda sobre las re
 SK.menu = `SKILL · PLANIFICADOR DE MENÚ SEMANAL
 Eliges los alimentos de cada comida; Pulso calcula los gramos para cuadrar cada día con su objetivo de kcal y macros según el tipo de día (descanso, normal, duro). No pongas gramos salvo: aceite (10 g almuerzo, 8 g cena), whey (30 g), leche o bebida vegetal (250 g), yogur (125 g), huevos si quieres un número exacto (55 g por huevo) y lo de entreno.
 Estructura: desayuno (hidrato + proteína + fruta) · media mañana (portátil) · almuerzo (hidrato + proteína magra + verdura cocinada + aceite) · merienda = comida previa al entreno de la tarde (hidratos fáciles, poca grasa y fibra) · cena post-entreno (proteína + hidrato, más en días duros) · «ent» solo si la sesión pasa de 75–90 min (30–60 g HC/h; 60–90 g/h si pasa de 2,5 h), con cantidades fijas.
+Almuerzo y cena con cara de plato normal, de los de toda la vida: UNA proteína principal + UN hidrato + verdura que le guste (si la hay) + aceite. Ejemplos: pollo con arroz; filete de ternera con patatas; ternera con pimiento, cebolla y patata; pasta con carne picada y tomate; lomo con arroz. No mezcles legumbre con carne ni dos carnes, ni pongas dos hidratos salvo platos tradicionales (lentejas con arroz, pabellón). Máximo 4–5 alimentos en almuerzo y cena.
 Proteína en desayuno, almuerzo y cena y en una de las otras. Máximo 5–6 alimentos por comida. Repite desayunos y medias mañanas; rota almuerzos y cenas (pescado 3–4 cenas); piensa en batch cooking (2 proteínas y 2 hidratos cocinados para varios días).
 Respeta SIEMPRE lo que el usuario dice que no come o no tolera (sección «Sobre mí» y «no le gusta»).
 Usa los alimentos de la lista (con su id) siempre que puedas; si necesitas otro, un nombre concreto con su forma de cocinado («arroz basmati cocido», no «arroz»).`;
@@ -8798,6 +8888,7 @@ function ctxProfile(){
   if(last) lines.push(`Peso (tendencia) ${fmt(last.tr, 1)} kg el ${aiDate(last.d)}; ritmo real ${wr != null ? sgn(wr, 2) + ' kg/sem (' + sgn(wr / last.tr * 100, 2) + ' %/sem)' : 'sin datos'}; objetivo de ritmo ${fmt(RB.mid, 2)} kg/sem; peso objetivo ${P.targetWeight || '—'} kg.`);
   const M = ['waist', 'hip', 'chest', 'arm', 'thigh', 'bf'], ds = Object.keys(S.body).sort(), meas = ds.filter(d => M.some(k => S.body[d][k] != null)).slice(-8);
   if(meas.length) lines.push('Medidas recientes: ' + meas.map(d => aiDate(d) + ' ' + M.filter(k => S.body[d][k] != null).map(k => ({waist:'cintura', hip:'cadera', chest:'pecho', arm:'brazo', thigh:'muslo', bf:'%grasa'})[k] + ' ' + fmt(S.body[d][k], 1)).join(', ')).join(' | '));
+  { const C = typeof bodyComp === 'function' ? bodyComp(todayISO()) : null; if(C) lines.push(`Composición ${C.how === 'medido' ? 'medida' : C.how === 'imc' ? 'muy aproximada (solo peso y altura; no te fíes)' : 'estimada con medidas (±3–5 puntos)'}: ${fmt(C.bf, 1)} % de grasa, masa magra ${fmt(C.lean, 1)} kg. Metabolismo basal con su peso de hoy: ${fk(C.bmr)} kcal${C.how !== 'imc' ? ' (por masa magra, ' + fk(C.katch) + ')' : ''}; mantenimiento por fórmula ${fk(C.bmr * P.activity)} kcal.`); }
   lines.push(`Proteína objetivo ${fmt(P.protKg, 1)} g/kg; grasa ${fmt(P.fatKg, 1)} g/kg; modo de calorías ${P.perio ? 'según entreno de cada día' : P.mode}; ajuste de calorías vigente ${P.kcalAdj ? sgn(P.kcalAdj, 0) + ' kcal/día' + (P.kcalAdjDate ? ' desde el ' + aiDate(P.kcalAdjDate) : '') : 'ninguno'}.`);
   const fnm = id => FOOD_MAP.get(id) ? FOOD_MAP.get(id).n : id;
   if((P.likes || []).length) lines.push('Le encanta: ' + P.likes.map(fnm).slice(0, 80).join(', ') + '.');
