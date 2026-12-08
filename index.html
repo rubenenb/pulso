@@ -1473,6 +1473,9 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
 .hy-sp.on{border-color:var(--acc-ink);box-shadow:0 0 0 1px var(--acc-ink);background:color-mix(in srgb,var(--amber) 6%,transparent)}
 .hy-sp-h{display:flex;gap:10px;align-items:center}
 .hy-sp-h b{font-size:14.5px}
+.hy-sp.other{padding:10px 14px;opacity:.85}
+.hy-sp.other p{font-size:12.5px;margin:2px 0 4px}
+.hy-dd{font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid var(--line-2);color:var(--ink-2)}
 .hy-rec{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--amber);color:#1a1300}
 .hy-sp p{margin:4px 0 6px;font-size:13px;color:var(--ink-2);line-height:1.5}
 .hy-pc{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:4px;font-size:12.5px}
@@ -7134,7 +7137,7 @@ function hySug(e){
 let HYS = null;
 function hySetup(){ HYS = Object.assign(hyDef(), hyH() || {}); if(HYS.split === 'custom' && !HYS.custom) HYS.split = 'ulu'; openModal(hySetupHTML(), {title:'Diseñar mi programa de hipertrofia', cls:'lg', foot:`<button class="btn" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="hy-save">${ic('check', 'sm')} Guardar programa</button>`}); }
 function hySetupHTML(){
-  const W = hyWeek(weekStart(todayISO())), R = hySplits(HYS, W).filter(r => r.sp.d === HYS.days), best = R[0] && R[0].k, seg = (k, opts) => `<div class="seg">${opts.map(([v, n]) => `<button class="${String(HYS[k]) === String(v) ? 'on' : ''}" data-act="hy-o" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
+  const W = hyWeek(weekStart(todayISO())), ALL = hySplits(HYS, W), R = ALL.filter(r => r.sp.d === HYS.days), O = ALL.filter(r => r.sp.d !== HYS.days).sort((a, b) => a.sp.d - b.sp.d || b.sc - a.sc), best = R[0] && R[0].k, seg = (k, opts) => `<div class="seg">${opts.map(([v, n]) => `<button class="${String(HYS[k]) === String(v) ? 'on' : ''}" data-act="hy-o" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
   if(HYS.split !== 'custom' && !R.some(r => r.k === HYS.split) && best) HYS.split = best;
   const coachN = W.days.filter(d => d.gym).length;
   return `<div class="hy-f"><div class="hy-fr"><span>Días de gimnasio por semana${coachN ? ` <small class="muted">(tu entrenador te pone ${coachN})</small>` : ''}</span>${seg('days', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']])}</div>
@@ -7145,6 +7148,7 @@ function hySetupHTML(){
     <label class="hy-tp" style="margin:4px 0 0"><input type="checkbox" data-ch="hy-tp-s" ${HYS.tp ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>Coloca cada sesión en el día que menos choca con tus series y sesiones largas, baja la pierna en semanas cargadas y cambia los ejercicios más fatigantes cuando al día siguiente tienes calidad.</small></span></label></div>
     <div class="sub-h" style="margin:20px 0 10px">Split · ordenados para ti</div>
     <div class="hy-spl">${R.map((r, i) => `<button class="hy-sp ${HYS.split === r.k ? 'on' : ''}" data-act="hy-o" data-k="split" data-v="${r.k}"><div class="hy-sp-h"><b>${r.sp.n}</b>${i === 0 ? '<span class="hy-rec">Recomendado</span>' : ''}</div><p>${r.sp.w}</p><div class="hy-pc">${r.pros.map(x => `<span class="good">${ic('check', 'sm')} ${x}</span>`).join('')}${r.cons.map(x => `<span class="warn">${ic('alert', 'sm')} ${x}</span>`).join('')}</div><small class="muted">${r.sp.ss.map(k => HT[k].n).join(' · ')}</small></button>`).join('') || emptyBox('No hay splits de ese número de días.')}
+    ${O.length ? `<div class="sub-h" style="margin:14px 0 2px">Con otro número de días <small class="muted" style="font-weight:400">· al elegir uno, cambio los días</small></div>${O.map(r => `<button class="hy-sp other" data-act="hy-o" data-k="split" data-v="${r.k}"><div class="hy-sp-h"><b>${r.sp.n}</b><span class="hy-dd">${r.sp.d} días</span></div><p>${r.sp.w}</p><small class="muted">${r.sp.ss.map(k => HT[k].n).join(' · ')}</small></button>`).join('')}` : ''}
     ${HYS.custom ? `<button class="hy-sp ${HYS.split === 'custom' ? 'on' : ''}" data-act="hy-o" data-k="split" data-v="custom"><div class="hy-sp-h"><b>${esc(HYS.custom.name || 'Rutina importada')}</b><span class="hy-rec" style="background:var(--surface-2);color:var(--ink-2)">Importada</span></div><p>La rutina que te preparó el entrenador del chat.</p></button>` : ''}</div>`;
 }
 const hySetupRefresh = () => { const b = MODAL && MODAL.el.querySelector('.modal-b'); if(b){ const y = b.scrollTop; b.innerHTML = hySetupHTML(); b.scrollTop = y; } };
@@ -7240,7 +7244,7 @@ const ACT = {
   'wo-new-on': el => { closeModal(true); openWorkout(null, el.dataset.d); },
   'gym-goal': el => { S.profile.gymGoal = el.dataset.v; save(); render(); },
   'hy-setup': () => hySetup(),
-  'hy-o': el => { if(!HYS) return; const k = el.dataset.k, v = el.dataset.v; HYS[k] = /^(days|len)$/.test(k) ? +v : v; hySetupRefresh(); },
+  'hy-o': el => { if(!HYS) return; const k = el.dataset.k, v = el.dataset.v; HYS[k] = /^(days|len)$/.test(k) ? +v : v; if(k === 'split' && HSPL[v]) HYS.days = HSPL[v].d; hySetupRefresh(); },
   'hy-pri': el => { if(!HYS) return; const v = el.dataset.v, i = HYS.pri.indexOf(v); if(i >= 0) HYS.pri.splice(i, 1); else HYS.pri.push(v); hySetupRefresh(); },
   'hy-save': () => hySave(),
   'hy-wk': el => { const base = weekStart(todayISO()), cur = HY_WS || base, nx = addD(cur, 7 * +el.dataset.v); if(Math.abs(diffD(base, nx)) > 35) return; HY_WS = nx === base ? null : nx; render(); },
