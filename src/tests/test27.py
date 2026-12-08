@@ -27,7 +27,8 @@ CANNED = {
 REQS = []
 def api(route):
     req = route.request; body = json.loads(req.post_data or '{}'); REQS.append({'h': req.headers, 'b': body})
-    tc = (body.get('tool_choice') or {}).get('name')
+    if (body.get('tool_choice') or {}).get('type') in ('tool', 'any'): errs.append('tool_choice forzado (los modelos 5.5 lo rechazan)')
+    ts = body.get('tools') or []; tc = ts[0]['name'] if len(ts) == 1 else None
     if tc: content = [{'type': 'tool_use', 'id': 'tu_' + tc, 'name': tc, 'input': CANNED[tc]}]
     elif body.get('tools'):
         msgs = body['messages']

@@ -8562,23 +8562,33 @@ function ctxFoods(){
 }
 
 /* ---------- llamada a la API ---------- */
-async function aiCall({system, messages, tools, force, max = 4000, cache}){
+// Los modelos 5.5 no aceptan forzar una herramienta (tool_choice «tool»/«any» → 400) y razonan por defecto:
+// la herramienta se pide en el prompt, el esfuerzo de razonamiento va en output_config.effort y max_tokens deja sitio para pensar.
+let AI_NOEFF = false;
+async function aiCall(o){
+  const {system, messages, tools, max = 4000, cache, effort, allowCut} = o;
   const c = aiCfg(); if(!c.key) throw Object.assign(new Error('Falta tu clave de la API de Anthropic (Ajustes → Pulso IA).'), {code:'nokey'});
   const body = {model: c.model || AI_MODELS[0][0], max_tokens: max, system: cache ? [{type:'text', text:system, cache_control:{type:'ephemeral'}}] : system, messages};
-  if(tools && tools.length){ body.tools = tools; if(force) body.tool_choice = {type:'tool', name:force}; }
+  if(tools && tools.length) body.tools = tools;
+  if(effort && !AI_NOEFF) body.output_config = {effort};
   let r; try{ r = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', headers:{'x-api-key':c.key, 'anthropic-version':'2023-06-01', 'content-type':'application/json', 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify(body)}); }
   catch(e){ throw new Error('No hay conexión con la IA. Revisa tu internet.'); }
   let j = null; try{ j = await r.json(); }catch(e){}
-  if(!r.ok){ const m = (j && j.error && j.error.message) || ''; throw new Error(r.status === 401 ? 'La clave no es válida. Revísala en Ajustes → Pulso IA.' : r.status === 429 ? 'Has llegado al límite de uso de la API por ahora. Prueba en un minuto o revisa tu saldo.' : r.status === 529 || r.status === 503 ? 'La IA está saturada en este momento. Prueba en unos minutos.' : r.status === 400 && /credit|balance/i.test(m) ? 'Tu cuenta de la API no tiene saldo. Recárgala en console.anthropic.com.' : 'La IA ha fallado (' + r.status + ')' + (m ? ': ' + m : '.')); }
+  if(!r.ok){ const m = (j && j.error && j.error.message) || ''; if(r.status === 400 && body.output_config && /output_config|effort/i.test(m)){ AI_NOEFF = true; return aiCall(o); } throw new Error(r.status === 401 ? 'La clave no es válida. Revísala en Ajustes → Pulso IA.' : r.status === 429 ? 'Has llegado al límite de uso de la API por ahora. Prueba en un minuto o revisa tu saldo.' : r.status === 529 || r.status === 503 ? 'La IA está saturada en este momento. Prueba en unos minutos.' : r.status === 400 && /credit|balance/i.test(m) ? 'Tu cuenta de la API no tiene saldo. Recárgala en console.anthropic.com.' : 'La IA ha fallado (' + r.status + ')' + (m ? ': ' + m : '.')); }
   const u = j.usage || {}, mo = todayISO().slice(0, 7), cc = aiCfg(); cc.usage ||= {}; const U = cc.usage[mo] ||= {in:0, out:0, n:0}; U.in += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); U.out += u.output_tokens || 0; U.n++; aiPut(cc);
-  if(j.stop_reason === 'max_tokens') throw new Error('La respuesta de la IA se ha cortado por larga. Prueba a pedir algo más acotado.');
+  if(j.stop_reason === 'max_tokens' && !allowCut) throw new Error('La respuesta de la IA se ha cortado por larga. Prueba a pedir algo más acotado.');
   return j;
 }
+const AI_EFF = {gym:'medium', gymReview:'medium', nutri:'medium', menu:'medium', live:'low', log:'low', day:'low'};
 async function aiRun(skill, ctx, ask, tool, opt = {}){
   const system = [SK.base, SK[skill].replace('{EXS}', Object.keys(HX).join(', ')), 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].join('\n\n');
   const content = (opt.images || []).map(b => ({type:'image', source:{type:'base64', media_type:'image/jpeg', data:b}})).concat([{type:'text', text:ask}]);
-  const j = await aiCall({system, messages:[{role:'user', content}], tools:[TOOLS[tool]], force:tool, max: opt.max || 4000});
-  const tu = (j.content || []).find(b => b.type === 'tool_use'); if(!tu) throw new Error('La IA no ha devuelto una propuesta. Prueba otra vez.');
+  const T = TOOLS[tool], name = T.name || tool, effort = AI_EFF[skill] || 'medium', max = (opt.max || 4000) + (effort === 'low' ? 3000 : 8000);
+  const sys = system + `\n\nENTREGA: responde llamando a la herramienta «${name}» con todos sus campos. No contestes solo con texto.`;
+  const msgs = [{role:'user', content}], call = () => aiCall({system:sys, messages:msgs, tools:[T], max, effort}), useOf = j => (j.content || []).find(b => b.type === 'tool_use' && b.name === name);
+  let j = await call(), tu = useOf(j);
+  if(!tu){ if((j.content || []).length) msgs.push({role:'assistant', content:j.content}, {role:'user', content:`Ahora entrégalo llamando a la herramienta «${name}».`}); j = await call(); tu = useOf(j); }
+  if(!tu) throw new Error('La IA no ha devuelto una propuesta. Prueba otra vez.');
   return tu.input;
 }
 
@@ -8812,7 +8822,7 @@ async function aiChatSend(text){
   aiChatAdd(`<div class="ai-a ai-wait">${aiLoading('')}</div>`);
   const system = AIC_SYS || (AIC_SYS = [SK.base, SK.chat, 'Skills disponibles (aplícalas cuando toque):', SK.gym.replace('{EXS}', Object.keys(HX).join(', ')), SK.gymReview, SK.nutri, SK.menu, SK.log, SK.day, 'CONTEXTO (hoy es ' + aiDate(todayISO()) + '):\n' + [ctxProfile(), ctxWeek(weekStart(todayISO())), ctxGym(), ctxRecovery(), ctxNutrition()].join('\n\n')].join('\n\n'));
   try{
-    const j = await aiCall({system, messages: AIC.map(m => ({role:m.role, content:m.content})), tools: Object.values(TOOLS), max:5000, cache:true});
+    const j = await aiCall({system, messages: AIC.map(m => ({role:m.role, content:m.content})), tools: Object.values(TOOLS), max:12000, cache:true, effort:'medium'});
     const w = MODAL && MODAL.el.querySelector('.ai-wait'); if(w) w.remove();
     const html = (j.content || []).map(b => b.type === 'text' ? `<div class="ai-a">${mdLite(b.text)}</div>` : b.type === 'tool_use' ? aiToolCard(b) : '').join('');
     AIC.push({role:'assistant', content:j.content, ui:html}); aiChatAdd(html);
@@ -8881,7 +8891,7 @@ Object.assign(ACT, {
   'ai-d-open': () => aiDayOpen(CUR), 'ai-d-go': el => aiDayGo(el.dataset.d), 'ai-d-apply': aiDoneWrap(aiDayApply),
   'ai-key-save': () => { const v = ($('#ai-key').value || '').trim(); if(!v){ toast('Pega tu clave primero'); return; } if(!/^sk-ant-/.test(v)){ toast('Esa no parece una clave de Anthropic (empiezan por sk-ant-)'); return; } const c = aiCfg(); c.key = v; aiPut(c); render(); toast(ic('check', 'sm') + ' Clave guardada en este dispositivo'); },
   'ai-key-del': () => { const c = aiCfg(); delete c.key; aiPut(c); render(); toast('Clave quitada de este dispositivo'); },
-  'ai-key-test': async el => { el.disabled = true; el.textContent = 'Probando…'; try{ await aiCall({system:'Responde solo: OK', messages:[{role:'user', content:'Prueba'}], max:5}); toast(ic('check', 'sm') + ' Conexión correcta con la IA'); }catch(e){ toast(e.message); } render(); }
+  'ai-key-test': async el => { el.disabled = true; el.textContent = 'Probando…'; try{ await aiCall({system:'Responde solo: OK', messages:[{role:'user', content:'Prueba'}], max:64, effort:'low', allowCut:true}); toast(ic('check', 'sm') + ' Conexión correcta con la IA'); }catch(e){ toast(e.message); } render(); }
 });
 Object.assign(CH, {
   'ai-model': el => { const c = aiCfg(); c.model = el.value; aiPut(c); },
