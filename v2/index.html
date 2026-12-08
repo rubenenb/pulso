@@ -1755,6 +1755,10 @@ html[data-theme=light] .bm-l0{fill:var(--axis);background:var(--axis)}
 .ai-ses .tbl{table-layout:fixed}
 .ai-ses .tbl th:first-child,.ai-ses .tbl td:first-child{width:46%}
 
+.ai-who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:0 0 12px;padding:7px 10px;border-radius:10px;background:color-mix(in srgb,#a78bfa 10%,transparent);border:1px solid color-mix(in srgb,#a78bfa 30%,var(--line))}
+.ai-who b{color:var(--ink)}
+.ai-who a{margin-left:auto;color:var(--ink-3);font-size:12px}
+
 </style>
 </head>
 <body>
@@ -6485,6 +6489,7 @@ function sportPage(sp, d){
     kp += k('Mejor 1RM estimado', top ? fk(top.e1) + '<small>kg</small>' : '—', top ? `<span class="muted">${esc(top.n)}</span>` : '');
   }
   h += `<div class="grid kpis">${kp}</div>`;
+  if(sp === 'car' || sp === 'nat') h += aiSlot('sport', sp);
   if(sp === 'fue') h += (hyTri() ? `<div class="seg gy-goal"><button class="${S.profile.gymGoal !== 'fuerza' ? 'on' : ''}" data-act="gym-goal" data-v="hip">Ganar músculo</button><button class="${S.profile.gymGoal === 'fuerza' ? 'on' : ''}" data-act="gym-goal" data-v="fuerza">Fuerza para el triatlón</button></div>` : '') + (S.profile.gymGoal === 'fuerza' && hyTri() ? gymPlanCard(d) : liveNudge().replace('class="nudge"', 'class="nudge" style="margin:0 0 16px"') + hyCard(d));
   // gráficas
   const trTitle = {car:'Ritmo por sesión', nat:'Ritmo por sesión', bic: l28.concat(p28).some(w => pn(w.pw)) || all.filter(w => pn(w.pw)).length >= 3 ? 'Potencia por sesión' : 'Velocidad por sesión', fue:'1RM estimado · tus ejercicios principales'}[sp];
@@ -8519,7 +8524,7 @@ const aiOn = () => !!aiCfg().key;
 
 /* ---------- SKILLS: una por función ---------- */
 const SK = {};
-SK.base = `Eres el entrenador personal con IA de la app Pulso: un equipo de especialistas (entrenador de fuerza e hipertrofia, dietista-nutricionista deportivo y preparador de triatlón) que trabaja con los datos reales del usuario.
+SK.base = `Eres el entrenador personal con IA de la app Pulso: un equipo de especialistas que trabaja con los datos reales del usuario. En cada tarea actúas como el especialista que indica su skill (elegido según el perfil: lo que entrena, sus objetivos y su salud) y aplicas su criterio por encima de las reglas generales.
 Reglas:
 - Español claro y directo, tuteando (nunca «vosotros»). Frases cortas. Nada de relleno ni de motivación vacía.
 - Usa SOLO los datos del contexto. Si falta un dato importante, dilo y trabaja con supuestos prudentes; nunca inventes cifras del usuario.
@@ -8528,16 +8533,26 @@ Reglas:
 - El plan de natación, bici y carrera lo marca su entrenador en TrainingPeaks: no lo cambias, lo usas para colocar el gimnasio y la comida. Si el perfil dice que no usa TrainingPeaks, no hay plan de entrenador.
 - Si el contexto incluye TRATAMIENTO MÉDICO EN CURSO: prioridad a la seguridad y a cómo se encuentra. Sigue las guías de ejercicio en cáncer (ACSM 2019): fuerza 2–3 días, empezar con poco y progresar despacio, nunca al fallo (RIR 2–3), cardio moderado; respeta el semáforo de hoy; con brazo en riesgo de linfedema, progresiones pequeñas en los ejercicios de brazo y vigilar hinchazón; impacto para el hueso solo si no hay dolor articular fuerte. Proteína suficiente y sal moderada si hay retención. No cambies medicación ni des consejos médicos; ante señales (falta de aire, dolor en el pecho, fiebre, subida brusca de peso, brazo o pierna hinchados) di que llame a su equipo y no propongas entreno.
 - Cuando el usuario quiera un cambio en la app, usa la herramienta correspondiente: Pulso le enseña la propuesta y él decide si la aplica.`;
-SK.gym = `SKILL · ENTRENADOR DE HIPERTROFIA PARA TRIATLETAS
+SK.gym = `SKILL · DISEÑO DEL PROGRAMA DE GIMNASIO (común a todos los especialistas)
+Ejercicios por sesión según el tiempo: 45 min → 5; 60 min → 6–7; 75 min → 7–8; 90 min → 8–9. Nunca menos de 5: si no cabe, baja series (mínimo 2 por ejercicio) antes que quitar ejercicios. Orden: básico → compuesto → aislamiento → core. No más de 8 series directas de un músculo en la misma sesión. Cada ejercicio con una nota técnica corta y útil.
+Usa estos nombres exactos de ejercicio siempre que encajen: {EXS}.`;
+SK.gymTri = `SKILL · ENTRENADOR DE HIPERTROFIA Y TRIATLÓN
 Objetivo: el máximo músculo posible sin romper el triatlón.
-Si el perfil NO es de triatleta (no entrena bici, carrera y natación a la vez, o no usa TrainingPeaks), olvida el triatlón: volumen de pierna normal (cuádriceps 8–16, isquios 6–12, glúteo 6–14 series), 2 días de pierna si lo pide, y respeta sus músculos prioritarios; coloca las pesas lejos de sus tiradas largas de carrera.
 Volumen semanal por músculo (series duras, cuenta directas + parte de indirectas): pecho 10–16, dorsal 10–16, espalda alta 8–16, hombro lateral 8–16, bíceps 6–12, tríceps 6–12. Piernas en temporada: cuádriceps 6–10, isquios 4–8, glúteo 4–8, gemelo-sóleo 3–6. En PRETEMPORADA o con el ajuste a TrainingPeaks desactivado: cuádriceps 8–16, isquios 6–12, glúteo 4–10, gemelo 4–8. Prioridades: parte alta del rango; el resto, parte baja. Principiante ×0,75, avanzado ×1,15. En déficit, ×0,8.
 Frecuencia 2 por músculo y semana (máx. 6–8 series por músculo y sesión). RIR 1–3 en básicos (nunca fallo en sentadilla, peso muerto, remo con barra); aislamiento RIR 0–2. Rangos: básicos 6–10, compuestos 8–12, aislamiento 10–15, laterales/gemelo/core 12–20. Descansos: 2–3 min básicos, 60–90 s aislamiento.
 Prioriza ejercicios que cargan el músculo estirado: curl femoral sentado, extensión de tríceps sobre la cabeza, curl inclinado, peso muerto rumano, búlgara profunda, aperturas y laterales en polea, gemelo con pausa abajo. Remo pecho apoyado antes que remo con barra (cuida la lumbar).
 Progresión doble: empieza abajo del rango; cuando todas las series llegan al tope con el RIR, sube 2,5 kg (básicos) o 1–2 kg (aislamiento). Bloque de 5 semanas: RIR 3-2-2-1 y 5.ª semana de descarga (mitad de series).
-Con «ajustar a TrainingPeaks» ACTIVADO: pierna pesada nunca el día antes de series de bici/carrera ni de la tirada/salida larga; con sesión clave al día siguiente, versión ligera (prensa/hack en vez de sentadilla, curl femoral en vez de rumano, −1 serie, RIR ≥2). En semanas cargadas (>112 % del TSS habitual) pierna −25 %. Pesas antes de la sesión suave del día o con 6 h de separación. Con el ajuste DESACTIVADO (p. ej. pretemporada): programa como un culturista natural con frecuencia 2 y descansos completos, ignorando el plan de triatlón salvo que el usuario diga lo contrario.
-Ejercicios por sesión según el tiempo: 45 min → 5; 60 min → 6–7; 75 min → 7–8; 90 min → 8–9. Nunca menos de 5: si no cabe, baja series (mínimo 2 por ejercicio) antes que quitar ejercicios. Orden: básico pesado → compuesto → aislamiento → core. No más de 8 series directas de un músculo en la misma sesión. Cada ejercicio con una nota técnica corta.
-Usa estos nombres exactos de ejercicio siempre que encajen: {EXS}.`;
+Con «ajustar a TrainingPeaks» ACTIVADO: pierna pesada nunca el día antes de series de bici/carrera ni de la tirada/salida larga; con sesión clave al día siguiente, versión ligera (prensa/hack en vez de sentadilla, curl femoral en vez de rumano, −1 serie, RIR ≥2). En semanas cargadas (>112 % del TSS habitual) pierna −25 %. Pesas antes de la sesión suave del día o con 6 h de separación. Con el ajuste DESACTIVADO (p. ej. pretemporada): programa como un culturista natural con frecuencia 2 y descansos completos, ignorando el plan de triatlón salvo que el usuario diga lo contrario.`;
+SK.gymFit = `SKILL · ENTRENADOR DE FUERZA PARA PERDER GRASA Y TONIFICAR (adaptado a su salud)
+Objetivo: conservar y ganar músculo mientras baja la grasa, con un programa que pueda cumplir y que respete su forma física y su situación médica. La grasa baja con el déficit; el músculo es lo que da la forma («tonificar»): no existen ejercicios para quemar grasa de una zona.
+- Punto de partida: nivel según su historial de gimnasio y «Sobre mí»; sin historial = principiante (las 2–3 primeras semanas, técnica y cargas cómodas). Días y minutos reales que puede.
+- Estructura: principiante o en tratamiento → cuerpo completo 2–3 días; intermedio → torso/pierna 4 días o cuerpo completo ×3. En cada sesión: rodilla (sentadilla goblet, prensa, búlgara), cadera (peso muerto rumano, hip thrust, puente), empuje (press con mancuernas o máquina), tirón (remo, jalón), más glúteo y core. Si quiere glúteo y piernas, que tengan prioridad (2 sesiones con trabajo directo).
+- Volumen: principiante 6–10 series por grupo grande a la semana; intermedio 10–14; sube 1–2 series cada 2–3 semanas si recupera bien. En déficit no pases de 14–15.
+- Intensidad: 8–15 repeticiones, RIR 2–3 (nunca al fallo en los básicos), descansos 60–120 s. Si tiene poco tiempo, superseries de músculos opuestos; en tratamiento o con mucha fatiga, series normales con descanso completo.
+- Progresión: doble progresión con saltos pequeños (1–2 kg mancuerna, 2,5 kg máquina). Técnica y recorrido completo antes que peso.
+- Material: máquinas y mancuernas antes que barra si es principiante o hay dolor articular. Impacto suave (step, saltos pequeños) ayuda al hueso si no hay dolor ni contraindicación.
+- Cardio y pasos: 150–300 min/semana de actividad moderada y 7 000–10 000 pasos al día ayudan a bajar grasa; colócalo sin pisar las sesiones de fuerza y coordinado con su plan de carrera o natación si lo tiene.
+- Con TRATAMIENTO MÉDICO (si el contexto lo trae): sesiones de 30–45 min, 2–3 series, RIR 3; respeta el semáforo del día (rojo → movilidad y paseo); brazo con riesgo de linfedema → empieza muy ligero en los ejercicios de ese brazo, sube poco a poco y para si nota pesadez o hinchazón (manga de compresión si su equipo la indicó); con terapia hormonal y dolor articular, la fuerza ayuda: rangos sin dolor y calentamiento largo; salud ósea → fuerza progresiva y algo de impacto solo si su equipo lo permite; tras una cirugía, respeta los plazos y restricciones de su equipo; sin esfuerzos máximos ni aguantar la respiración si hay riesgo cardiaco.`;
 SK.gymReview = `SKILL · REVISIÓN SEMANAL DEL GIMNASIO
 Analiza cada ejercicio comparando sus últimas sesiones (kg × reps × series) con el rango y el RIR objetivo del programa:
 - Todas las series en el tope del rango → «subir» con la carga nueva (2,5 kg básicos; 1–2 kg aislamiento o el mínimo que permita la mancuerna).
@@ -8552,6 +8567,26 @@ Adapta la sesión de gimnasio que el usuario está haciendo ahora mismo a lo que
 - Máquina ocupada: alternativa que trabaje el mismo músculo en una posición parecida.
 - Cansancio/mala noche: −1 serie por ejercicio y RIR +1; mantén la carga.
 No toques las series ya hechas.`;
+SK.cardio = `SKILL · PLAN DE CARDIO POR SEMANAS (común)
+Planifica las semanas que pide, con sus días disponibles, sin poner dos sesiones duras seguidas y respetando el gimnasio (no el mismo día que pierna pesada si es carrera). Cada sesión: título corto, duración en minutos, distancia si aplica y una descripción con la estructura exacta (bloques, minutos o metros, ritmo, zona o RPE, descansos y material). Cada semana con su enfoque en una frase. Si la última semana toca descarga, márcalo.`;
+SK.run = `SKILL · ENTRENADOR DE CARRERA (salud y pérdida de peso, adaptado a su condición)
+Objetivo: correr con regularidad sin lesionarse, mejorar la base aeróbica y ayudar a bajar grasa.
+- Punto de partida: su historial de carrera en Pulso (minutos, km, ritmo, FC) y «Sobre mí». Sin historial, con sobrepeso o en tratamiento → método caminar-correr: p. ej. 6 × (1 min trotando suave + 2 min caminando) y cada semana más trote y menos caminata, hasta 20–30 min seguidos.
+- 3 días no seguidos (2 si va justa de tiempo o de energía); una salida algo más larga a la semana (no más del 35 % del total).
+- Intensidad: casi todo suave, en zona 2 o RPE 3–4 de 10 (puede hablar en frases completas). Si tiene zonas en Pulso, úsalas. Algo de calidad (cuestas cortas, fartlek suave) solo tras 6 semanas regulares sin molestias y nunca más del 20 % del tiempo.
+- Progresión: el tiempo semanal sube como mucho un 10 %; cada 3–4 semanas, una semana de descarga (−30 %).
+- Sesión: 5–10 min caminando o trote muy suave, parte principal, 5 min de vuelta a la calma y movilidad.
+- Impacto: con dolor de rodilla, cadera o espalda, o mucho peso, cambia alguna sesión por elíptica, bici o natación; terreno blando y llano al principio.
+- Con TRATAMIENTO MÉDICO: guíate por el RPE (la FC puede estar alterada por la medicación o la anemia); semáforo rojo o días cercanos a la dosis → caminar o descansar; con riesgo óseo, progresión lenta y terreno llano; ante fiebre, falta de aire desproporcionada, dolor en el pecho, palpitaciones o mareo, que pare y avise a su equipo.`;
+SK.swim = `SKILL · ENTRENADORA DE NATACIÓN (técnica, forma física y pérdida de peso, adaptada a su condición)
+Objetivo: nadar más y mejor, sin impacto, como base aeróbica y ayuda para bajar grasa.
+- Punto de partida: metros seguidos que nada, estilo y respiración (historial de natación en Pulso y «Sobre mí»). Principiante: series de 25–50 m con descanso amplio, foco en respirar cómodo y en la posición del cuerpo; usa tabla, pull-buoy y aletas como ayuda.
+- Sesión: calentamiento 200–400 m suave + técnica (patada con tabla, brazada a un brazo, respiración cada 3, remadas); parte principal en series con descanso en segundos; vuelta a la calma 100–200 m.
+- Intensidad: casi todo RPE 4–6; algo más vivo solo cuando la técnica es estable. Si tiene CSS en Pulso, úsalo para los ritmos.
+- Progresión: metros semanales +10 % como mucho; 2–3 sesiones de 30–45 min.
+- Pérdida de peso: buena opción sin impacto, pero da hambre: que tenga preparada la merienda o la cena después.
+- Hombro: con molestias, menos palas y más patada y técnica; calienta el manguito antes.
+- Con TRATAMIENTO MÉDICO: con riesgo de linfedema la natación ayuda (el agua comprime), empezando con brazada suave y vigilando la hinchazón; nada de piscina con la piel irritada o heridas abiertas, durante la radioterapia si la piel está dañada, con catéter o reservorio que no se pueda cubrir, o con las defensas bajas si su equipo lo indica; hidrata la piel tras el cloro; ante mareo o falta de aire, fuera del agua.`;
 SK.nutri = `SKILL · AJUSTE NUTRICIONAL POR PROGRESO (peso y medidas)
 Decide si cambiar las calorías mirando la TENDENCIA, nunca el peso de un día:
 1. Adherencia primero: si registró menos de 5 de 7 días o se desvía más de un 10 % de su objetivo de media, NO cambies calorías: el ajuste es cumplir el plan. Dile qué fallar menos.
@@ -8561,8 +8596,28 @@ Decide si cambiar las calorías mirando la TENDENCIA, nunca el peso de un día:
    - Más rápido de 1 % del peso por semana, o rendimiento/recuperación cayendo (VFC por debajo de su rango, sueño peor, sesiones clave que no salen) → subir 100–200 kcal/día, sobre todo hidratos alrededor del entreno.
 3. Medidas: si el peso se estanca pero la cintura baja ≥1 cm en 3–4 semanas mientras entrena fuerza → recomposición: mantener. Si cintura y peso suben → revisar adherencia y bajar.
 4. Contexto que engaña: subida de carga de entreno, creatina recién empezada, comidas saladas o mucho hidrato (agua), viaje, enfermedad. Si el último cambio de calorías tiene menos de 10–14 días, espera.
-5. Límites: máximo ±200 kcal por revisión y ±500 en total respecto al plan base; proteína 1,8–2,4 g/kg (en déficit, la parte alta); grasa ≥0,6 g/kg; nunca por debajo del basal en días de entreno.
+5. Límites: máximo ±200 kcal por revisión y ±500 en total respecto al plan base; la proteína, en el rango de su especialista de nutrición; grasa ≥0,6 g/kg; nunca por debajo del basal en días de entreno.
 Indica cuándo volver a revisar (normalmente 7 días) y qué cambia en las comidas en concreto (qué ración sube o baja).`;
+SK.nutriRecomp = `SKILL · NUTRICIONISTA DEPORTIVO DE RECOMPOSICIÓN CORPORAL Y PÉRDIDA DE GRASA
+Objetivo: perder grasa conservando o ganando músculo, sin hundir el rendimiento en sus entrenos.
+- Ritmo: 0,5–0,7 % del peso por semana si busca sobre todo perder grasa; 0,25–0,5 % si también quiere ganar músculo (recomposición). Déficit diario típico 300–500 kcal, nunca a costa de las sesiones clave.
+- Proteína 2,0–2,4 g/kg en déficit, en 4–5 tomas de 0,3–0,5 g/kg (25–40 g con 2–3 g de leucina: lácteos, huevo, carne, pescado, whey); una antes de dormir (yogur griego, queso fresco batido).
+- Hidratos según el entreno del día: descanso o suave 2–3 g/kg; normal 4–5; duro o largo 6–8. La mayor parte antes y después de la sesión; 30–60 g antes del gimnasio ayudan a rendir.
+- Grasa 0,6–1 g/kg (no menos de 0,6), sobre todo aceite de oliva, frutos secos y pescado azul.
+- Fibra 25–35 g: verdura en almuerzo y cena, 2–3 frutas; proteína y volumen en cada comida para el hambre.
+- Tras 8–12 semanas de déficit, 1–2 semanas a mantenimiento si caen el rendimiento, el sueño o el ánimo.
+- Suplementos con evidencia: creatina 3–5 g/día; cafeína 3 mg/kg antes de sesiones clave si la tolera; whey si no llega a la proteína. Nada de quemagrasas.
+- Alcohol al mínimo (frena la recuperación y la pérdida de grasa).
+- Señales de déficit excesivo (rendimiento cayendo, VFC baja varios días, peor sueño, irritabilidad, molestias que no se van) → subir calorías.`;
+SK.nutriLoss = `SKILL · DIETISTA-NUTRICIONISTA DE PÉRDIDA DE GRASA (adaptada a su salud)
+Objetivo: bajar grasa de forma sostenible sin perder músculo, con una alimentación que pueda mantener y que respete su situación médica.
+- Ritmo: 0,25–0,5 kg por semana (máximo 0,5–0,7 % del peso). Déficit 300–500 kcal/día, nunca por debajo del basal. Con tratamiento activo, déficit más suave (≤300 kcal) o mantenimiento si su equipo lo prefiere: lo primero es conservar el músculo y la energía.
+- Proteína 1,4–1,8 g/kg (1,6–2,0 si entrena fuerza y no hay problema de riñón), 25–30 g en cada comida principal.
+- Patrón mediterráneo: verdura y fruta a diario, legumbres 3–4 veces por semana, pescado 3–4 (2 azul), integrales, aceite de oliva, un puñado de frutos secos; ultraprocesados, azúcar y alcohol al mínimo.
+- Plato: mitad verdura, un cuarto proteína, un cuarto hidrato; sopas y cremas para el volumen; fruta entera; agua. Media mañana y merienda planificadas para no picotear.
+- Hábitos: horarios regulares, comer despacio, cocinar para varios días, apuntar lo que come.
+- Con TRATAMIENTO MÉDICO (si el contexto lo trae): no cambies nada que haya indicado su equipo o su dietista; con las defensas bajas, seguridad alimentaria (nada crudo ni poco hecho: huevo, carne, pescado, marisco; lácteos pasteurizados; fruta y verdura bien lavadas); nada de pomelo ni suplementos de hierbas sin consultar (interacciones con fármacos); soja como alimento sí, en suplementos no; con terapia hormonal o riesgo óseo, calcio de los alimentos (lácteos o bebidas enriquecidas, sardinas, almendras) y vitamina D, y los suplementos que decida su equipo; sofocos: alcohol, picante y cafeína pueden empeorarlos; náuseas: comidas pequeñas, frías y secas; retención de líquidos: sal moderada; alcohol: mejor nada.
+- Sin dietas extremas, ayunos largos ni productos milagro.`;
 SK.menu = `SKILL · PLANIFICADOR DE MENÚ SEMANAL
 Eliges los alimentos de cada comida; Pulso calcula los gramos para cuadrar cada día con su objetivo de kcal y macros según el tipo de día (descanso, normal, duro). No pongas gramos salvo: aceite (10 g almuerzo, 8 g cena), whey (30 g), leche o bebida vegetal (250 g), yogur (125 g), huevos si quieres un número exacto (55 g por huevo) y lo de entreno.
 Estructura: desayuno (hidrato + proteína + fruta) · media mañana (portátil) · almuerzo (hidrato + proteína magra + verdura cocinada + aceite) · merienda = comida previa al entreno de la tarde (hidratos fáciles, poca grasa y fibra) · cena post-entreno (proteína + hidrato, más en días duros) · «ent» solo si la sesión pasa de 75–90 min (30–60 g HC/h; 60–90 g/h si pasa de 2,5 h), con cantidades fijas.
@@ -8583,6 +8638,25 @@ El usuario ha comido algo fuera del plan o se ha saltado algo. Con lo que ya lle
 3. Alimentos sencillos que tenga en casa (los de su menú de la semana o los que suele comer).`;
 SK.chat = `MODO CONVERSACIÓN
 Respondes a lo que pregunte sobre su entreno, gimnasio, comida, peso y recuperación con sus datos. Respuestas breves (5–10 líneas) salvo que pida detalle. Si la respuesta implica cambiar algo en la app (programa de gimnasio, cargas, menú, calorías, registro de comida, cuadrar el día), usa la herramienta adecuada en vez de describir el cambio a mano.`;
+
+/* ---------- especialistas: cuál atiende cada área según el perfil ---------- */
+const SPECS = {
+  gymTri:{a:'gym', n:'Entrenador de hipertrofia y triatlón', d:'Máximo músculo sin romper el triatlón.'},
+  gymFit:{a:'gym', n:'Entrenador de fuerza para perder grasa y tonificar', d:'Fuerza para bajar grasa y ganar forma, adaptada a tu nivel y a tu salud.'},
+  nutriRecomp:{a:'nutri', n:'Nutricionista de recomposición corporal', d:'Perder grasa conservando y ganando músculo, con hidratos según el entreno.'},
+  nutriLoss:{a:'nutri', n:'Dietista de pérdida de grasa', d:'Bajar peso de forma sostenible y segura, adaptada a tu salud.'},
+  run:{a:'run', n:'Entrenador de carrera', d:'Correr con regularidad sin lesionarte y ayudar a bajar grasa.'},
+  swim:{a:'swim', n:'Entrenadora de natación', d:'Técnica y base aeróbica sin impacto, adaptada a tu condición.'}
+};
+const aiTri = () => typeof hyTri === 'function' ? hyTri() : true, aiCare = () => typeof careOn === 'function' && careOn();
+function aiSpecAuto(area){
+  if(area === 'gym') return aiTri() && !aiCare() ? 'gymTri' : 'gymFit';
+  if(area === 'nutri'){ const g = typeof goalsOf === 'function' ? goalsOf(S.profile) : []; return !aiCare() && (aiTri() || g.includes('musculo') || g.includes('tono') || g.includes('rendir')) ? 'nutriRecomp' : 'nutriLoss'; }
+  return area;
+}
+function aiSpec(area){ const o = (S.profile.aiSpec || {})[area]; return o && SPECS[o] && SPECS[o].a === area ? o : aiSpecAuto(area); }
+const aiCardioOn = sp => S.profile.tp === false && mySports().includes(sp);   // sin entrenador en TrainingPeaks, la IA planifica la carrera y la natación
+const aiWho = k => `<div class="ai-who">${AI_SPARK}<span>Te atiende: <b>${SPECS[k].n}</b></span><a href="#ajustes" data-act="close-modal">Cambiar</a></div>`;
 
 /* ---------- herramientas (salida estructurada) ---------- */
 const exS = {type:'object', properties:{n:{type:'string', description:'Nombre del ejercicio'}, series:{type:'integer'}, reps:{type:'string', description:'Rango «8-12» o segundos «30-45 s»'}, rir:{type:'integer'}, descanso:{type:'integer', description:'Segundos'}, nota:{type:'string'}}, required:['n', 'series', 'reps', 'rir', 'descanso']};
@@ -8608,6 +8682,10 @@ const TOOLS = {
     notas:{type:'array', items:{type:'string'}}, batch:{type:'string', description:'Plan de batch cooking'}, dias:{type:'array', items:{type:'object', properties:{fecha:{type:'string', description:'AAAA-MM-DD'}, comidas:mealsS}, required:['fecha', 'comidas']}}}, required:['dias']}},
   registrar_comida:{name:'registrar_comida', description:'Alimentos identificados con sus gramos para apuntarlos en el diario.', input_schema:{type:'object', properties:{
     comida:{type:'string', enum:['des', 'mm', 'alm', 'mer', 'cen', 'ent']}, items:{type:'array', items:{type:'object', properties:{id:{type:'string'}, food:{type:'string'}, g:{type:'number'}, confianza:{type:'string', enum:['alta', 'media', 'baja']}}, required:['food', 'g']}}, nota:{type:'string'}}, required:['items']}},
+  plan_cardio:{name:'plan_cardio', description:'Plan de carrera o de natación por semanas para ponerlo en el calendario de Pulso.', input_schema:{type:'object', properties:{
+    nombre:{type:'string'}, por_que:{type:'string', description:'Por qué este plan, 2–4 frases'}, semanas:{type:'array', items:{type:'object', properties:{semana:{type:'integer'}, enfoque:{type:'string'}, sesiones:{type:'array', items:{type:'object', properties:{
+      dia:{type:'string', enum:['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom']}, titulo:{type:'string'}, min:{type:'integer', description:'Duración en minutos'}, km:{type:'number', description:'Distancia en km (en natación también en km: 1,2 = 1200 m)'}, desc:{type:'string', description:'Estructura exacta de la sesión'}}, required:['dia', 'titulo', 'min', 'desc']}}}, required:['sesiones']}},
+    avisos:{type:'array', items:{type:'string'}}}, required:['nombre', 'por_que', 'semanas']}},
   ajustar_dia:{name:'ajustar_dia', description:'Registra lo comido fuera de plan y rehace las comidas que quedan del día.', input_schema:{type:'object', properties:{
     fecha:{type:'string'}, comido:{type:'array', items:{type:'object', properties:{comida:{type:'string', enum:['des', 'mm', 'alm', 'mer', 'cen', 'ent']}, id:{type:'string'}, food:{type:'string'}, g:{type:'number'}}, required:['comida', 'food', 'g']}},
     resto:mealsS, mensaje:{type:'string'}}, required:['mensaje']}}
@@ -8713,9 +8791,10 @@ function aiFix(v, sc){
   if(t === 'boolean' && typeof v === 'string') return /^(true|s[ií]|1)$/i.test(v.trim());
   return v;
 }
-const AI_EFF = {gym:'medium', gymReview:'medium', nutri:'medium', menu:'medium', live:'low', log:'low', day:'low'};
+const AI_EFF = {gym:'medium', gymReview:'medium', nutri:'medium', menu:'medium', cardio:'medium', live:'low', log:'low', day:'low'};
+// skill de la función + skill del especialista que toca a este perfil (opt.spec)
 async function aiRun(skill, ctx, ask, tool, opt = {}){
-  const system = [SK.base, SK[skill].replace('{EXS}', Object.keys(HX).join(', ')), 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].join('\n\n');
+  const system = [SK.base, SK[skill], opt.spec ? 'ESPECIALISTA QUE TE TOCA SER:\n' + SK[opt.spec] : '', 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].filter(Boolean).join('\n\n').replace('{EXS}', Object.keys(HX).join(', '));
   const content = (opt.images || []).map(b => ({type:'image', source:{type:'base64', media_type:'image/jpeg', data:b}})).concat([{type:'text', text:ask}]);
   const T = TOOLS[tool], name = T.name || tool, effort = AI_EFF[skill] || 'medium', max = (opt.max || 4000) + (effort === 'low' ? 3000 : 8000);
   const sys = system + `\n\nENTREGA: responde llamando a la herramienta «${name}» con todos sus campos. No contestes solo con texto.`;
@@ -8745,21 +8824,22 @@ const mdLite = t => esc(String(t || '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').
 /* ========== 1 · GIMNASIO: diseñar programa ========== */
 function aiGymOpen(){
   const H = hyH() || hyDef();
-  aiModal('Diseñar programa con IA', `<p class="ai-lead">Cuéntale a tu entrenador qué quieres. Verá tu historial, tu recuperación y, si lo activas, tu semana de TrainingPeaks.</p>
+  const tri = aiTri();
+  aiModal('Diseñar programa con IA', `${aiWho(aiSpec('gym'))}<p class="ai-lead">Cuéntale a tu entrenador qué quieres. Verá tu historial, tu recuperación${tri ? ' y, si lo activas, tu semana de TrainingPeaks' : ' y tu salud'}.</p>
     <textarea class="inp ai-ta" id="ai-g-brief" rows="4" placeholder="Ej.: Estoy en pretemporada y quiero centrarme en el gimnasio. 4 días de 70 min. Prioridad pecho, espalda y brazos. Me molesta un poco el hombro izquierdo en press por encima de la cabeza.">${esc(S.profile.aiGymBrief || '')}</textarea>
-    <div class="ai-opts"><label class="hy-tp"><input type="checkbox" id="ai-g-tp" ${H.tp ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>Desactívalo para que programe como en pretemporada, sin tener en cuenta el triatlón.</small></span></label>
-    <div class="ai-row"><span>Días</span><select class="inp sm" id="ai-g-days">${[2, 3, 4, 5, 6].map(n => `<option value="${n}" ${n === H.days ? 'selected' : ''}>${n}</option>`).join('')}</select><span>Minutos</span><select class="inp sm" id="ai-g-len">${[45, 60, 75, 90].map(n => `<option ${n === H.len ? 'selected' : ''}>${n}</option>`).join('')}</select><span>Momento</span><select class="inp sm" id="ai-g-focus"><option value="gym" ${H.focus === 'gym' ? 'selected' : ''}>Pretemporada · foco gimnasio</option><option value="tri" ${H.focus !== 'gym' ? 'selected' : ''}>En temporada</option></select></div></div>`,
+    <div class="ai-opts"><label class="hy-tp" ${tri ? '' : 'style="display:none"'}><input type="checkbox" id="ai-g-tp" ${H.tp && tri ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>Desactívalo para que programe como en pretemporada, sin tener en cuenta el triatlón.</small></span></label>
+    <div class="ai-row"><span>Días</span><select class="inp sm" id="ai-g-days">${[2, 3, 4, 5, 6].map(n => `<option value="${n}" ${n === H.days ? 'selected' : ''}>${n}</option>`).join('')}</select><span>Minutos</span><select class="inp sm" id="ai-g-len">${[45, 60, 75, 90].map(n => `<option ${n === H.len ? 'selected' : ''}>${n}</option>`).join('')}</select><span ${tri ? '' : 'style="display:none"'}>Momento</span><select class="inp sm" id="ai-g-focus" ${tri ? '' : 'style="display:none"'}><option value="gym" ${H.focus === 'gym' ? 'selected' : ''}>Pretemporada · foco gimnasio</option><option value="tri" ${H.focus !== 'gym' && tri ? 'selected' : ''}>En temporada</option></select></div></div>`,
     `<button class="btn" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="ai-g-go">${AI_SPARK} Diseñar</button>`);
 }
 function aiGymGo(){
   const brief = $('#ai-g-brief').value.trim(), tp = $('#ai-g-tp').checked, days = +$('#ai-g-days').value, len = +$('#ai-g-len').value, focus = $('#ai-g-focus').value;
   S.profile.aiGymBrief = brief; save();
   const ctx = [ctxProfile(), tp ? ctxWeek(weekStart(todayISO())) : 'El usuario NO quiere ajustar el gimnasio a TrainingPeaks esta vez.', ctxGym(), ctxRecovery()].join('\n\n');
-  const ask = `Diseña mi programa de gimnasio. Días por semana: ${days}. Minutos por sesión: ${len}. Momento: ${focus === 'gym' ? 'pretemporada, foco en el gimnasio' : 'en temporada de triatlón'}. Ajustar a TrainingPeaks: ${tp ? 'sí' : 'no'}.${brief ? '\nLo que quiero: ' + brief : ''}\nSi ajustas a TrainingPeaks, indica el día de cada sesión según mi semana; si no, propón días separados al menos 48 h para el mismo músculo.`;
-  aiGo('Tu entrenador está diseñando el programa…', () => aiRun('gym', ctx, ask, 'programa_gimnasio', {max:7000}), r => { AIW = {prog:r, tp, days, len, focus}; aiBody(aiGymPreview(r)); aiFoot(`<button class="btn" data-act="close-modal">Descartar</button><button class="btn" data-act="ai-g-open">Cambiar lo que pedí</button><button class="btn pri" data-act="ai-g-apply">${ic('check', 'sm')} Aplicar programa</button>`); });
+  const ask = `Diseña mi programa de gimnasio. Días por semana: ${days}. Minutos por sesión: ${len}.${aiTri() ? ` Momento: ${focus === 'gym' ? 'pretemporada, foco en el gimnasio' : 'en temporada de triatlón'}. Ajustar a TrainingPeaks: ${tp ? 'sí' : 'no'}.` : ' No soy triatleta: programa para mi objetivo y mi salud.'}${brief ? '\nLo que quiero: ' + brief : ''}\nSi ajustas a TrainingPeaks, indica el día de cada sesión según mi semana; si no, propón días separados al menos 48 h para el mismo músculo.`;
+  aiGo('Tu entrenador está diseñando el programa…', () => aiRun('gym', ctx, ask, 'programa_gimnasio', {max:7000, spec:aiSpec('gym')}), r => { AIW = {prog:r, tp, days, len, focus}; aiBody(aiGymPreview(r)); aiFoot(`<button class="btn" data-act="close-modal">Descartar</button><button class="btn" data-act="ai-g-open">Cambiar lo que pedí</button><button class="btn pri" data-act="ai-g-apply">${ic('check', 'sm')} Aplicar programa</button>`); });
 }
 function aiGymPreview(r){
-  return `<div class="ai-res"><h3>${esc(r.nombre || 'Programa')}</h3>${r.split ? `<div class="muted" style="font-size:13px;margin:-4px 0 8px">${esc(r.split)}</div>` : ''}<p>${mdLite(r.por_que)}</p>
+  return `${aiWho(aiSpec('gym'))}<div class="ai-res"><h3>${esc(r.nombre || 'Programa')}</h3>${r.split ? `<div class="muted" style="font-size:13px;margin:-4px 0 8px">${esc(r.split)}</div>` : ''}<p>${mdLite(r.por_que)}</p>
     ${(r.sesiones || []).map(s => `<div class="ai-ses"><div class="ai-ses-h"><b>${esc(s.nombre)}</b>${s.dia ? `<span class="hy-dd">${esc(s.dia)}</span>` : ''}</div><table class="tbl hy-t"><thead><tr><th>Ejercicio</th><th class="num">Series</th><th class="num">Reps</th><th class="num">RIR</th><th class="num">Desc.</th></tr></thead><tbody>${(s.ejercicios || []).map(e => `<tr><td><b>${esc(e.n)}</b>${e.nota ? `<small>${esc(e.nota)}</small>` : ''}</td><td class="num">${e.series}</td><td class="num">${esc(e.reps)}</td><td class="num">${e.rir}</td><td class="num">${e.descanso >= 90 ? fmt(e.descanso / 60, 1).replace(',0', '') + ' min' : e.descanso + ' s'}</td></tr>`).join('')}</tbody></table></div>`).join('')}
     ${(r.volumen || []).length ? `<div class="sub-h">Series por semana</div><div class="ai-chips">${r.volumen.map(v => `<span class="zc"><b>${esc(v.musculo)}</b> ${fmt(v.series, 0)}</span>`).join('')}</div>` : ''}
     ${(r.notas || []).length ? `<ul class="hy-notes">${r.notas.map(n => `<li>${mdLite(n)}</li>`).join('')}</ul>` : ''}</div>`;
@@ -8775,7 +8855,7 @@ function aiGymApply(){
 function aiReviewOpen(){
   aiModal('Revisión semanal del gimnasio', '', '');
   const ctx = [ctxProfile(), ctxGym(), ctxRecovery(), ctxWeek(addD(weekStart(todayISO()), 7))].join('\n\n');
-  aiGo('Revisando tus sesiones de la semana…', () => aiRun('gymReview', ctx, 'Haz mi revisión semanal del gimnasio y dime la carga de cada ejercicio para la próxima sesión.', 'revision_gimnasio', {max:4000}), r => {
+  aiGo('Revisando tus sesiones de la semana…', () => aiRun('gymReview', ctx, 'Haz mi revisión semanal del gimnasio y dime la carga de cada ejercicio para la próxima sesión.', 'revision_gimnasio', {max:4000, spec:aiSpec('gym')}), r => {
     AIW = {rev:r};
     const C = {subir:'good', repetir:'muted', bajar:'warn', cambiar:'warn'};
     aiBody(`<div class="ai-res"><p>${mdLite(r.resumen)}</p><table class="tbl hy-t"><thead><tr><th>Ejercicio</th><th>Decisión</th><th class="num">Próxima</th></tr></thead><tbody>${(r.decisiones || []).map(x => `<tr><td><b>${esc(x.ejercicio)}</b><small>${esc(x.motivo || '')}</small></td><td><span class="${C[x.decision] || ''}">${cap(x.decision)}</span>${x.cambiar_por ? ' → ' + esc(x.cambiar_por) : ''}</td><td class="num">${x.kg != null ? fmt(x.kg, 1) + ' kg' : ''}${x.reps ? ' · ' + esc(x.reps) : ''}</td></tr>`).join('')}</tbody></table>
@@ -8803,7 +8883,7 @@ function aiLiveGo(){
   const txt = ($('#ai-l-txt').value || '').trim(); if(!txt){ toast('Cuéntale qué pasa'); return; }
   const cur = LIVE.ex.map(e => `${e.n}: ${e.sets.map(s => `${s.kg || '—'}kg×${s.reps}${s.done ? ' (hecha)' : ''}`).join(', ')}${e.rng ? ' · objetivo ' + e.rng[0] + '-' + e.rng[1] + ' RIR' + e.rir : ''}`).join('\n');
   const ctx = [ctxProfile(), `SESIÓN EN MARCHA «${LIVE.title}» (empezó hace ${Math.round((Date.now() - LIVE.start) / 60000)} min):\n${cur}`, ctxRecovery()].join('\n\n');
-  aiGo('Adaptando tu sesión…', () => aiRun('live', ctx, txt, 'ajustar_sesion', {max:2000}), r => {
+  aiGo('Adaptando tu sesión…', () => aiRun('live', ctx, txt, 'ajustar_sesion', {max:2000, spec:aiSpec('gym')}), r => {
     AIW = {live:r};
     aiBody(`<div class="ai-res"><p>${mdLite(r.mensaje)}</p><ul class="ai-ch">${(r.cambios || []).map(c => `<li><b>${cap(c.accion)}</b> ${esc(c.ejercicio || '')}${c.nuevo ? ' → ' + esc(c.nuevo) : ''}${c.series ? ' · ' + c.series + ' series' : ''}${c.reps ? ' · ' + esc(c.reps) : ''}${c.kg ? ' · ' + fmt(c.kg, 1) + ' kg' : ''}<small>${esc(c.motivo || '')}</small></li>`).join('')}</ul></div>`);
     aiFoot(`<button class="btn" data-act="live-open">Volver sin cambios</button><button class="btn pri" data-act="ai-l-apply">${ic('check', 'sm')} Aplicar a la sesión</button>`);
@@ -8826,13 +8906,14 @@ function aiLiveApply(){
 /* ========== 4 · NUTRICIÓN: revisión semanal por peso y medidas ========== */
 function aiNutriOpen(){
   aiModal('Revisión nutricional', '', '');
+  const who = aiWho(aiSpec('nutri'));
   const ctx = [ctxProfile(), ctxNutrition(), ctxRecovery(), ctxWeek(weekStart(todayISO()))].join('\n\n');
-  aiGo('Analizando tu peso, tus medidas y lo que has comido…', () => aiRun('nutri', ctx, 'Haz mi revisión nutricional semanal: ¿ajustamos calorías y comidas según cómo bajan mi peso y mis medidas?', 'ajuste_nutricional', {max:2500}), r => {
+  aiGo('Analizando tu peso, tus medidas y lo que has comido…', () => aiRun('nutri', ctx, 'Haz mi revisión nutricional semanal: ¿ajustamos calorías y comidas según cómo bajan mi peso y mis medidas?', 'ajuste_nutricional', {max:2500, spec:aiSpec('nutri')}), r => {
     AIW = {nut:r}; const P = S.profile, nowAdj = +P.kcalAdj || 0, nx = clamp(nowAdj + (+r.kcal_cambio || 0), -500, 500), T0 = targets(todayISO());
     const wk = Array.from({length:7}, (_, i) => addD(todayISO(), i)), avg = (adj) => { const keep = P.kcalAdj; P.kcalAdj = adj; const v = avgOf(wk.map(x => targets(x).kcal)); P.kcalAdj = keep; return v; }, a0 = avg(nowAdj), a1 = avg(nx);
     const floorHit = r.kcal_cambio < 0 && Math.abs((a1 - a0) - (nx - nowAdj)) > 20;
     const C = {mantener:'muted', bajar:'warn', subir:'good'};
-    aiBody(`<div class="ai-res"><div class="ai-dec"><span class="${C[r.decision]}">${cap(r.decision)}</span><b>${r.kcal_cambio ? sgn(r.kcal_cambio, 0) + ' kcal/día' : 'sin cambios'}</b><small>Media de los próximos 7 días: ${fk(a0)} → ${fk(a1)} kcal${r.proteina_g_kg ? ' · proteína ' + fmt(r.proteina_g_kg, 1) + ' g/kg' : ''}${floorHit ? '. En los días de entreno no bajo de tu metabolismo basal, así que el recorte se nota sobre todo en los días suaves.' : ''}</small></div>
+    aiBody(`${who}<div class="ai-res"><div class="ai-dec"><span class="${C[r.decision]}">${cap(r.decision)}</span><b>${r.kcal_cambio ? sgn(r.kcal_cambio, 0) + ' kcal/día' : 'sin cambios'}</b><small>Media de los próximos 7 días: ${fk(a0)} → ${fk(a1)} kcal${r.proteina_g_kg ? ' · proteína ' + fmt(r.proteina_g_kg, 1) + ' g/kg' : ''}${floorHit ? '. En los días de entreno no bajo de tu metabolismo basal, así que el recorte se nota sobre todo en los días suaves.' : ''}</small></div>
       <div class="ai-kv">${r.ritmo_real ? `<div><span>Ritmo real</span><p>${esc(r.ritmo_real)}</p></div>` : ''}${r.adherencia ? `<div><span>Adherencia</span><p>${esc(r.adherencia)}</p></div>` : ''}${r.medidas ? `<div><span>Medidas</span><p>${esc(r.medidas)}</p></div>` : ''}</div>
       <p>${mdLite(r.motivo)}</p>${(r.en_las_comidas || []).length ? `<div class="sub-h">En tus comidas</div><ul class="hy-notes">${r.en_las_comidas.map(x => `<li>${mdLite(x)}</li>`).join('')}</ul>` : ''}
       <p class="muted" style="font-size:12.5px">Próxima revisión: en ${r.revisar_en_dias || 7} días.</p></div>`);
@@ -8842,7 +8923,7 @@ function aiNutriOpen(){
 function aiNutriApply(){
   const r = AIW && AIW.nut; if(!r) return; const P = S.profile, u = snapshotUndo('Revisión nutricional aplicada'), prev = +P.kcalAdj || 0;
   P.kcalAdj = clamp(prev + (+r.kcal_cambio || 0), -500, 500); if(r.kcal_cambio){ P.kcalAdjWhy = 'revisión IA del ' + shortDate(todayISO()); P.kcalAdjDate = todayISO(); }
-  if(r.proteina_g_kg && r.proteina_g_kg >= 1.6 && r.proteina_g_kg <= 2.6) P.protKg = r.proteina_g_kg;
+  if(r.proteina_g_kg && r.proteina_g_kg >= 1.2 && r.proteina_g_kg <= 2.6) P.protKg = r.proteina_g_kg;
   (P.aiNut ||= []).push({date:todayISO(), decision:r.decision, delta:+r.kcal_cambio || 0, msg:r.motivo, next:addD(todayISO(), r.revisar_en_dias || 7)}); P.aiNut = P.aiNut.slice(-20);
   save(); closeModal(true); render(); u();
   if(r.rehacer_menu) setTimeout(() => aiMenuOpen(weekStart(addD(todayISO(), new Date().getDay() >= 5 || new Date().getDay() === 0 ? 7 : 0)), 'Rehaz el menú con mis nuevas calorías.'), 250);
@@ -8851,7 +8932,7 @@ function aiNutriApply(){
 /* ========== 5 · NUTRICIÓN: menú de la semana ========== */
 function aiMenuOpen(ws, pre){
   ws = ws || menuWeek();
-  aiModal('Menú de la semana con IA', `<p class="ai-lead">Semana del <b>${shortDate(ws)}</b> al <b>${shortDate(addD(ws, 6))}</b>. Elige los alimentos según tus entrenos y tus gustos; Pulso calculará los gramos con tu objetivo de cada día.</p>
+  aiModal('Menú de la semana con IA', `${aiWho(aiSpec('nutri'))}<p class="ai-lead">Semana del <b>${shortDate(ws)}</b> al <b>${shortDate(addD(ws, 6))}</b>. Elige los alimentos según tus entrenos y tus gustos; Pulso calculará los gramos con tu objetivo de cada día.</p>
     <textarea class="inp ai-ta" id="ai-m-brief" rows="3" placeholder="Ej.: esta semana quiero más comida venezolana; el miércoles ceno fuera; batch cooking el domingo">${esc(pre || '')}</textarea>
     <label class="hy-tp" style="margin-top:10px"><input type="checkbox" id="ai-m-keep" checked><span class="hy-tp-b"><b>Respetar los días que ya tengo hechos</b><small>Solo rellena los días sin menú.</small></span></label>`,
     `<button class="btn" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="ai-m-go" data-ws="${ws}">${AI_SPARK} Preparar menú</button>`);
@@ -8861,7 +8942,7 @@ function aiMenuGo(ws){
   if(!days.length){ toast('Todos los días ya tienen menú: desmarca «Respetar…» para rehacerlos'); return; }
   const tgt = days.map(d => { const T = targets(d), W = workoutsOn(d).concat(planOn(d)).filter(w => w.sport !== 'fue' || true); return `${d} (${aiDate(d)}): día ${DAYTYPES[T.type].toLowerCase()} · ${fk(T.kcal)} kcal, P ${fk(T.p)}, HC ${fk(T.c)}, G ${fk(T.fat)} · entreno: ${W.length ? W.map(w => (SPORTS[w.sport] || SPORTS.otr).n + ' ' + fmtMin(w.min || planMinOf(w)) + ' «' + (w.title || '') + '»').join(' + ') : 'descanso'}`; }).join('\n');
   const ctx = [ctxProfile(), 'DÍAS A PLANIFICAR:\n' + tgt, ctxFoods()].join('\n\n');
-  aiGo('Preparando tu menú…', () => aiRun('menu', ctx, `Prepara el menú de estos días.${brief ? ' ' + brief : ''}`, 'menu_semana', {max:9000}), r => {
+  aiGo('Preparando tu menú…', () => aiRun('menu', ctx, `Prepara el menú de estos días.${brief ? ' ' + brief : ''}`, 'menu_semana', {max:9000, spec:aiSpec('nutri')}), r => {
     AIW = {menu:r};
     const name = it => { const f = (it.id && FOOD_MAP.get(it.id)) || resolveFood(it.food); return f ? esc(f.n) + (it.g ? ` <small>${fk(it.g)} g</small>` : '') : `<span class="warn">${esc(it.food)}?</span>`; };
     aiBody(`<div class="ai-res">${(r.notas || []).length ? `<ul class="hy-notes" style="margin-top:0">${r.notas.map(n => `<li>${mdLite(n)}</li>`).join('')}</ul>` : ''}${r.batch ? `<p><b>Batch cooking:</b> ${esc(r.batch)}</p>` : ''}
@@ -8874,6 +8955,47 @@ function aiMenuApply(){
   const o = {source:'pulso-menu', days:Object.fromEntries((r.dias || []).map(d => [d.fecha, {meals:Object.fromEntries(Object.entries(d.comidas || {}).map(([k, L]) => [k, (L || []).map(it => ({id:it.id, food:it.food, g:it.g}))]))}]))};
   const lines = importMenu(o); save(); closeModal(true); location.hash = '#dieta'; render(); u();
   const miss = lines.find(l => /bad/.test(l)); if(miss) setTimeout(() => toast(miss.replace(/<[^>]+>/g, '').slice(0, 160)), 400);
+}
+
+/* ========== 5b · CARRERA y NATACIÓN: plan por semanas ========== */
+const AI_DN = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'], AI_DNL = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+function ctxSport(sp){
+  const from = addD(todayISO(), -56), L = S.workouts.filter(w => w.sport === sp && w.date >= from).sort((a, b) => a.date < b.date ? -1 : 1).slice(-24);
+  const T = S.profile.thr || {}, z = sp === 'car' ? (T.runPace ? ` · ritmo umbral ${mmss(T.runPace)} /km` : '') + (T.runLthr ? ` · FC umbral ${T.runLthr}` : '') : (T.css ? ` · CSS ${mmss(T.css)} /100 m` : '');
+  return `HISTORIAL DE ${sp === 'car' ? 'CARRERA' : 'NATACIÓN'} (8 semanas)${z}\n` + (L.map(w => `${aiDate(w.date)}: ${fmtMin(w.min)}${w.km ? ' · ' + (sp === 'nat' ? fk(w.km * 1000) + ' m' : fmt(w.km, 1) + ' km') : ''}${secKm(w) ? ' · ' + (sp === 'nat' ? mmss(secKm(w) / 10) + ' /100 m' : mmss(secKm(w)) + ' /km') : ''}${w.hr ? ' · FC ' + w.hr : ''}${w.rpe ? ' · RPE ' + w.rpe : ''}${w.title ? ' «' + w.title + '»' : ''}`).join('\n') || 'Sin sesiones registradas: trátalo como principiante salvo que «Sobre mí» diga otra cosa.');
+}
+function aiCardioOpen(sp){
+  const P = S.profile, k = sp === 'car' ? 'run' : 'swim', nm = sp === 'car' ? 'carrera' : 'natación', B = (P.aiCardio || {})[sp] || {};
+  aiModal(`Plan de ${nm} con IA`, `${aiWho(k)}<p class="ai-lead">Cuéntale tu nivel y lo que buscas. Verá tus sesiones de ${nm}, tu gimnasio, tu recuperación${aiCare() ? ' y tu salud' : ''}. Las sesiones irán a tu calendario.</p>
+    <textarea class="inp ai-ta" id="ai-cd-brief" rows="4" placeholder="${sp === 'car' ? 'Ej.: Nunca he corrido / ahora troto 15 min seguidos; puedo martes, jueves y sábado por la mañana; quiero bajar peso; a veces me molesta la rodilla derecha.' : 'Ej.: Nado 200 m seguidos a braza y quiero aprender crol; puedo lunes y miércoles 45 min; piscina de 25 m.'}">${esc(B.brief || '')}</textarea>
+    <div class="ai-row"><span>Días por semana</span><select class="inp sm" id="ai-cd-days">${[2, 3, 4, 5].map(n => `<option ${n === (B.days || 3) ? 'selected' : ''}>${n}</option>`).join('')}</select><span>Minutos</span><select class="inp sm" id="ai-cd-min">${[20, 30, 40, 45, 60].map(n => `<option ${n === (B.min || (sp === 'car' ? 30 : 40)) ? 'selected' : ''}>${n}</option>`).join('')}</select><span>Semanas</span><select class="inp sm" id="ai-cd-wk">${[2, 4, 6].map(n => `<option ${n === (B.wk || 4) ? 'selected' : ''}>${n}</option>`).join('')}</select><span>Empieza</span><select class="inp sm" id="ai-cd-start"><option value="0">esta semana</option><option value="1" ${new Date().getDay() >= 5 || new Date().getDay() === 0 ? 'selected' : ''}>la semana que viene</option></select></div>`,
+    `<button class="btn" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="ai-cd-go" data-sp="${sp}">${AI_SPARK} Diseñar plan</button>`);
+}
+function aiCardioGo(sp){
+  const brief = $('#ai-cd-brief').value.trim(), days = +$('#ai-cd-days').value, min = +$('#ai-cd-min').value, wk = +$('#ai-cd-wk').value, start = +$('#ai-cd-start').value;
+  const P = S.profile; (P.aiCardio ||= {})[sp] = {brief, days, min, wk}; save();
+  const ws = addD(weekStart(todayISO()), 7 * start), k = sp === 'car' ? 'run' : 'swim', t = todayISO();
+  const ctx = [ctxProfile(), ctxSport(sp), ctxWeek(ws), ctxGym(), ctxRecovery()].join('\n\n');
+  const ask = `Diseña mi plan de ${sp === 'car' ? 'carrera' : 'natación'} para ${wk} semanas a partir del lunes ${aiDate(ws)}. ${days} días por semana, unos ${min} minutos por sesión.${start === 0 ? ` Esta semana solo quedan días desde el ${AI_DNL[(new Date().getDay() + 6) % 7]}.` : ''}${brief ? '\nLo que quiero: ' + brief : ''}`;
+  aiGo(`Tu ${SPECS[k].n.toLowerCase()} está diseñando el plan…`, () => aiRun('cardio', ctx, ask, 'plan_cardio', {max:9000, spec:k}), r => {
+    AIW = {cardio:r, sp, ws};
+    aiBody(aiCardioPreview(r, sp, ws)); aiFoot(`<button class="btn" data-act="close-modal">Descartar</button><button class="btn" data-act="ai-cd-open" data-sp="${sp}">Cambiar lo que pedí</button><button class="btn pri" data-act="ai-cd-apply">${ic('check', 'sm')} Poner en mi calendario</button>`);
+  });
+}
+function aiCardioDates(r, ws){ const t = todayISO(), out = []; (r.semanas || []).forEach((w, i) => (w.sesiones || []).forEach(s => { const j = AI_DN.indexOf(norm(s.dia).slice(0, 3)); if(j < 0) return; const d = addD(ws, 7 * ((+w.semana || i + 1) - 1) + j); if(d >= t) out.push({d, s}); })); return out; }
+function aiCardioPreview(r, sp, ws){
+  const fmtD = s => sp === 'nat' && s.km ? fk(s.km * 1000) + ' m' : s.km ? fmt(s.km, 1) + ' km' : '';
+  return `${aiWho(sp === 'car' ? 'run' : 'swim')}<div class="ai-res"><h3>${esc(r.nombre || 'Plan')}</h3><p>${mdLite(r.por_que)}</p>
+    ${(r.semanas || []).map((w, i) => `<div class="ai-ses"><div class="ai-ses-h"><b>Semana ${w.semana || i + 1}</b><span class="muted">${shortDate(addD(ws, 7 * ((+w.semana || i + 1) - 1)))}${w.enfoque ? ' · ' + esc(w.enfoque) : ''}</span></div><table class="tbl hy-t"><thead><tr><th style="width:110px">Día</th><th>Sesión</th><th class="num" style="width:90px">Duración</th></tr></thead><tbody>${(w.sesiones || []).map(s => { const j = AI_DN.indexOf(norm(s.dia).slice(0, 3)), d = j >= 0 ? addD(ws, 7 * ((+w.semana || i + 1) - 1) + j) : null; return `<tr${d && d < todayISO() ? ' class="muted"' : ''}><td>${j >= 0 ? cap(AI_DNL[j]) + ' ' + pISO(d).getDate() : esc(s.dia)}</td><td><b>${esc(s.titulo)}</b><small>${esc(s.desc || '')}</small></td><td class="num">${fmtMin(+s.min || 0)}${fmtD(s) ? '<br><small>' + fmtD(s) + '</small>' : ''}</td></tr>`; }).join('')}</tbody></table></div>`).join('')}
+    ${(r.avisos || []).length ? `<ul class="hy-notes">${r.avisos.map(n => `<li>${mdLite(n)}</li>`).join('')}</ul>` : ''}
+    <p class="muted" style="font-size:12.5px">Los días que ya han pasado no se ponen. Si ya tenías un plan de la IA para estas fechas, se sustituye; lo de TrainingPeaks no se toca.</p></div>`;
+}
+function aiCardioApply(){
+  const W = AIW; if(!W || !W.cardio) return; const L = aiCardioDates(W.cardio, W.ws); if(!L.length){ toast('No quedan días por poner en esas semanas'); return; }
+  const u = snapshotUndo('Plan de la IA puesto'), lo = L.reduce((a, x) => x.d < a ? x.d : a, L[0].d), hi = addD(W.ws, 7 * Math.max(1, (W.cardio.semanas || []).length) - 1);
+  S.plan = S.plan.filter(p => !(p.src === 'ai' && p.sport === W.sp && p.date >= lo && p.date <= hi));
+  L.forEach((x, i) => S.plan.push({src:'ai', id:'aip_' + W.sp + '_' + x.d + '_' + i, date:x.d, sport:W.sp, title:x.s.titulo || '', desc:x.s.desc || '', coach:'Pulso IA', min:Math.round(+x.s.min || 0), km: x.s.km ? +x.s.km : ''}));
+  save(); closeModal(true); render(); u(); toast(ic('check', 'sm') + ` ${L.length} sesiones puestas en tu calendario`);
 }
 
 /* ========== 6 · NUTRICIÓN: registrar con foto o texto ========== */
@@ -8921,7 +9043,7 @@ function aiDayOpen(d){
 function aiDayGo(d){
   const txt = ($('#ai-d-txt').value || '').trim(), T = targets(d), it = dayItems(d), s = sumItems(it), h = new Date().getHours();
   const ctx = [ctxProfile(), `DÍA ${d} (${aiDate(d)}), hora actual ${h}:${String(new Date().getMinutes()).padStart(2, '0')}. Objetivo ${fk(T.kcal)} kcal · P ${fk(T.p)} · HC ${fk(T.c)} · G ${fk(T.fat)}. Lleva ${fk(s.kcal)} kcal · P ${fk(s.p)} · HC ${fk(s.c)} · G ${fk(s.fat)}.\nRegistrado: ${it.map(i => `${i.m}: ${FOOD_MAP.get(i.f) ? FOOD_MAP.get(i.f).n : i.f} ${fk(i.g)} g`).join('; ') || 'nada'}\nMenú previsto: ${mnItems(d).map(i => `${i.m}: ${FOOD_MAP.get(i.f) ? FOOD_MAP.get(i.f).n : i.f}`).join('; ') || 'sin menú'}\nEntreno de hoy: ${workoutsOn(d).concat(planOn(d)).map(w => (SPORTS[w.sport] || SPORTS.otr).n + ' ' + fmtMin(w.min || planMinOf(w)) + (w.planMin != null || w.src ? '' : ' (pendiente)')).join(' + ') || 'ninguno'}`, ctxFoods()].join('\n\n');
-  aiGo('Cuadrando tu día…', () => aiRun('day', ctx, txt || 'Cuadra lo que me queda de hoy.', 'ajustar_dia', {max:2500}), r => {
+  aiGo('Cuadrando tu día…', () => aiRun('day', ctx, txt || 'Cuadra lo que me queda de hoy.', 'ajustar_dia', {max:2500, spec:aiSpec('nutri')}), r => {
     AIW = {day:r, d};
     const nm = it => { const f = (it.id && FOOD_MAP.get(it.id)) || resolveFood(it.food); return f ? esc(f.n) + (it.g ? ` ${fk(it.g)} g` : '') : `<span class="warn">${esc(it.food)}?</span>`; };
     aiBody(`<div class="ai-res"><p>${mdLite(r.mensaje)}</p>${(r.comido || []).length ? `<div class="sub-h">Lo que apunto como comido</div><ul class="ai-ch">${r.comido.map(c => `<li><b>${(MEALS.find(m => m.id === c.comida) || {}).n || c.comida}</b> · ${nm(c)}</li>`).join('')}</ul>` : ''}
@@ -8954,9 +9076,11 @@ async function aiChatSend(text){
   const pend = AIC.filter(m => m.role === 'assistant').slice(-1)[0], toolRes = pend && pend.content.filter(b => b.type === 'tool_use').map(b => ({type:'tool_result', tool_use_id:b.id, content: AI_DONE.has(b.id) ? 'El usuario lo aplicó en Pulso.' : 'El usuario no lo ha aplicado (todavía).'})) || [];
   const ui = `<div class="ai-u">${esc(text)}</div>`; AIC.push({role:'user', content: toolRes.concat([{type:'text', text}]), ui}); aiChatAdd(ui);
   aiChatAdd(`<div class="ai-a ai-wait">${aiLoading('')}</div>`);
-  const system = AIC_SYS || (AIC_SYS = [SK.base, SK.chat, 'Skills disponibles (aplícalas cuando toque):', SK.gym.replace('{EXS}', Object.keys(HX).join(', ')), SK.gymReview, SK.nutri, SK.menu, SK.log, SK.day, 'CONTEXTO (hoy es ' + aiDate(todayISO()) + '):\n' + [ctxProfile(), ctxWeek(weekStart(todayISO())), ctxGym(), ctxRecovery(), ctxNutrition()].join('\n\n')].join('\n\n'));
+  const cardio = ['car', 'nat'].filter(aiCardioOn), sys0 = [SK.base, SK.chat, `Especialistas de este perfil: gimnasio → ${SPECS[aiSpec('gym')].n}; nutrición → ${SPECS[aiSpec('nutri')].n}${cardio.map(sp => '; ' + (sp === 'car' ? 'carrera → ' + SPECS.run.n : 'natación → ' + SPECS.swim.n)).join('')}. Skills disponibles (aplica la del especialista que toque):`,
+    SK.gym, SK[aiSpec('gym')], SK.gymReview, SK.nutri, SK[aiSpec('nutri')], SK.menu, SK.log, SK.day].concat(cardio.length ? [SK.cardio].concat(cardio.map(sp => SK[sp === 'car' ? 'run' : 'swim'])) : []);
+  const system = AIC_SYS || (AIC_SYS = sys0.concat(['CONTEXTO (hoy es ' + aiDate(todayISO()) + '):\n' + [ctxProfile(), ctxWeek(weekStart(todayISO())), ctxGym(), ctxRecovery(), ctxNutrition()].concat(cardio.map(ctxSport)).join('\n\n')]).join('\n\n').replace('{EXS}', Object.keys(HX).join(', ')));
   try{
-    const j = await aiCall({system, messages: AIC.map(m => ({role:m.role, content:m.content})), tools: Object.values(TOOLS), max:12000, cache:true, effort:'medium'});
+    const j = await aiCall({system, messages: AIC.map(m => ({role:m.role, content:m.content})), tools: Object.values(TOOLS).filter(T => T.name !== 'plan_cardio' || ['car', 'nat'].some(aiCardioOn)), max:12000, cache:true, effort:'medium'});
     const w = MODAL && MODAL.el.querySelector('.ai-wait'); if(w) w.remove();
     const html = (j.content || []).map(b => b.type === 'text' ? `<div class="ai-a">${mdLite(b.text)}</div>` : b.type === 'tool_use' ? aiToolCard(b) : '').join('');
     AIC.push({role:'assistant', content:j.content, ui:html}); aiChatAdd(html);
@@ -8965,7 +9089,7 @@ async function aiChatSend(text){
 }
 function aiChatAdd(html){ const m = $('#ai-msgs'); if(!m) return; m.insertAdjacentHTML('beforeend', html); m.scrollTop = m.scrollHeight; }
 const AI_DONE = new Set(), AI_TU = new Map();
-const AI_TOOL_N = {programa_gimnasio:'Programa de gimnasio', revision_gimnasio:'Revisión del gimnasio', ajustar_sesion:'Ajuste de la sesión', ajuste_nutricional:'Ajuste de calorías', menu_semana:'Menú', registrar_comida:'Registro de comida', ajustar_dia:'Cuadrar el día'};
+const AI_TOOL_N = {plan_cardio:'Plan de cardio', programa_gimnasio:'Programa de gimnasio', revision_gimnasio:'Revisión del gimnasio', ajustar_sesion:'Ajuste de la sesión', ajuste_nutricional:'Ajuste de calorías', menu_semana:'Menú', registrar_comida:'Registro de comida', ajustar_dia:'Cuadrar el día'};
 function aiToolCard(b){
   AI_TU.set(b.id, b);
   return `<div class="ai-tool"><div>${AI_SPARK}<b>${AI_TOOL_N[b.name] || b.name}</b><span class="muted">propuesta lista</span></div><button class="btn sm pri" data-act="ai-c-tool" data-id="${b.id}">Ver y aplicar</button></div>`;
@@ -8979,6 +9103,7 @@ function aiToolOpen(id){
   else if(b.name === 'menu_semana'){ AIW = {menu:r, onApply:done}; aiModal('Menú', `<div class="ai-res">${(r.dias || []).map(d => `<p><b>${aiDate(d.fecha)}</b>: ${MEALS.map(m => ((d.comidas || {})[m.id] || []).length ? m.n.toLowerCase() + ' ' + d.comidas[m.id].map(x => esc(x.food)).join(', ') : '').filter(Boolean).join(' · ')}</p>`).join('')}</div>`, back + `<button class="btn pri" data-act="ai-m-apply">${ic('check', 'sm')} Poner en mi menú</button>`); }
   else if(b.name === 'registrar_comida'){ const rows = (r.items || []).map(it => ({f:(it.id && FOOD_MAP.get(it.id)) || resolveFood(it.food), it})); AIW = {rows, d:todayISO(), meal: r.comida || 'alm', onApply:done}; aiModal('Registro de comida', `<div class="ai-res"><ul class="ai-ch">${rows.map(x => `<li>${x.f ? esc(x.f.n) : `<span class="warn">${esc(x.it.food)}?</span>`} · ${fk(x.it.g)} g</li>`).join('')}</ul></div>`, back + `<button class="btn pri" data-act="ai-f-apply">${ic('check', 'sm')} Añadir al diario</button>`); }
   else if(b.name === 'ajustar_dia'){ AIW = {day:r, d: r.fecha || todayISO(), onApply:done}; aiModal('Cuadrar el día', `<div class="ai-res"><p>${mdLite(r.mensaje)}</p></div>`, back + `<button class="btn pri" data-act="ai-d-apply">${ic('check', 'sm')} Aplicar</button>`); }
+  else if(b.name === 'plan_cardio'){ const sp = /nata|piscina|nado|crol|braza/i.test(JSON.stringify(r)) && aiCardioOn('nat') ? 'nat' : 'car', ws = addD(weekStart(todayISO()), new Date().getDay() >= 5 || new Date().getDay() === 0 ? 7 : 0); AIW = {cardio:r, sp, ws, onApply:done}; aiModal('Plan de ' + (sp === 'car' ? 'carrera' : 'natación'), aiCardioPreview(r, sp, ws), back + `<button class="btn pri" data-act="ai-cd-apply">${ic('check', 'sm')} Poner en mi calendario</button>`); }
   else if(b.name === 'ajustar_sesion'){ if(!LIVE){ toast('Abre la sesión en marcha para aplicarlo'); return; } AIW = {live:r, onApply:done}; aiModal('Ajuste de la sesión', `<div class="ai-res"><p>${mdLite(r.mensaje)}</p></div>`, back + `<button class="btn pri" data-act="ai-l-apply">${ic('check', 'sm')} Aplicar</button>`); }
 }
 const aiDoneWrap = fn => () => { const cb = AIW && AIW.onApply; fn(); if(cb) cb(); };
@@ -8991,6 +9116,9 @@ function aiSettingsCard(){
       <div class="fld"><label for="ai-model">Modelo</label><select class="inp" id="ai-model" data-ch="ai-model">${AI_MODELS.map(([v, n]) => `<option value="${v}" ${(c.model || AI_MODELS[0][0]) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px"><button class="btn sm pri" data-act="ai-key-save">Guardar clave</button><button class="btn sm" data-act="ai-key-test" ${c.key ? '' : 'disabled'}>Probar conexión</button>${c.key ? '<button class="btn sm" data-act="ai-key-del">Quitar clave</button>' : ''}<a class="btn sm ghost" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Conseguir una clave</a></div>
     <p class="muted" style="font-size:12.5px;margin:6px 0 14px">Se paga aparte de tu suscripción de Claude, por uso. Pon un límite de gasto en la consola de Anthropic. Este mes: <b>${U.n}</b> consultas · ${fk(U.in / 1000)} mil tokens de entrada y ${fk(U.out / 1000)} mil de salida.</p>
+    <div class="sub-h" style="margin:4px 0 8px">Tus especialistas ${info('Cada función de la IA la lleva un especialista con su propia skill. En «Automático», Pulso lo elige según este perfil: lo que entrenas, tus objetivos y si sigues un tratamiento médico. La carrera y la natación las planifica la IA solo si no tienes entrenador en TrainingPeaks.')}</div>
+    <div class="fgrid">${[['gym', 'Gimnasio'], ['nutri', 'Nutrición']].map(([a, n]) => `<div class="fld"><label for="ai-spec-${a}">${n}</label><select class="inp" id="ai-spec-${a}" data-ch="ai-spec" data-a="${a}"><option value="">Automático · ${SPECS[aiSpecAuto(a)].n}</option>${Object.entries(SPECS).filter(([, x]) => x.a === a).map(([k, x]) => `<option value="${k}" ${(S.profile.aiSpec || {})[a] === k ? 'selected' : ''}>${x.n}</option>`).join('')}</select></div>`).join('')}</div>
+    ${['car', 'nat'].filter(aiCardioOn).length ? `<p class="muted" style="font-size:12.5px;margin:2px 0 14px">${['car', 'nat'].filter(aiCardioOn).map(sp => (sp === 'car' ? SPECS.run.n : SPECS.swim.n) + ': en Entreno → ' + (sp === 'car' ? 'Carrera' : 'Natación') + ' → «Plan con IA».').join(' ')}</p>` : ''}
     <div class="fld"><label for="ai-about">Sobre mí, para tu entrenador ${info('Lo que la IA debe saber siempre: horario, intolerancias o alimentos que no tomas, gustos, lesiones o molestias, material de tu gimnasio, objetivos. Se sincroniza con tus datos.')}</label><textarea class="inp" id="ai-about" rows="4" data-ch="ai-about" placeholder="Ej.: horario de trabajo y de entreno, alimentos que no tomas o no toleras, gustos, molestias o lesiones, material de tu gimnasio.">${esc(S.profile.aiAbout || '')}</textarea></div></div>`;
 }
 
@@ -9002,6 +9130,8 @@ const AI = {slot(k, ...a){
     case 'gym-head': return aiBtn('ai-g-open', 'Rediseñar con IA') + aiBtn('ai-r-open', 'Revisión semanal');
     case 'gym-note': { const H = a[0]; return H && H.ai && H.ai.until >= todayISO() ? `<div class="ai-note">${AI_SPARK}<div><b>Revisión del ${shortDate(H.ai.date)}</b><p>${mdLite(H.ai.msg)}</p>${Object.keys(H.ai.loads || {}).length ? `<small class="muted">Las cargas de la tabla ya son las de tu revisión.</small>` : ''}</div></div>` : ''; }
     case 'live': return aiBtn('ai-l-open', 'Ajustar con IA');
+    case 'sport': { const sp = a[0]; if(!aiCardioOn(sp)) return ''; const k = sp === 'car' ? 'run' : 'swim', t = todayISO(), n = S.plan.filter(p => p.src === 'ai' && p.sport === sp && p.date >= t).length;
+      return `<div class="ai-note">${AI_SPARK}<div><b>${SPECS[k].n}</b><p>${SPECS[k].d}${n ? ` Tienes <b>${n}</b> ${n === 1 ? 'sesión planificada' : 'sesiones planificadas'} en el calendario.` : ' Te diseña un plan por semanas y lo pone en tu calendario.'}</p></div>${aiBtn('ai-cd-open', n ? 'Rehacer plan' : 'Plan con IA', `data-sp="${sp}"`, 'pri')}</div>`; }
     case 'menu-head': return aiBtn('ai-m-open', 'Menú con IA', `data-ws="${a[0] || ''}"`);
     case 'diet-head': return aiBtn('ai-f-open', 'Foto o texto') + aiBtn('ai-d-open', 'Cuadrar el día');
     case 'body-head': return aiBtn('ai-n-open', 'Revisión nutricional', '', 'pri');
@@ -9016,6 +9146,7 @@ Object.assign(ACT, {
   'ai-c-chip': el => aiChatSend(el.dataset.v),
   'ai-c-new': () => { AIC = []; AIC_SYS = null; AI_TU.clear(); AI_DONE.clear(); aiChatOpen(); },
   'ai-c-tool': el => aiToolOpen(el.dataset.id),
+  'ai-cd-open': el => aiCardioOpen(el.dataset.sp), 'ai-cd-go': el => aiCardioGo(el.dataset.sp), 'ai-cd-apply': aiDoneWrap(aiCardioApply),
   'ai-g-open': () => aiGymOpen(), 'ai-g-go': () => aiGymGo(), 'ai-g-apply': aiDoneWrap(aiGymApply),
   'ai-r-open': () => aiReviewOpen(), 'ai-r-apply': aiDoneWrap(aiReviewApply),
   'ai-l-open': () => aiLiveOpen(), 'ai-l-go': () => aiLiveGo(), 'ai-l-apply': aiDoneWrap(aiLiveApply), 'ai-l-chip': el => { const t = $('#ai-l-txt'); if(t){ t.value = el.dataset.v; } aiLiveGo(); },
@@ -9029,6 +9160,7 @@ Object.assign(ACT, {
 });
 Object.assign(CH, {
   'ai-model': el => { const c = aiCfg(); c.model = el.value; aiPut(c); },
+  'ai-spec': el => { const P = S.profile; P.aiSpec = Object.assign({}, P.aiSpec, {[el.dataset.a]: el.value || undefined}); if(!el.value) delete P.aiSpec[el.dataset.a]; AIC_SYS = null; save(); render(); },
   'ai-about': el => { S.profile.aiAbout = el.value.trim().slice(0, 2000); save(); },
   'ai-photo': el => aiPhoto(el)
 });

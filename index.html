@@ -6409,6 +6409,7 @@ function sportPage(sp, d){
     kp += k('Mejor 1RM estimado', top ? fk(top.e1) + '<small>kg</small>' : '—', top ? `<span class="muted">${esc(top.n)}</span>` : '');
   }
   h += `<div class="grid kpis">${kp}</div>`;
+  if(sp === 'car' || sp === 'nat') h += aiSlot('sport', sp);
   if(sp === 'fue') h += (hyTri() ? `<div class="seg gy-goal"><button class="${S.profile.gymGoal !== 'fuerza' ? 'on' : ''}" data-act="gym-goal" data-v="hip">Ganar músculo</button><button class="${S.profile.gymGoal === 'fuerza' ? 'on' : ''}" data-act="gym-goal" data-v="fuerza">Fuerza para el triatlón</button></div>` : '') + (S.profile.gymGoal === 'fuerza' && hyTri() ? gymPlanCard(d) : liveNudge().replace('class="nudge"', 'class="nudge" style="margin:0 0 16px"') + hyCard(d));
   // gráficas
   const trTitle = {car:'Ritmo por sesión', nat:'Ritmo por sesión', bic: l28.concat(p28).some(w => pn(w.pw)) || all.filter(w => pn(w.pw)).length >= 3 ? 'Potencia por sesión' : 'Velocidad por sesión', fue:'1RM estimado · tus ejercicios principales'}[sp];

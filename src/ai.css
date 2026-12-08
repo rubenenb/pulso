@@ -71,3 +71,7 @@
 
 .ai-ses .tbl{table-layout:fixed}
 .ai-ses .tbl th:first-child,.ai-ses .tbl td:first-child{width:46%}
+
+.ai-who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:0 0 12px;padding:7px 10px;border-radius:10px;background:color-mix(in srgb,#a78bfa 10%,transparent);border:1px solid color-mix(in srgb,#a78bfa 30%,var(--line))}
+.ai-who b{color:var(--ink)}
+.ai-who a{margin-left:auto;color:var(--ink-3);font-size:12px}
