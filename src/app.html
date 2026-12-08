@@ -6238,11 +6238,11 @@ function sportPage(sp, d){
     const prev = all.filter(w => w.date >= addD(ws, -7) && w.date < ws), H = gymHistory(), top = H.map(x => ({n:x.n, e1: Math.max(...x.ss.map(s => s.kg * (1 + s.reps / 30)))})).sort((a, b) => b.e1 - a.e1)[0];
     kp += k('Volumen esta semana', fk(spVol(sp, wk)) + '<small>kg</small>', prev.length ? `<span class="muted">${fk(spVol(sp, prev))} kg la semana pasada</span>` : '', 'Suma de series × repeticiones × kilos.', sparkBars(Array.from({length:8}, (_, i) => spVol(sp, all.filter(w => w.date >= addD(ws, -7 * (7 - i)) && w.date <= addD(ws, -7 * (7 - i) + 6)))), SPc.hex));
     kp += k('Series esta semana', fk(wk.reduce((a, w) => a + setsOf(w), 0)), `<span class="muted">${fmt(l28.reduce((a, w) => a + setsOf(w), 0) / 4, 0)} de media</span>`);
-    kp += k('Sesiones por semana', fmt(l28.length / 4, 1), `<span class="${l28.length / 4 >= 2 ? 'good' : 'muted'}">${l28.length / 4 >= 2 ? 'Bien para un triatleta' : 'Lo ideal: 2 por semana'}</span>`);
+    kp += k('Sesiones por semana', fmt(l28.length / 4, 1), `<span class="${l28.length / 4 >= 2 ? 'good' : 'muted'}">${l28.length / 4 >= 2 ? (hyTri() ? 'Bien para un triatleta' : 'Bien') : 'Lo ideal: 2 por semana'}</span>`);
     kp += k('Mejor 1RM estimado', top ? fk(top.e1) + '<small>kg</small>' : '—', top ? `<span class="muted">${esc(top.n)}</span>` : '');
   }
   h += `<div class="grid kpis">${kp}</div>`;
-  if(sp === 'fue') h += `<div class="seg gy-goal"><button class="${S.profile.gymGoal !== 'fuerza' ? 'on' : ''}" data-act="gym-goal" data-v="hip">Ganar músculo</button><button class="${S.profile.gymGoal === 'fuerza' ? 'on' : ''}" data-act="gym-goal" data-v="fuerza">Fuerza para el triatlón</button></div>` + (S.profile.gymGoal === 'fuerza' ? gymPlanCard(d) : liveNudge().replace('class="nudge"', 'class="nudge" style="margin:0 0 16px"') + hyCard(d));
+  if(sp === 'fue') h += (hyTri() ? `<div class="seg gy-goal"><button class="${S.profile.gymGoal !== 'fuerza' ? 'on' : ''}" data-act="gym-goal" data-v="hip">Ganar músculo</button><button class="${S.profile.gymGoal === 'fuerza' ? 'on' : ''}" data-act="gym-goal" data-v="fuerza">Fuerza para el triatlón</button></div>` : '') + (S.profile.gymGoal === 'fuerza' && hyTri() ? gymPlanCard(d) : liveNudge().replace('class="nudge"', 'class="nudge" style="margin:0 0 16px"') + hyCard(d));
   // gráficas
   const trTitle = {car:'Ritmo por sesión', nat:'Ritmo por sesión', bic: l28.concat(p28).some(w => pn(w.pw)) || all.filter(w => pn(w.pw)).length >= 3 ? 'Potencia por sesión' : 'Velocidad por sesión', fue:'1RM estimado · tus ejercicios principales'}[sp];
   h += `<div class="grid g-1-1"><div class="card"><h2><span class="h2l">${sp === 'fue' ? 'Volumen por semana' : 'Volumen por semana'}</span></h2><div class="chart" id="ch-sp-vol"></div></div>
@@ -7035,27 +7035,34 @@ const HT = {
   BH:{n:'Hombro', s:['emp_v', 'lat', 'post', 'core'], x:['lat2', 'post2', 'core', 'tri3'], only:1}, BB:{n:'Brazos', s:['bic', 'tri', 'bic2', 'tri2', 'core'], x:['bic3', 'tri3'], only:1}
 };
 const HSPL = {
-  fb2:{n:'Full body ×2', d:2, ss:['F2A', 'F2B'], w:'Todo el cuerpo dos veces por semana. Lo mínimo eficaz cuando la semana de triatlón aprieta.'},
-  ulu:{n:'Torso / Pierna / Torso', d:3, ss:['UA', 'L', 'UB'], w:'Torso dos veces y pierna una: la bici y la carrera ya cargan las piernas, así que el músculo nuevo se gana arriba sin robar a tus sesiones clave.'},
-  ulf:{n:'Torso / Pierna / Full body', d:3, ss:['UA', 'L', 'FL'], w:'Como el anterior, con un segundo estímulo ligero de pierna (glúteo y cuádriceps sin impacto).'},
-  fb3:{n:'Full body ×3', d:3, ss:['FA', 'FB', 'FC'], w:'Cada músculo tres veces con poco volumen por sesión; la pierna aparece los tres días.'},
+  fb2:{n:'Full body ×2', d:2, ss:['F2A', 'F2B'], w:'Todo el cuerpo dos veces por semana. Lo mínimo eficaz cuando la semana de triatlón aprieta.', g:'Todo el cuerpo dos veces por semana. Lo mínimo eficaz y fácil de encajar con correr y nadar.'},
+  ulu:{n:'Torso / Pierna / Torso', d:3, ss:['UA', 'L', 'UB'], w:'Torso dos veces y pierna una: la bici y la carrera ya cargan las piernas, así que el músculo nuevo se gana arriba sin robar a tus sesiones clave.', g:'Torso dos veces y pierna una. Buena opción si corres bastante y no quieres cargar las piernas dos días.'},
+  ulf:{n:'Torso / Pierna / Full body', d:3, ss:['UA', 'L', 'FL'], w:'Como el anterior, con un segundo estímulo ligero de pierna (glúteo y cuádriceps sin impacto).', g:'Torso, pierna y un tercer día de cuerpo completo con pierna ligera (glúteo y cuádriceps sin impacto).'},
+  fb3:{n:'Full body ×3', d:3, ss:['FA', 'FB', 'FC'], w:'Cada músculo tres veces con poco volumen por sesión; la pierna aparece los tres días.', g:'Cada músculo tres veces con poco volumen por sesión: ideal para empezar y para afianzar la técnica.'},
   arn3:{n:'Arnold · Pecho-espalda / Hombro-brazos / Pierna', d:3, ss:['CE', 'HB', 'LG'], w:'Clásico de culturismo; cada grupo una vez por semana.'},
   ppl3:{n:'Empuje / Tirón / Pierna', d:3, ss:['PU', 'PL', 'LG'], w:'Cada grupo una vez por semana: fácil de organizar, pero menos frecuencia de la ideal.'},
-  ul4:{n:'Torso / Pierna ×2', d:4, ss:['UA', 'LA', 'UB', 'LB'], w:'El estándar de hipertrofia en 4 días; dos días de pierna son mucho con tu volumen de triatlón.'},
-  tf4:{n:'Torso prioritario (4 días)', d:4, ss:['UA', 'L', 'UB', 'UC'], w:'Tres días de torso (el último de hombro y brazos) y uno de pierna: máxima ganancia arriba con mínima interferencia.'},
-  pplul:{n:'PPL + Torso / Pierna', d:5, ss:['PU', 'PL', 'LG', 'UA', 'LB'], w:'Cinco días: mucho volumen y frecuencia 2. Solo con semanas de triatlón suaves.'},
-  ppl6:{n:'PPL ×2', d:6, ss:['PU', 'PL', 'LG', 'PU', 'PL', 'LG'], w:'Seis días de pesas: incompatible con 7 días de triatlón salvo fuera de temporada.'},
+  ul4:{n:'Torso / Pierna ×2', d:4, ss:['UA', 'LA', 'UB', 'LB'], w:'El estándar de hipertrofia en 4 días; dos días de pierna son mucho con tu volumen de triatlón.', g:'El estándar de hipertrofia en 4 días: torso y pierna dos veces cada uno. El que más trabaja glúteo y piernas.'},
+  tf4:{n:'Torso prioritario (4 días)', d:4, ss:['UA', 'L', 'UB', 'UC'], w:'Tres días de torso (el último de hombro y brazos) y uno de pierna: máxima ganancia arriba con mínima interferencia.', g:'Tres días de torso (el último de hombro y brazos) y uno de pierna: para quien prioriza la parte de arriba.'},
+  pplul:{n:'PPL + Torso / Pierna', d:5, ss:['PU', 'PL', 'LG', 'UA', 'LB'], w:'Cinco días: mucho volumen y frecuencia 2. Solo con semanas de triatlón suaves.', g:'Cinco días: mucho volumen y cada músculo dos veces. Exige buena recuperación.'},
+  ppl6:{n:'PPL ×2', d:6, ss:['PU', 'PL', 'LG', 'PU', 'PL', 'LG'], w:'Seis días de pesas: incompatible con 7 días de triatlón salvo fuera de temporada.', g:'Seis días de pesas: solo con experiencia y poco cardio.'},
   bro5:{n:'Weider (un grupo al día)', d:5, ss:['BP', 'BE', 'LG', 'BH', 'BB'], w:'Un grupo muscular por día: frecuencia 1 y sesiones largas de un solo músculo. Para un natural, rinde menos que repartir.'}
 };
 const HB_PH = ['Acumulación', 'Acumulación', 'Intensificación', 'Intensificación', 'Descarga'], HB_RIR = [3, 2, 2, 1, 4], HB_RIRI = [2, 1, 1, 0, 4];
-const hyDef = () => ({split:'ulu', days:3, len:60, lvl:'int', eq:'g', pri:['pecho', 'espalda', 'hombros'], tp:true, focus:'tri', start:weekStart(todayISO())});
+// Triatleta = entrena bici, carrera y natación. Si no, el programa es de gimnasio general: pierna normal, sin TrainingPeaks ni temporada.
+const hyTri = () => { const sp = mySports(); return sp.includes('bic') && sp.includes('car') && sp.includes('nat'); };
+const hyDef = () => hyTri() ? {split:'ulu', days:3, len:60, lvl:'int', eq:'g', pri:['pecho', 'espalda', 'hombros'], tp:S.profile.tp !== false, focus:'tri', start:weekStart(todayISO())}
+  : {split:'fb3', days:3, len:60, lvl:'int', eq:'g', pri: S.profile.sex === 'M' ? ['gluteo', 'piernas', 'espalda'] : ['pecho', 'espalda', 'piernas'], tp:false, focus:'gym', start:weekStart(todayISO())};
+// Volumen de pierna fuera del triatlón (glúteo algo más alto: suele ser prioridad)
+const HVOL_GEN = {cuadriceps:[8, 16], isquios:[6, 12], gluteo:[6, 14], gemelo:[4, 8]};
+const hvol = (m, H) => !hyTri() && HVOL_GEN[m] ? HVOL_GEN[m] : H && H.focus === 'gym' && HVOL_GYM[m] ? HVOL_GYM[m] : HVOL[m];
+const hyNorm = H => { if(H && !hyTri()){ H.focus = 'gym'; H.tp = false; } return H; };
 // En pretemporada (foco gimnasio) la pierna vuelve a rangos de hipertrofia normales
 const HVOL_GYM = {cuadriceps:[8, 16], isquios:[6, 12], gluteo:[4, 10], gemelo:[4, 8]};
 // Ejercicios por sesión según el tiempo: los que busco y el mínimo (por debajo relleno aunque el músculo ya vaya servido)
 const hyExN = len => len <= 45 ? 5 : len <= 60 ? 7 : len <= 75 ? 8 : 9, hyExMin = len => len <= 45 ? 5 : len <= 75 ? 6 : 7;
 const HY_POOL_UP = ['emp_hi', 'tir_v2', 'fly', 'lat', 'post', 'tir_h', 'emp_h', 'emp_v', 'tir_v', 'tir_h2', 'emp_m', 'lat2', 'post2', 'bic', 'tri', 'bic2', 'tri2', 'core'];
 const HY_POOL_LEG = ['quad_i', 'glu', 'fem', 'gem', 'quad_m', 'uni', 'bis', 'core'];
-const hyH = () => S.profile.hyp || null;
+const hyH = () => hyNorm(S.profile.hyp || null);
 const aiSlot = (k, ...a) => typeof AI !== 'undefined' && AI.slot ? AI.slot(k, ...a) : '';
 
 /* ---- la semana de entreno (TrainingPeaks + hecho) ---- */
@@ -7082,16 +7089,18 @@ function hyTargets(H, W){
   const rate = (() => { try{ const ws = wsCached(), wr = weeklyRate(ws), last = ws[ws.length - 1]; return wr != null && last ? wr / last.tr * 100 : null; }catch(e){ return null; } })();
   const deficit = rate != null && rate < -0.45;
   for(const m of HM){
-    const [lo, hi] = H.focus === 'gym' && HVOL_GYM[m] ? HVOL_GYM[m] : HVOL[m]; let f = pri.has(m) ? 0.9 : 0.35, adj = 1; if(deficit) f *= 0.8;
+    const [lo, hi] = hvol(m, H); let f = pri.has(m) ? 0.9 : 0.35, adj = 1; if(deficit) f *= 0.8;
     if(H.tp && W && W.hasPlan){
       if(HLEG.includes(m)) adj *= W.lvl === 'alta' ? 0.75 : W.lvl === 'descarga' ? 1.15 : 1;
       else if(W.lvl === 'descarga') adj *= 1.1;
       if((m === 'dorsal' || m === 'hombros') && W.swimKm >= 8) adj *= 0.9;
     }
+    if(careOn()) adj *= 0.85;   // en tratamiento: volumen moderado
     T[m] = Math.max(m === 'gemelo' ? 2 : 3, Math.round((lo + (hi - lo) * f) * lv * adj));
     // techo para completar sesiones: prioridades hasta el tope del rango, el resto hasta el 70 %
     C[m] = Math.max(T[m], Math.round((lo + (hi - lo) * (pri.has(m) ? 1.1 : 0.7)) * lv * adj * (deficit ? 0.9 : 1)));
   }
+  if(careOn()) why.push('En tratamiento: volumen moderado y nunca al fallo (2 repeticiones en la recámara como mínimo). Si el semáforo de hoy está en ámbar, haz la mitad de series o cámbialo por movilidad.');
   if(deficit) why.push(`Estás bajando ${fmt(-rate, 1)} % de peso a la semana: con déficit, volumen moderado. El objetivo realista es ganar algo de músculo arriba mientras pierdes grasa (recomposición).`);
   if(H.tp && W && W.hasPlan){
     if(W.lvl === 'alta') why.push(`Semana de triatlón cargada (${fk(W.tot)} TSS, ${sgn((W.ratio - 1) * 100, 0)} % sobre lo habitual): pierna −25 % y ejercicios de menos fatiga.`);
@@ -7166,7 +7175,7 @@ function hyVolume(B){
 /* ---- qué split te recomiendo ---- */
 function hySplits(H, W){
   const pri = new Set((H.pri || []).flatMap(k => HPRI[k] || [])), upPri = [...pri].some(m => !HLEG.includes(m)), legPri = [...pri].some(m => HLEG.includes(m));
-  const load = H.focus === 'gym' ? 'baja' : H.tp && W && W.hasPlan ? (W.tot > 650 || W.lvl === 'alta' ? 'alta' : W.lvl === 'descarga' ? 'baja' : 'media') : 'media';
+  const load = H.focus === 'gym' || !hyTri() ? 'baja' : H.tp && W && W.hasPlan ? (W.tot > 650 || W.lvl === 'alta' ? 'alta' : W.lvl === 'descarga' ? 'baja' : 'media') : 'media';
   return Object.entries(HSPL).map(([k, sp]) => {
     const tpl = sp.ss.map(x => HT[x]), freq = {}; tpl.forEach(t => new Set(t.s.map(sl => HS[sl].m)).forEach(m => freq[m] = (freq[m] || 0) + 1));
     const up = ['pecho', 'dorsal', 'espalda alta', 'hombros', 'biceps', 'triceps'], fUp = avgOf(up.map(m => freq[m] || 0)), legS = tpl.filter(t => t.s.filter(sl => ['quad', 'bis', 'uni', 'quad_m'].includes(sl)).length >= 2).length;
@@ -7174,9 +7183,10 @@ function hySplits(H, W){
     if(fUp >= 1.7) pros.push(`torso ${fUp >= 2.4 ? '2–3' : '2'} veces por semana`); else if(fUp >= 1.3) cons.push('parte del torso solo una vez por semana'); else cons.push('cada músculo solo una vez por semana');
     const legAny = tpl.filter(t => t.s.some(sl => HLEG.includes(HS[sl].m) && sl !== 'gem')).length; if(legAny === tpl.length && tpl.length >= 3){ cons.push(`pierna los ${tpl.length} días (poco volumen cada vez)`); if(load === 'alta') sc -= 8; }
     const idealLeg = load === 'alta' ? 1 : load === 'baja' ? 2 : 1; sc -= Math.abs(legS - idealLeg) * (load === 'alta' ? 14 : 8);
-    if(legS === 1) pros.push('un solo día de pierna fuerte: respeta tus sesiones clave'); else if(legS >= 2) (load === 'baja' ? pros : cons).push(`${legS} días de pierna fuerte${load === 'baja' ? '' : ' con tu carga de bici y carrera'}`);
+    if(legS === 1) pros.push(hyTri() ? 'un solo día de pierna fuerte: respeta tus sesiones clave' : 'un solo día de pierna fuerte'); else if(legS >= 2) (load === 'baja' ? pros : cons).push(`${legS} días de pierna fuerte${load === 'baja' ? '' : ' con tu carga de bici y carrera'}`);
     if(upPri) sc += up.reduce((a, m) => a + (freq[m] || 0), 0) / tpl.length * 2;
     if(legPri && legS >= 2) sc += 10;
+    if(!hyTri()){ const fLeg = avgOf(['cuadriceps', 'isquios', 'gluteo'].map(m => freq[m] || 0)); sc += Math.min(fLeg, 2.5) * (legPri ? 14 : 6); if(fLeg >= 1.7) pros.push(`pierna y glúteo ${fLeg >= 2.4 ? '2–3' : '2'} veces por semana`); else if(legPri) cons.push('pierna y glúteo solo una vez por semana'); }
     if(sp.d >= 5){ sc -= load === 'alta' ? 25 : H.focus === 'gym' ? 4 : 12; if(H.focus !== 'gym') cons.push(`${sp.d} días de pesas sumados a tu triatlón`); }
     if(k === 'bro5'){ sc -= 12; } if(k === 'ppl6') sc -= 10;
     const slots = avgOf(tpl.map(t => t.s.length)); if(slots * 3.2 > (H.len || 60) + 10) cons.push('sesiones largas para tu tiempo: recortaré series');
@@ -7229,21 +7239,21 @@ function hyWhy(s, d, nx, W){
     return `${t1}${k2 ? ` y ${esc((k2.w.title || '').toLowerCase())} queda a 48 h` : ''}: buen día para pierna.`;
   }
   if(d.swimKey) return 'Después de las series de natación: hombro con cabeza.';
-  return sp.length ? `Con ${[...new Set(sp)].join(' y ')} ${d.key.length ? 'de calidad: pesas después' : 'suave'}.` : 'Día sin triatlón.';
+  return sp.length ? `Con ${[...new Set(sp)].join(' y ')} ${d.key.length ? 'de calidad: pesas después' : 'suave'}.` : hyTri() ? 'Día sin triatlón.' : 'Día sin cardio.';
 }
 
 /* ---- tarjetas ---- */
 let HY_WS = null;
 function hyCard(d){
   const H = hyH(), ws = HY_WS || weekStart(d), t = todayISO();
-  if(!H) return `<div class="card sec hy-intro"><div class="hy-in"><div><div class="lead-k">${ic('dumbbell', 'sm')} Entrenador de hipertrofia</div><h3>Gana músculo sin robarle a tu triatlón</h3><p>Elige entre 11 splits (full body, torso/pierna, PPL, Arnold, Weider…) y te recomiendo el que mejor encaja con tu semana. Series, repeticiones, RIR y descansos se ajustan a cada músculo, y con tu plan de TrainingPeaks coloco cada sesión en el día que menos interfiere y bajo la pierna en las semanas cargadas.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${aiSlot('gym-intro')}<button class="btn pri" data-act="hy-setup">${ic('target', 'sm')} Diseñar mi programa</button></div></div></div>`;
+  if(!H) return `<div class="card sec hy-intro"><div class="hy-in"><div><div class="lead-k">${ic('dumbbell', 'sm')} Entrenador de hipertrofia</div>${hyTri() ? `<h3>Gana músculo sin robarle a tu triatlón</h3><p>Elige entre 11 splits (full body, torso/pierna, PPL, Arnold, Weider…) y te recomiendo el que mejor encaja con tu semana. Series, repeticiones, RIR y descansos se ajustan a cada músculo, y con tu plan de TrainingPeaks coloco cada sesión en el día que menos interfiere y bajo la pierna en las semanas cargadas.</p>` : `<h3>${careOn() ? 'Gana músculo y tono, a tu ritmo' : 'Gana músculo con un programa a tu medida'}</h3><p>Dime cuántos días puedes ir, cuánto tiempo tienes, tu experiencia y qué músculos quieres priorizar, y te recomiendo el split que mejor encaja. Series, repeticiones, descansos y pesos se ajustan a cada músculo y suben poco a poco cada semana${careOn() ? ', siempre sin llegar al fallo y adaptados a cómo te encuentras' : ''}.</p>`}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${aiSlot('gym-intro')}<button class="btn pri" data-act="hy-setup">${ic('target', 'sm')} Diseñar mi programa</button></div></div></div>`;
   const W = hyWeek(ws), B = hyBuild(H, ws, W), A = hyAssign(B, H, W); hyLite(B, H.tp ? W : null, A);
   const V = hyVolume(B), SP = H.split === 'custom' ? {n:(H.custom && H.custom.name) || 'Rutina importada'} : HSPL[H.split];
   const dn = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-  let h = `<div class="card sec hy"><div class="hy-hd"><div><div class="lead-k">${ic('dumbbell', 'sm')} Entrenador de hipertrofia</div><h3>${esc(SP.n)}</h3><div class="hy-sub">${H.focus === 'gym' ? '<b>Pretemporada</b> · ' : ''}Semana <b>${B.wk + 1} de 5</b> · ${HB_PH[B.wk]}${B.deload ? ' · la mitad de series y cargas un 10 % más bajas' : ` · deja <b>${HB_RIR[B.wk]}</b> repeticiones en la recámara en los básicos`}</div></div>
+  let h = `<div class="card sec hy"><div class="hy-hd"><div><div class="lead-k">${ic('dumbbell', 'sm')} Entrenador de hipertrofia</div><h3>${esc(SP.n)}</h3><div class="hy-sub">${H.focus === 'gym' && hyTri() ? '<b>Pretemporada</b> · ' : ''}Semana <b>${B.wk + 1} de 5</b> · ${HB_PH[B.wk]}${B.deload ? ' · la mitad de series y cargas un 10 % más bajas' : ` · deja <b>${HB_RIR[B.wk]}</b> repeticiones en la recámara en los básicos`}</div></div>
     <div class="hy-act"><div class="hy-wn"><button class="icon-btn" data-act="hy-wk" data-v="-1" aria-label="Semana anterior">${ic('left')}</button><span>${shortDate(ws)} – ${shortDate(addD(ws, 6))}</span><button class="icon-btn" data-act="hy-wk" data-v="1" aria-label="Semana siguiente">${ic('right')}</button></div>${aiSlot('gym-head', H, ws)}<button class="btn sm" data-act="hy-setup">${ic('set', 'sm')} Cambiar programa</button></div></div>
     ${aiSlot('gym-note', H, ws)}
-    <label class="hy-tp"><input type="checkbox" data-ch="hy-tp" ${H.tp ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>${!H.tp ? 'Desactivado: días fijos y volumen estándar.' : W.hasPlan ? `${fk(W.tot)} TSS esta semana${W.avg ? ` · lo habitual ${fk(W.avg)}` : ''} · semana <b>${W.lvl === 'alta' ? 'cargada' : W.lvl === 'descarga' ? 'suave' : 'normal'}</b>. Coloco cada sesión donde menos interfiere y adapto la pierna.` : 'No hay plan de TrainingPeaks para esta semana: importa el CSV «Workout Summary» con fechas futuras.'}</small></span></label>
+    ${hyTri() && S.profile.tp !== false ? `<label class="hy-tp"><input type="checkbox" data-ch="hy-tp" ${H.tp ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>${!H.tp ? 'Desactivado: días fijos y volumen estándar.' : W.hasPlan ? `${fk(W.tot)} TSS esta semana${W.avg ? ` · lo habitual ${fk(W.avg)}` : ''} · semana <b>${W.lvl === 'alta' ? 'cargada' : W.lvl === 'descarga' ? 'suave' : 'normal'}</b>. Coloco cada sesión donde menos interfiere y adapto la pierna.` : 'No hay plan de TrainingPeaks para esta semana: importa el CSV «Workout Summary» con fechas futuras.'}</small></span></label>` : ''}
     <div class="hy-wk">${W.days.map((dd, i) => { const si = B.sessions.findIndex(s => s.day === i), s = B.sessions[si];
       return `<div class="hy-d ${dd.x === t ? 'today' : ''} ${s ? 'on' : ''}"><div class="hy-dh"><b>${dn[i]}</b><span>${pISO(dd.x).getDate()}</span></div>
         <div class="hy-e">${dd.E.length ? dd.E.map(o => `<span style="--c:${(SPORTS[o.w.sport] || SPORTS.otr).hex}" title="${esc(o.w.title || '')}">${ic((SPORTS[o.w.sport] || SPORTS.otr).icon, 'sm')}${esc((o.w.title || SPORTS[o.w.sport].n).slice(0, 16))}</span>`).join('') : '<span class="hy-rest">Descanso</span>'}</div>
@@ -7252,8 +7262,8 @@ function hyCard(d){
     <div class="hy-ss">${B.sessions.map((s, si) => `<details class="hy-s" ${si === 0 ? 'open' : ''}><summary><b>${esc(s.n)}</b><span class="muted">${dn[s.day] != null ? cap(pISO(W.days[s.day].x).toLocaleDateString('es-ES', {weekday:'long'})) + ' · ' : ''}${s.ex.length} ejercicios · ${s.ex.reduce((a, e) => a + e.sets, 0)} series · ~${s.min} min</span></summary>
       <div class="tbl-wrap" style="max-height:none"><table class="tbl hy-t"><thead><tr><th>Ejercicio</th><th class="num">Series</th><th class="num">Reps</th><th class="num">RIR</th><th class="num">Descanso</th><th class="num">Peso</th></tr></thead><tbody>${s.ex.map(e => { const sg = hySug(e);
         return `<tr><td><b>${esc(e.n)}</b>${e.L ? ' <span class="hy-L" title="Trabaja el músculo estirado: lo que más hace crecer según los estudios recientes">estiramiento</span>' : ''}${e.from ? ` <span class="hy-L lite" title="Cambiado por la carga de triatlón">en vez de ${esc(e.from)}</span>` : ''}<small>${HM_N[e.m] || ''} · ${esc(e.tip || '')}</small></td><td class="num">${e.sets}</td><td class="num">${e.rng[0]}${e.rng[1] !== e.rng[0] ? '–' + e.rng[1] : ''}${e.sec ? ' s' : ''}</td><td class="num">${e.rir}</td><td class="num">${e.rest >= 90 ? fmt(e.rest / 60, 1).replace(',0', '') + ' min' : e.rest + ' s'}</td><td class="num">${sg.kg ? fmt(sg.kg, 1) + ' kg' : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div></details>`).join('')}</div>
-    <div class="grid g-2-1" style="margin:18px 0 0"><div><div class="sub-h">Series por músculo esta semana ${info('Series duras (cerca del fallo) por semana. Cuenta las directas y una parte de las indirectas (un press de banca también trabaja tríceps). La marca verde es el objetivo de esta semana del bloque, ya ajustado a tu triatlón, tus prioridades y tu déficit: la semana 1 empieza un 20 % más baja y la de descarga es la mitad.')}</div>
-      <div class="hy-v">${HM.map(m => { const v = V[m], [lo, hi] = HVOL[m], wf = B.deload ? 0.5 : B.wk === 0 ? 0.8 : B.wk === 3 && B.TG.pri.has(m) ? 1.1 : 1, tg = Math.round(B.T[m] * wf), mx = 22, ok = v >= tg - Math.max(1.5, tg * 0.2) && v <= Math.max(tg * 1.25, hi * wf); return `<div class="hy-vr"><span>${HM_N[m]}${B.TG.pri.has(m) ? ' <i class="hy-p">prioridad</i>' : ''}</span><div class="hy-vb"><i class="hy-vt" style="left:${Math.max(0, tg - 2) / mx * 100}%;width:${4 / mx * 100}%"></i><i class="hy-vv ${ok ? 'ok' : v < tg ? 'lo' : 'hi'}" style="width:${Math.min(100, v / mx * 100)}%"></i></div><b>${fmt(v, v % 1 ? 1 : 0)}</b><small>obj. ${tg}</small></div>`; }).join('')}</div></div>
+    <div class="grid g-2-1" style="margin:18px 0 0"><div><div class="sub-h">Series por músculo esta semana ${info('Series duras (cerca del fallo) por semana. Cuenta las directas y una parte de las indirectas (un press de banca también trabaja tríceps). La marca verde es el objetivo de esta semana del bloque, ya ajustado a tus prioridades, tu déficit y (si eres triatleta) tu semana de entreno: la semana 1 empieza un 20 % más baja y la de descarga es la mitad.')}</div>
+      <div class="hy-v">${HM.map(m => { const v = V[m], [lo, hi] = hvol(m, H), wf = B.deload ? 0.5 : B.wk === 0 ? 0.8 : B.wk === 3 && B.TG.pri.has(m) ? 1.1 : 1, tg = Math.round(B.T[m] * wf), mx = 22, ok = v >= tg - Math.max(1.5, tg * 0.2) && v <= Math.max(tg * 1.25, hi * wf); return `<div class="hy-vr"><span>${HM_N[m]}${B.TG.pri.has(m) ? ' <i class="hy-p">prioridad</i>' : ''}</span><div class="hy-vb"><i class="hy-vt" style="left:${Math.max(0, tg - 2) / mx * 100}%;width:${4 / mx * 100}%"></i><i class="hy-vv ${ok ? 'ok' : v < tg ? 'lo' : 'hi'}" style="width:${Math.min(100, v / mx * 100)}%"></i></div><b>${fmt(v, v % 1 ? 1 : 0)}</b><small>obj. ${tg}</small></div>`; }).join('')}</div></div>
       <div><div class="sub-h">Cómo progresar</div><ul class="hy-notes" style="margin:0">${hyCoach(B, H).map(x => `<li>${x}</li>`).join('')}</ul></div></div></div>`;
   return h;
 }
@@ -7261,8 +7271,9 @@ function hyCoach(B, H){
   const P = S.profile, kg = latestWeight(todayISO()) || P.refWeight || 80, out = [];
   out.push('<b>Doble progresión</b>: empieza en la parte baja del rango; cuando hagas todas las series en el tope con el RIR marcado, sube 2,5 kg en básicos (1–2 kg en aislamiento) y vuelve abajo.');
   out.push(B.deload ? '<b>Semana de descarga</b>: mitad de series y algo menos de peso. Es donde se consolida lo ganado; la semana que viene arranca otro bloque.' : `<b>Bloque de 5 semanas</b>: el RIR baja de 3 a 1 (en aislamiento hasta el fallo la semana 4) y la 5.ª es de descarga.`);
-  out.push('<b>Orden con el triatlón</b>: pesas antes de la sesión suave del día o con 6 h de separación; nunca pierna pesada antes de series o tirada larga.');
-  out.push(`<b>Proteína</b>: ${fk((P.protKg || 1.8) * kg)} g/día repartidos en 4 tomas, una de 30–40 g en la hora siguiente a las pesas. La creatina (3–5 g/día) ayuda aquí.`);
+  out.push(hyTri() ? '<b>Orden con el triatlón</b>: pesas antes de la sesión suave del día o con 6 h de separación; nunca pierna pesada antes de series o tirada larga.' : '<b>Con el cardio</b>: si el mismo día corres o nadas, haz antes las pesas o deja 6 h entre medias; evita pierna pesada el día antes de una tirada larga.');
+  out.push(`<b>Proteína</b>: ${fk((P.protKg || 1.8) * kg)} g/día repartidos en 4 tomas, una de 30–40 g en la hora siguiente a las pesas.${careOn() ? ' Cualquier suplemento, coméntalo antes con tu equipo médico.' : ' La creatina (3–5 g/día) ayuda aquí.'}`);
+  if(careOn()){ out.push('<b>En tratamiento</b>: el hueso y las articulaciones agradecen sobre todo los básicos de pierna (sentadilla, peso muerto rumano, zancadas). Si te duelen las articulaciones, calienta 10 min y usa más máquinas; si el semáforo está en rojo, hoy no toca.'); if(CARE().arm) out.push('<b>Brazo del lado operado</b>: los ejercicios de brazo y torso suben de 1 en 1 kg. Si al día siguiente lo notas más hinchado o pesado, vuelve al peso anterior y coméntalo con tu equipo o tu fisio.'); }
   if(B.TG.deficit) out.push('<b>En déficit</b>: si un ejercicio baja de repeticiones dos semanas seguidas, no subas peso: quita una serie y prioriza dormir.');
   return out;
 }
@@ -7285,12 +7296,12 @@ function hySetupHTML(){
     <div class="hy-fr"><span>Tiempo por sesión</span>${seg('len', [[45, '45 min'], [60, '60 min'], [75, '75 min'], [90, '90 min']])}</div>
     <div class="hy-fr"><span>Experiencia en pesas</span>${seg('lvl', [['pri', 'Menos de 1 año'], ['int', '1–3 años'], ['ava', 'Más de 3 años']])}</div>
     <div class="hy-fr"><span>Material</span>${seg('eq', [['g', 'Gimnasio completo'], ['d', 'Mancuernas y peso corporal']])}</div>
-    <div class="hy-fr"><span>Momento de la temporada</span><div class="seg"><button class="${HYS.focus !== 'gym' ? 'on' : ''}" data-act="hy-o" data-k="focus" data-v="tri">En temporada · el triatlón manda</button><button class="${HYS.focus === 'gym' ? 'on' : ''}" data-act="hy-o" data-k="focus" data-v="gym">Pretemporada · foco gimnasio</button></div><small class="muted" style="font-size:12px">${HYS.focus === 'gym' ? 'Más volumen de pierna (hasta 2 días) y se permiten 4–5 días de pesas.' : 'Pierna contenida y pocas sesiones para no robarle a tus sesiones clave.'}</small></div>
+    ${hyTri() ? `<div class="hy-fr"><span>Momento de la temporada</span><div class="seg"><button class="${HYS.focus !== 'gym' ? 'on' : ''}" data-act="hy-o" data-k="focus" data-v="tri">En temporada · el triatlón manda</button><button class="${HYS.focus === 'gym' ? 'on' : ''}" data-act="hy-o" data-k="focus" data-v="gym">Pretemporada · foco gimnasio</button></div><small class="muted" style="font-size:12px">${HYS.focus === 'gym' ? 'Más volumen de pierna (hasta 2 días) y se permiten 4–5 días de pesas.' : 'Pierna contenida y pocas sesiones para no robarle a tus sesiones clave.'}</small></div>` : ''}
     <div class="hy-fr"><span>Músculos prioritarios</span><div class="hy-chips">${Object.entries(HPRI_N).map(([k, n]) => `<button class="chip ${HYS.pri.includes(k) ? 'on' : ''}" data-act="hy-pri" data-v="${k}">${n}</button>`).join('')}</div></div>
-    <label class="hy-tp" style="margin:4px 0 0"><input type="checkbox" data-ch="hy-tp-s" ${HYS.tp ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>Coloca cada sesión en el día que menos choca con tus series y sesiones largas, baja la pierna en semanas cargadas y cambia los ejercicios más fatigantes cuando al día siguiente tienes calidad.</small></span></label></div>
+    ${hyTri() && S.profile.tp !== false ? `<label class="hy-tp" style="margin:4px 0 0"><input type="checkbox" data-ch="hy-tp-s" ${HYS.tp ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>Coloca cada sesión en el día que menos choca con tus series y sesiones largas, baja la pierna en semanas cargadas y cambia los ejercicios más fatigantes cuando al día siguiente tienes calidad.</small></span></label>` : ''}</div>
     <div class="sub-h" style="margin:20px 0 10px">Split · ordenados para ti</div>
-    <div class="hy-spl">${R.map((r, i) => `<button class="hy-sp ${HYS.split === r.k ? 'on' : ''}" data-act="hy-o" data-k="split" data-v="${r.k}"><div class="hy-sp-h"><b>${r.sp.n}</b>${i === 0 ? '<span class="hy-rec">Recomendado</span>' : ''}</div><p>${r.sp.w}</p><div class="hy-pc">${r.pros.map(x => `<span class="good">${ic('check', 'sm')} ${x}</span>`).join('')}${r.cons.map(x => `<span class="warn">${ic('alert', 'sm')} ${x}</span>`).join('')}</div><small class="muted">${r.sp.ss.map(k => HT[k].n).join(' · ')}</small></button>`).join('') || emptyBox('No hay splits de ese número de días.')}
-    ${O.length ? `<div class="sub-h" style="margin:14px 0 2px">Con otro número de días <small class="muted" style="font-weight:400">· al elegir uno, cambio los días</small></div>${O.map(r => `<button class="hy-sp other" data-act="hy-o" data-k="split" data-v="${r.k}"><div class="hy-sp-h"><b>${r.sp.n}</b><span class="hy-dd">${r.sp.d} días</span></div><p>${r.sp.w}</p><small class="muted">${r.sp.ss.map(k => HT[k].n).join(' · ')}</small></button>`).join('')}` : ''}
+    <div class="hy-spl">${R.map((r, i) => `<button class="hy-sp ${HYS.split === r.k ? 'on' : ''}" data-act="hy-o" data-k="split" data-v="${r.k}"><div class="hy-sp-h"><b>${r.sp.n}</b>${i === 0 ? '<span class="hy-rec">Recomendado</span>' : ''}</div><p>${hyTri() ? r.sp.w : r.sp.g || r.sp.w}</p><div class="hy-pc">${r.pros.map(x => `<span class="good">${ic('check', 'sm')} ${x}</span>`).join('')}${r.cons.map(x => `<span class="warn">${ic('alert', 'sm')} ${x}</span>`).join('')}</div><small class="muted">${r.sp.ss.map(k => HT[k].n).join(' · ')}</small></button>`).join('') || emptyBox('No hay splits de ese número de días.')}
+    ${O.length ? `<div class="sub-h" style="margin:14px 0 2px">Con otro número de días <small class="muted" style="font-weight:400">· al elegir uno, cambio los días</small></div>${O.map(r => `<button class="hy-sp other" data-act="hy-o" data-k="split" data-v="${r.k}"><div class="hy-sp-h"><b>${r.sp.n}</b><span class="hy-dd">${r.sp.d} días</span></div><p>${hyTri() ? r.sp.w : r.sp.g || r.sp.w}</p><small class="muted">${r.sp.ss.map(k => HT[k].n).join(' · ')}</small></button>`).join('')}` : ''}
     ${HYS.custom ? `<button class="hy-sp ${HYS.split === 'custom' ? 'on' : ''}" data-act="hy-o" data-k="split" data-v="custom"><div class="hy-sp-h"><b>${esc(HYS.custom.name || 'Rutina importada')}</b><span class="hy-rec" style="background:var(--surface-2);color:var(--ink-2)">Importada</span></div><p>La rutina que te preparó el entrenador del chat.</p></button>` : ''}</div>`;
 }
 const hySetupRefresh = () => { const b = MODAL && MODAL.el.querySelector('.modal-b'); if(b){ const y = b.scrollTop; b.innerHTML = hySetupHTML(); b.scrollTop = y; } };
