@@ -1215,6 +1215,35 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
 .zw-b i{display:block;min-height:2px}
 .zw-c span{font-size:11px;color:var(--ink-3)}
 .mg{display:flex;flex-direction:column;gap:12px}
+.bm{display:flex;justify-content:center;gap:6px;margin:4px 0 0}
+.bm figure{margin:0;flex:1;max-width:180px;text-align:center}
+.bm svg{width:100%;height:auto;display:block;overflow:visible}
+.bm .b0{fill:var(--surface-2)}
+.bm .m{stroke:var(--surface);stroke-width:1.6;stroke-linejoin:round;transition:fill .2s}
+.bm .m:hover{stroke:var(--ink);stroke-width:1.2}
+.bm .bm-ln{stroke:var(--surface);stroke-width:1.4;fill:none;pointer-events:none}
+.bm figcaption{font-size:12px;color:var(--ink-3);margin-top:6px}
+.bm-l0{fill:var(--surface-3);background:var(--surface-3)}
+.bm-l1{fill:color-mix(in srgb, var(--amber) 28%, var(--surface-3));background:color-mix(in srgb, var(--amber) 28%, var(--surface-3))}
+.bm-l2{fill:color-mix(in srgb, var(--amber) 52%, var(--surface-3));background:color-mix(in srgb, var(--amber) 52%, var(--surface-3))}
+.bm-l3{fill:color-mix(in srgb, var(--amber) 76%, var(--surface-3));background:color-mix(in srgb, var(--amber) 76%, var(--surface-3))}
+.bm-l4{fill:var(--amber);background:var(--amber)}
+.bm-lg{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;margin:12px 0 4px;font-size:12px;color:var(--ink-2)}
+.bm-lg span{display:inline-flex;align-items:center;gap:5px}
+.bm-lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bm-lg small{color:var(--ink-3)}
+.bm-list{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.bm-r{display:grid;grid-template-columns:12px minmax(0,1fr) 2.6em 11em;gap:9px;align-items:baseline;font-size:13.5px;color:var(--ink-2)}
+.bm-r b{color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.bm-r small{color:var(--ink-3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-sw{width:12px;height:12px;border-radius:3px;align-self:center}
+.bm-off{font-size:12.5px;color:var(--ink-3);margin:12px 0 0}
+.bm-off b{color:var(--ink-2);font-weight:600}
+.bm-wide{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.bm-wide .bm-list{margin-top:0;max-width:440px}
+html[data-theme=light] .bm .b0{fill:var(--surface-3)}
+html[data-theme=light] .bm-l0{fill:var(--axis);background:var(--axis)}
+@media (max-width:720px){ .bm-wide{grid-template-columns:1fr;gap:4px} .bm-wide .bm-list{margin-top:14px} }
 .mg-r{display:grid;grid-template-columns:76px minmax(0,1fr) 28px;gap:12px;align-items:center;font-size:13.5px;color:var(--ink-2)}
 .mg-r b{text-align:right;color:var(--ink);font-weight:600}
 .tbl.gp td{vertical-align:top}
@@ -3643,6 +3672,7 @@ function pgSemana(){
     <tr><td>Sueño</td>${days.map(d => cell(d, d => { const w = S.well[d]; return `<td class="num">${w && w.sleepMin ? `<b>${fmtMin(w.sleepMin)}</b><small>${w.hrv != null ? 'VFC ' + fk(w.hrv) : ''}</small>` : '<span class="muted">—</span>'}</td>`; })).join('')}</tr>
     <tr><td>Peso</td>${days.map(d => cell(d, d => `<td class="num">${S.body[d] && S.body[d].w ? `<b>${fmt(S.body[d].w, 1)}</b>` : '<span class="muted">—</span>'}</td>`)).join('')}</tr>
     </tbody></table></div></div>`;
+  h += bmWeekCard(R.ws, R.we);
   h += `<div class="grid g-1-1"><div class="card"><h2><span class="h2l">Lo que ha ido bien</span></h2>${pts.ok.length ? `<ul class="rv-l ok">${pts.ok.map(x => `<li>${ic('check','sm')}<span>${x}</span></li>`).join('')}</ul>` : '<div class="muted">Aún no hay datos suficientes.</div>'}</div>
     <div class="card"><h2><span class="h2l">A mejorar</span></h2>${pts.fix.length ? `<ul class="rv-l fix">${pts.fix.map(x => `<li>${ic('alert','sm')}<span>${x}</span></li>`).join('')}</ul>` : '<div class="muted">Nada que corregir: semana redonda.</div>'}</div></div>`;
   h += hitosSection();
@@ -6209,11 +6239,80 @@ function gymCards(d){
   const prog = Hs.length ? `<div class="tbl-wrap" style="max-height:none"><table class="tbl gp"><thead><tr><th>Ejercicio</th><th>Última vez</th><th>Próxima sesión</th></tr></thead><tbody>${Hs.map(H => { const L = H.ss[H.ss.length - 1], N = nextLoad(H);
       return `<tr><td>${esc(H.n)}<div class="muted" style="font-size:12px">${muscleOf(H.n)}</div></td><td>${L.sets}×${L.reps}${L.kg ? ' a ' + fmt(L.kg, 1) + ' kg' : ''}<div class="muted" style="font-size:12px">${shortDate(L.d)}</div></td><td><b class="gp-${N.c}">${N.t}</b><div class="muted" style="font-size:12px">${N.why}</div></td></tr>`; }).join('')}</tbody></table></div>`
     : emptyBox('Registra sesiones de gimnasio con sus ejercicios (series × reps × kg) y te diré qué peso toca la próxima vez.');
-  const from = addD(d, -27), mg = {}; S.workouts.filter(w => w.sport === 'fue' && w.date >= from && w.date <= d).forEach(w => (w.ex || []).forEach(e => { if(e.n) mg[muscleOf(e.n)] = (mg[muscleOf(e.n)] || 0) + (pn(e.sets) || 1); }));
-  const mgs = Object.entries(mg).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...mgs.map(x => x[1]));
   return `<div class="grid g-2-1"><div class="card"><h2><span class="h2l">Próxima sesión · cargas ${info('Progresión doble: si repites el peso con las mismas reps o más, sube el peso; si acabas de subir, consolida con una rep más; si te estancas tres sesiones, cambia el estímulo. Sube 5 kg en ejercicios grandes de pierna, 2,5 kg en barra y 2 kg en mancuernas.')}</span></h2>${prog}</div>
-    <div class="card"><h2><span class="h2l">Series por grupo · 4 semanas</span></h2>${mgs.length ? `<div class="mg">${mgs.map(([n, v]) => `<div class="mg-r"><span>${n}</span><div class="pbar"><i style="width:${v / mx * 100}%;background:${SPORTS.fue.hex}"></i></div><b>${v}</b></div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:12px 0 0">Unas 6–10 series por grupo a la semana bastan para un triatleta.</p>` : emptyBox('Sin ejercicios en las últimas 4 semanas.')}</div></div>
+    ${bmGymCard(d)}</div>
     <div class="card"><h2><span class="h2l">Fuerza · mejores marcas ${info('1RM estimado con la fórmula de Epley: kg × (1 + reps / 30), con tu mejor serie de cada ejercicio.')}</span></h2>${prsTable()}</div>`;
+}
+
+/* ---- mapa del cuerpo: músculos trabajados según las series hechas ---- */
+// Ejercicios que no están en la biblioteca HX: músculo principal y fracción de serie para los secundarios
+const BM_RX = [
+  [/peso muerto(?!.*rumano)|deadlift(?!.*romanian)/, 'gluteo', {isquios:.6, cuadriceps:.4, 'espalda alta':.4}],
+  [/rumano|romanian|femoral|nordico|good morning|leg curl|hamstring/, 'isquios', {gluteo:.5}],
+  [/hip thrust|puente|gluteo|patada de gl|abductor|kickback|glute/, 'gluteo', {isquios:.3}],
+  [/gemelo|pantorr|soleo|calf/, 'gemelo', {}],
+  [/sentadilla|prensa|zancada|bulgara|step|salto|cuadriceps|split|lunge|squat|leg press|leg extension|jump/, 'cuadriceps', {gluteo:.5}],
+  [/press banca|press inclinado|press declinado|pecho|apertura|fondos|flexion|cruce de polea|pec deck|bench|chest|push.?up|dip|fly/, 'pecho', {triceps:.5, hombros:.3}],
+  [/dominada|jalon|pull.?down|pullover|pull.?up|chin.?up|lat /, 'dorsal', {biceps:.5}],
+  [/remo|face pull|pajaro|posterior|encogimiento|trapecio|row|shrug|rear delt/, 'espalda alta', {dorsal:.5, biceps:.4}],
+  [/press militar|hombro|lateral|arnold|frontal|overhead|shoulder|military/, 'hombros', {triceps:.4}],
+  [/triceps|frances|press cerrado|skull|pushdown/, 'triceps', {}],
+  [/curl|biceps|martillo|hammer/, 'biceps', {}],
+  [/plancha|abdominal|crunch|pallof|dead bug|bird|rueda|core|hollow|russian|elevacion de piernas|plank|sit.?up|ab /, 'abdomen', {}]
+];
+const BM_GRP = {Pecho:'pecho', Espalda:'dorsal', Hombro:'hombros', Brazos:'biceps', Piernas:'cuadriceps', Core:'abdomen'};
+function exMuscles(n){
+  if(typeof HX !== 'undefined' && HX[n]) return {m:HX[n].m, s:HX[n].s};
+  const t = norm(n), r = BM_RX.find(([rx]) => rx.test(t)); if(r) return {m:r[1], s:r[2]};
+  const g = BM_GRP[muscleOf(n)]; return g ? {m:g, s:{}} : null;
+}
+// series por músculo entre dos fechas: las directas enteras y las indirectas en fracción (un press de banca también trabaja tríceps)
+function bmSets(from, to){
+  const V = {}, E = {}; HM.forEach(m => { V[m] = 0; E[m] = 0; }); let n = 0;
+  S.workouts.filter(w => w.sport === 'fue' && w.date >= from && w.date <= to).forEach(w => { if((w.ex || []).length) n++; (w.ex || []).forEach(e => { if(!e.n) return; const M = exMuscles(e.n); if(!M) return; const k = pn(e.sets) || 1;
+    V[M.m] += k; E[M.m]++; for(const [m, f] of Object.entries(M.s || {})) if(m in V) V[m] += k * f; }); });
+  return {V, E, n};
+}
+const bmLv = v => v < 1 ? 0 : v < 5 ? 1 : v < 10 ? 2 : v < 15 ? 3 : 4;
+const bmFmt = v => { const r = Math.round(v * 2) / 2; return fmt(r, r % 1 ? 1 : 0); };
+// figura propia: se dibuja la mitad izquierda de cada vista y la derecha es su espejo
+function bodyMap(V, unit){
+  // la etiqueta del tooltip se arma por partes: make_web.py espera una sola etiqueta de título literal en el archivo (la del documento)
+  const TT = 'title', c = m => `m bm-l${bmLv(V[m])}`, tt = m => `<${TT}>${HM_N[m]}: ${bmFmt(V[m])} ${unit}</${TT}>`;
+  const P = (m, d) => `<path class="${c(m)}" d="${d}">${tt(m)}</path>`, E = (m, cx, cy, rx, ry, r = 0) => `<ellipse class="${c(m)}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${cx} ${cy})">${tt(m)}</ellipse>`;
+  const B = d => `<path class="b0" d="${d}"/>`, BE = (cx, cy, rx, ry, r = 0) => `<ellipse class="b0" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${cx} ${cy})"/>`;
+  const torso = B('M80 48 L73 49 Q58 53 50 59 Q43 65 45 80 L53 100 Q55 128 57 150 L59 171 L80 177 Z'), limbs = BE(36, 144, 6.5, 19, 12) + BE(31, 170, 5.5, 7, 12) + BE(69, 252, 7.5, 7) + BE(67, 282, 7.5, 23, 2) + BE(67, 311, 8, 4.5);
+  const front = torso + limbs + E('hombros', 47, 74, 10, 14, 18) + P('pecho', 'M79 63 L60 64 Q51 72 53 86 Q57 98 70 99 Q76 98 79 95 Z') + E('biceps', 42, 108, 7.5, 16, 10)
+    + P('abdomen', 'M79 102 L67 103 Q64 105 64 111 L64 146 Q70 154 79 157 Z') + P('abdomen', 'M58 101 Q62 105 62 112 L62 146 Q59 148 57 144 Q56 122 55 104 Z') + '<path class="bm-ln" d="M65 117 H79 M65 131 H79"/>'
+    + P('cuadriceps', 'M60 174 Q55 197 58 222 Q61 238 68 244 Q76 244 78 236 Q80 206 79 180 Z') + P('gemelo', 'M61 261 Q57 277 60 295 Q63 303 67 302 Q71 296 71 281 Q72 267 70 260 Z');
+  const back = torso + limbs + P('espalda alta', 'M80 45 L73 49 Q62 55 52 61 Q60 70 66 82 Q72 94 80 104 Z') + E('hombros', 47, 74, 10, 14, 18) + P('dorsal', 'M54 71 Q50 92 56 114 Q62 128 72 126 Q78 120 79 108 Q70 96 64 85 Q60 77 54 71 Z')
+    + E('triceps', 42, 108, 7.5, 16, 10) + P('gluteo', 'M79 149 Q66 147 60 155 Q56 167 60 177 Q68 185 79 179 Z') + P('isquios', 'M60 183 Q56 205 59 229 Q62 242 69 246 Q77 244 78 232 Q80 206 79 185 Q70 189 60 183 Z')
+    + P('gemelo', 'M61 258 Q56 276 61 292 Q66 300 71 296 Q75 282 74 266 Q72 256 61 258 Z');
+  const head = '<ellipse class="b0" cx="80" cy="23" rx="14" ry="17"/><path class="b0" d="M73 36 h14 v14 h-14 z"/>', both = h => `${h}<g transform="translate(160 0) scale(-1 1)">${h}</g>`;
+  const fig = (h, n) => `<figure><svg viewBox="0 0 160 322" role="img" aria-label="Músculos trabajados, vista de ${n.toLowerCase()}">${head}${both(h)}</svg><figcaption>${n}</figcaption></figure>`;
+  return `<div class="bm">${fig(front, 'Frente')}${fig(back, 'Espalda')}</div>`;
+}
+const BM_INFO = 'Cada músculo se colorea según las series que le dedicaste: las directas cuentan enteras y las indirectas en parte (un press de banca también trabaja tríceps y hombro). Entre 10 y 20 series por semana es el rango que más hace crecer un músculo; con 5–9 se mantiene y progresa algo.';
+function bmLegend(wk){ return `<div class="bm-lg">${[[1, '1–4'], [2, '5–9'], [3, '10–14'], [4, '15+']].map(([l, t]) => `<span><i class="bm-l${l}"></i>${t}</span>`).join('')}<small>series ${wk ? 'por semana' : ''}</small></div>`; }
+function bmList(V, E, wk){
+  const L = HM.map(m => ({m, v:V[m], e:E[m]})).filter(x => x.v >= 1).sort((a, b) => b.v - a.v), off = HM.filter(m => V[m] < 1);
+  return `<div class="bm-list">${L.map(x => `<div class="bm-r"><i class="bm-sw bm-l${bmLv(x.v)}"></i><span>${HM_N[x.m]}</span><b>${bmFmt(x.v)}</b><small>${wk ? 'series/sem' : `series${x.e ? ' · ' + x.e + (x.e === 1 ? ' ejercicio' : ' ejercicios') : ''}`}</small></div>`).join('')}</div>
+    ${off.length && L.length ? `<p class="bm-off"><b>Sin trabajar:</b> ${off.map(m => HM_N[m]).join(', ')}</p>` : ''}`;
+}
+function bmBody(from, to, weeks, empty){
+  const R = bmSets(from, to), V = {}; HM.forEach(m => V[m] = R.V[m] / weeks);
+  if(!R.n) return {html: emptyBox(empty), n:0};
+  return {n:R.n, map: bodyMap(V, weeks > 1 ? 'series por semana de media' : 'series') + bmLegend(weeks > 1), list: bmList(V, R.E, weeks > 1)};
+}
+function bmGymCard(d){
+  const p = UI.bmP || 'w', ws = weekStart(d), B = p === 'w' ? bmBody(ws, d, 1, 'Esta semana aún no has hecho gimnasio. Mira «4 semanas» para ver tu reparto reciente.') : bmBody(addD(d, -27), d, 4, 'Sin ejercicios en las últimas 4 semanas.');
+  return `<div class="card"><h2><span class="h2l">Músculos trabajados ${info(BM_INFO)}</span><span class="h2r"><span class="seg sm">${[['w', 'Esta semana'], ['4', '4 semanas']].map(([k, n]) => `<button class="${p === k ? 'on' : ''}" data-act="bm-p" data-v="${k}">${n}</button>`).join('')}</span></span></h2>
+    ${B.n ? B.map + B.list : B.html}</div>`;
+}
+function bmWeekCard(ws, we){
+  const B = bmBody(ws, we, 1, '');
+  if(!B.n) return '';
+  return `<div class="card sec"><h2><span class="h2l">Gimnasio · músculos trabajados ${info(BM_INFO)}</span><span class="h2r muted">${B.n} ${B.n === 1 ? 'sesión' : 'sesiones'}</span></h2><div class="bm-wide"><div>${B.map}</div><div>${B.list}</div></div></div>`;
 }
 
 /* ---- marcas por deporte ---- */
@@ -7466,6 +7565,7 @@ const ACT = {
   'cal-day': el => openCalDay(el.dataset.d),
   'wo-new-on': el => { closeModal(true); openWorkout(null, el.dataset.d); },
   'gym-goal': el => { S.profile.gymGoal = el.dataset.v; save(); render(); },
+  'bm-p': el => { UI.bmP = el.dataset.v; render(); },
   'hy-setup': () => hySetup(),
   'hy-o': el => { if(!HYS) return; const k = el.dataset.k, v = el.dataset.v; HYS[k] = /^(days|len)$/.test(k) ? +v : v; if(k === 'split' && HSPL[v]) HYS.days = HSPL[v].d; hySetupRefresh(); },
   'hy-pri': el => { if(!HYS) return; const v = el.dataset.v, i = HYS.pri.indexOf(v); if(i >= 0) HYS.pri.splice(i, 1); else HYS.pri.push(v); hySetupRefresh(); },
