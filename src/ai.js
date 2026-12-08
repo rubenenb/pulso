@@ -194,6 +194,18 @@ async function aiCall(o){
   if(j.stop_reason === 'max_tokens' && !allowCut) throw new Error('La respuesta de la IA se ha cortado por larga. Prueba a pedir algo más acotado.');
   return j;
 }
+// Sin herramienta forzada, el modelo a veces manda una lista o un objeto como texto JSON, un número como texto
+// o una lista de un solo elemento sin corchetes: se corrige según el esquema de la herramienta antes de usarlo.
+function aiFix(v, sc){
+  if(!sc) return v; const t = sc.type;
+  if(typeof v === 'string' && (t === 'array' || t === 'object')){ const x = v.trim(); try{ v = JSON.parse(x); }catch(e){ const m = x.match(t === 'array' ? /\[[\s\S]*\]/ : /\{[\s\S]*\}/); if(m) try{ v = JSON.parse(m[0]); }catch(e2){} } }
+  if(t === 'array'){ if(v == null || v === '') return []; if(!Array.isArray(v)) v = v && typeof v === 'object' && Object.keys(v).length && Object.keys(v).every(k => /^\d+$/.test(k)) ? Object.values(v) : [v]; return v.map(x => aiFix(x, sc.items)); }
+  if(t === 'object'){ if(!v || typeof v !== 'object' || Array.isArray(v)) return v; const o = {...v}, ap = sc.additionalProperties && typeof sc.additionalProperties === 'object' ? sc.additionalProperties : null;
+    for(const k of Object.keys(o)){ const s2 = (sc.properties || {})[k] || ap; if(s2) o[k] = aiFix(o[k], s2); } return o; }
+  if((t === 'integer' || t === 'number') && typeof v === 'string'){ const n = parseFloat(v.replace(',', '.')); return isNaN(n) ? v : t === 'integer' ? Math.round(n) : n; }
+  if(t === 'boolean' && typeof v === 'string') return /^(true|s[ií]|1)$/i.test(v.trim());
+  return v;
+}
 const AI_EFF = {gym:'medium', gymReview:'medium', nutri:'medium', menu:'medium', live:'low', log:'low', day:'low'};
 async function aiRun(skill, ctx, ask, tool, opt = {}){
   const system = [SK.base, SK[skill].replace('{EXS}', Object.keys(HX).join(', ')), 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].join('\n\n');
@@ -204,7 +216,7 @@ async function aiRun(skill, ctx, ask, tool, opt = {}){
   let j = await call(), tu = useOf(j);
   if(!tu){ if((j.content || []).length) msgs.push({role:'assistant', content:j.content}, {role:'user', content:`Ahora entrégalo llamando a la herramienta «${name}».`}); j = await call(); tu = useOf(j); }
   if(!tu) throw new Error('La IA no ha devuelto una propuesta. Prueba otra vez.');
-  return tu.input;
+  return aiFix(tu.input, T.input_schema);
 }
 
 /* ---------- interfaz común ---------- */
@@ -452,7 +464,7 @@ function aiToolCard(b){
   return `<div class="ai-tool"><div>${AI_SPARK}<b>${AI_TOOL_N[b.name] || b.name}</b><span class="muted">propuesta lista</span></div><button class="btn sm pri" data-act="ai-c-tool" data-id="${b.id}">Ver y aplicar</button></div>`;
 }
 function aiToolOpen(id){
-  const b = AI_TU.get(id); if(!b) return; const r = b.input, back = '<button class="btn" data-act="ai-chat">Volver al chat</button>';
+  const b = AI_TU.get(id); if(!b) return; const r = aiFix(b.input, (TOOLS[b.name] || {}).input_schema), back = '<button class="btn" data-act="ai-chat">Volver al chat</button>';
   const done = () => AI_DONE.add(id);
   if(b.name === 'programa_gimnasio'){ const H = hyH() || hyDef(); AIW = {prog:r, tp: r.ajustar_trainingpeaks ?? H.tp, days:(r.sesiones || []).length, len:H.len || 60, focus: r.foco || H.focus, onApply:done}; aiModal('Programa de gimnasio', aiGymPreview(r), back + `<button class="btn pri" data-act="ai-g-apply">${ic('check', 'sm')} Aplicar programa</button>`); }
   else if(b.name === 'revision_gimnasio'){ AIW = {rev:r, onApply:done}; aiModal('Revisión del gimnasio', `<div class="ai-res"><p>${mdLite(r.resumen)}</p><ul class="ai-ch">${(r.decisiones || []).map(x => `<li><b>${esc(x.ejercicio)}</b> · ${esc(x.decision)}${x.kg != null ? ' · ' + fmt(x.kg, 1) + ' kg' : ''}<small>${esc(x.motivo || '')}</small></li>`).join('')}</ul></div>`, back + `<button class="btn pri" data-act="ai-r-apply">${ic('check', 'sm')} Poner estas cargas</button>`); }

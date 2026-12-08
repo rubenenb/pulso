@@ -29,7 +29,13 @@ def api(route):
     req = route.request; body = json.loads(req.post_data or '{}'); REQS.append({'h': req.headers, 'b': body})
     if (body.get('tool_choice') or {}).get('type') in ('tool', 'any'): errs.append('tool_choice forzado (los modelos 5.5 lo rechazan)')
     ts = body.get('tools') or []; tc = ts[0]['name'] if len(ts) == 1 else None
-    if tc: content = [{'type': 'tool_use', 'id': 'tu_' + tc, 'name': tc, 'input': CANNED[tc]}]
+    if tc:
+        inp = dict(CANNED[tc])
+        # como hace el modelo real sin herramienta forzada: listas anidadas como texto JSON y números como texto
+        for k in ('sesiones', 'dias', 'decisiones', 'items'):
+            if k in inp: inp[k] = json.dumps(inp[k], ensure_ascii=False)
+        if 'kcal_cambio' in inp: inp['kcal_cambio'] = str(inp['kcal_cambio'])
+        content = [{'type': 'thinking', 'thinking': '', 'signature': 'x'}, {'type': 'tool_use', 'id': 'tu_' + tc, 'name': tc, 'input': inp}]
     elif body.get('tools'):
         msgs = body['messages']
         if len(msgs) == 1: content = [{'type': 'text', 'text': 'Vas algo lento. **Te propongo bajar 150 kcal**:'}, {'type': 'tool_use', 'id': 'tu_chat1', 'name': 'ajuste_nutricional', 'input': CANNED['ajuste_nutricional']}]
