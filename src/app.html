@@ -1801,9 +1801,10 @@ function targets(d, forceType, live){
   }
   else if(P.mode === 'manual'){ kcal = (+P.manual.kcal||0) + adj + trainK; p = +P.manual.p||0; fat = +P.manual.fat||0; }
   else { wkAdj = adapt ? weekAdjMean(d) : 0; kcal = (A ? A.est : tdee) + rateBand().mid*7700/7 - wkAdj + adj + trainK; p = P.protKg * w; fat = P.fatKg * w; }
+  const kAdj = P.mode !== 'manual' ? clamp(+P.kcalAdj || 0, -500, 500) : 0; kcal += kAdj;
   kcal = Math.max(perio ? (perio.trK > 0 ? bmr : bmr - 300) : adapt ? bmr : 1200, kcal);
   const c = Math.max(0, (kcal - p*4 - fat*9) / 4);
-  return {kcal, p, c, fat, fib:P.fiber, water:P.water, bmr, tdee, w, type:dt.t, auto:dt.auto, adj: perio ? perio.man : adj, trainK: perio ? 0 : trainK, A, wkAdj, mode:P.mode, perio};
+  return {kAdj, kcal, p, c, fat, fib:P.fiber, water:P.water, bmr, tdee, w, type:dt.t, auto:dt.auto, adj: perio ? perio.man : adj, trainK: perio ? 0 : trainK, A, wkAdj, mode:P.mode, perio};
 }
 function pmc(endDate, days){
   const loads = {}; for(const w of S.workouts) loads[w.date] = (loads[w.date]||0) + wTSS(w);
@@ -2361,9 +2362,10 @@ const TSB_INFO = 'Forma (TSB) = fitness (CTL, carga media de 42 días) − fatig
 const PMC_LEG = () => legend([{n:'Fitness (CTL)',c:'#338ced',t:'ln'},{n:'Fatiga (ATL)',c:'#e76624',t:'ln'},{n:'Forma (TSB)',c:'#00a888',t:'ln'}]);
 const weightLegend = () => legend([{n:'Pesada',c:COL.ink3,t:'dt'},{n:'Tendencia',c:COL.ink,t:'ln'},{n:'Plan ' + rateTxt().replace('perder ','−').replace('ganar ','+'),c:COL.ink2,t:'band'},{n:'Objetivo',c:COL.ink3,t:'ln'}]);
 function kcalInfo(T){
+  const KA = T.kAdj ? `<br>· Ajuste de tu revisión semanal: <b>${sgn(T.kAdj, 0)} kcal</b>${S.profile.kcalAdjWhy ? ' (' + esc(S.profile.kcalAdjWhy) + ')' : ''}` : '';
   if(T.perio){ const X = T.perio;
-    return `Objetivo del día: <b>${fk(T.kcal)} kcal</b> · P ${fk(T.p)} · HC ${fk(T.c)} · G ${fk(T.fat)} g.<br><br>Se ajusta a tu entreno de cada día:<br>· Tu objetivo medio (${X.src === 'real' ? 'gasto real' : 'fórmula'} y ${rateTxt()}): <b>${fk(X.avg)}</b> kcal<br>· Hoy entrenas ${X.delta >= 0 ? 'más' : 'menos'} que en un día normal tuyo (${fk(X.trK)} frente a ${fk(X.ref)} kcal de entreno): <b>${X.delta >= 0 ? '+' : '−'}${fk(Math.abs(X.delta))}</b> kcal${X.und ? `<br>· Un poco por debajo: <b>−${fk(X.und)}</b> kcal${T.type === 'duro' ? ' (la mitad, por ser día duro)' : ''}` : ''}${X.man ? `<br>· Día ${DAYTYPES[T.type].toLowerCase()} elegido a mano: ${X.man > 0 ? '+' : '−'}${fk(Math.abs(X.man))} kcal` : ''}<br><br>Las kcal extra de los días de entreno van sobre todo a hidratos; la proteína se mantiene. Los días con entreno nunca bajan de tu metabolismo basal (${fk(T.bmr)} kcal); los de descanso, como mucho 300 kcal por debajo.`; }
-  return `Objetivo del día: <b>${fk(T.kcal)} kcal</b> · P ${fk(T.p)} · HC ${fk(T.c)} · G ${fk(T.fat)} g.<br>Día <b>${DAYTYPES[T.type].toLowerCase()}</b>${T.auto ? ' (automático según tus sesiones)' : ''}${T.adj ? ': ' + (T.adj > 0 ? '+' : '−') + fk(Math.abs(T.adj)) + ' kcal sobre un día normal' : ''}.${T.trainK ? ' Incluye ' + fk(T.trainK) + ' kcal de entreno.' : ''}<br>${T.mode === 'adapt' ? (T.A ? `Sale de tu gasto real estimado (<b>${fk(T.A.est)} kcal/día</b>, fiabilidad ${confTxt(T.A.conf)}) y del ritmo que has elegido (${rateTxt()}).${T.wkAdj ? ' Los días duros y de descanso se compensan para que la media de la semana cumpla el ritmo.' : ''} Nunca baja de tu metabolismo basal (${fk(T.bmr)} kcal).` : 'Modo gasto real: aún faltan datos, así que de momento se usa la fórmula.') : T.mode === 'manual' ? 'Modo manual: tus cifras mandan.' : `Sale de tu metabolismo, tu actividad y el ritmo que has elegido (${rateTxt()}).`}`;
+    return KA.replace('<br>', '') + (KA ? '<br><br>' : '') + `Objetivo del día: <b>${fk(T.kcal)} kcal</b> · P ${fk(T.p)} · HC ${fk(T.c)} · G ${fk(T.fat)} g.<br><br>Se ajusta a tu entreno de cada día:<br>· Tu objetivo medio (${X.src === 'real' ? 'gasto real' : 'fórmula'} y ${rateTxt()}): <b>${fk(X.avg)}</b> kcal<br>· Hoy entrenas ${X.delta >= 0 ? 'más' : 'menos'} que en un día normal tuyo (${fk(X.trK)} frente a ${fk(X.ref)} kcal de entreno): <b>${X.delta >= 0 ? '+' : '−'}${fk(Math.abs(X.delta))}</b> kcal${X.und ? `<br>· Un poco por debajo: <b>−${fk(X.und)}</b> kcal${T.type === 'duro' ? ' (la mitad, por ser día duro)' : ''}` : ''}${X.man ? `<br>· Día ${DAYTYPES[T.type].toLowerCase()} elegido a mano: ${X.man > 0 ? '+' : '−'}${fk(Math.abs(X.man))} kcal` : ''}<br><br>Las kcal extra de los días de entreno van sobre todo a hidratos; la proteína se mantiene. Los días con entreno nunca bajan de tu metabolismo basal (${fk(T.bmr)} kcal); los de descanso, como mucho 300 kcal por debajo.`; }
+  return KA.replace('<br>', '') + (KA ? '<br><br>' : '') + `Objetivo del día: <b>${fk(T.kcal)} kcal</b> · P ${fk(T.p)} · HC ${fk(T.c)} · G ${fk(T.fat)} g.<br>Día <b>${DAYTYPES[T.type].toLowerCase()}</b>${T.auto ? ' (automático según tus sesiones)' : ''}${T.adj ? ': ' + (T.adj > 0 ? '+' : '−') + fk(Math.abs(T.adj)) + ' kcal sobre un día normal' : ''}.${T.trainK ? ' Incluye ' + fk(T.trainK) + ' kcal de entreno.' : ''}<br>${T.mode === 'adapt' ? (T.A ? `Sale de tu gasto real estimado (<b>${fk(T.A.est)} kcal/día</b>, fiabilidad ${confTxt(T.A.conf)}) y del ritmo que has elegido (${rateTxt()}).${T.wkAdj ? ' Los días duros y de descanso se compensan para que la media de la semana cumpla el ritmo.' : ''} Nunca baja de tu metabolismo basal (${fk(T.bmr)} kcal).` : 'Modo gasto real: aún faltan datos, así que de momento se usa la fórmula.') : T.mode === 'manual' ? 'Modo manual: tus cifras mandan.' : `Sale de tu metabolismo, tu actividad y el ritmo que has elegido (${rateTxt()}).`}`;
 }
 function readyInfo(rd, lv){
   return `<b>${lv.t}.</b> ${lv.rec}<br><br>${rd.parts.map(p => `${p.n}: ${p.v} <span class="muted">(${sgn(p.d,0)} pts)</span>`).join('<br>')}<br><br>Fuente: ${rd.src}${rd.src.startsWith('Garmin') ? ' · cálculo propio de Pulso: ' + rd.own + '/100' : ''}.`;
@@ -2524,7 +2526,7 @@ function pgDieta(){
   const d = CUR, day = S.days[d] || {}, items = dayItems(d), T = targets(d), tot = sumItems(items), dt = dayType(d);
   const rem = T.kcal - tot.kcal, water = day.water || 0, pct = T.kcal ? tot.kcal/T.kcal*100 : 0;
   let n7 = 0, k7 = 0; for(let i = 1; i <= 7; i++){ const its = dayItems(addD(d, -i)); if(its.length){ n7++; k7 += sumItems(its).kcal; } }
-  let h = pageHead('Dieta', longDate(d), dietTabs() + datenav()) + (S.demo ? banners() : '');
+  let h = pageHead('Dieta', longDate(d), dietTabs() + aiSlot('diet-head', d) + datenav()) + (S.demo ? banners() : '');
   h += `<section class="lead">
     <div class="lead-l">
       <div class="lead-k">${rem >= 0 ? 'Te quedan' : 'Por encima del objetivo'} ${info(kcalInfo(T) + (n7 ? `<br><br>Media de los últimos 7 días con registro: <b>${fk(k7/n7)} kcal</b> (${n7} días).` : ''))}</div>
@@ -2807,7 +2809,8 @@ function pgCuerpo(){
   }
   if(last && tw && rate && Math.abs(last.tr - tw) > 0.2 && Math.sign(tw - last.tr) === Math.sign(rate)){ const wks = Math.abs((tw - last.tr) / rate); eta = wks < 156 ? 'a tu ritmo real, hacia el ' + pISO(addD(last.d, Math.round(wks*7))).toLocaleDateString('es-ES',{day:'numeric', month:'short', year:'numeric'}) : ''; }
   const fd = todayISO(), ex = S.body[fd] || {};
-  let h = pageHead('Cuerpo', 'Peso y medidas', '');
+  let h = pageHead('Cuerpo', 'Peso y medidas', aiSlot('body-head'));
+  h += aiSlot('body-note');
   h += `<section class="lead">
     <div class="lead-l">
       <div class="lead-k">Peso · tendencia ${info('La tendencia es una media móvil exponencial de tus pesadas: filtra el agua y el glucógeno del día a día y muestra hacia dónde vas de verdad. El ritmo semanal se calcula con las últimas 4 semanas.')}</div>
@@ -3051,7 +3054,7 @@ const RATES = [-1.2,-1.1,-1,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.25,-0.2,-0.1,0
 function pgAjustes(){
   const P = S.profile;
   const fld = (k, lab, attrs='', val=P[k], tip='') => `<div class="fld"><label>${lab}${tip ? ' ' + info(tip) : ''}</label><input class="inp" ${attrs} value="${esc(val ?? '')}" data-ch="prof" data-k="${k}"></div>`;
-  let h = pageHead('Ajustes', 'Perfil, objetivos y datos', `<button class="btn" data-act="guide">${ic('book','sm')} Guía rápida</button>`) + lookCard();
+  let h = pageHead('Ajustes', 'Perfil, objetivos y datos', `<button class="btn" data-act="guide">${ic('book','sm')} Guía rápida</button>`) + aiSlot('settings') + lookCard();
   h += `<div class="grid g-1-1"><div class="card"><h2><span class="h2l">Perfil</span></h2><div class="fgrid">
       <div class="fld"><label>Sexo</label><select class="inp" data-ch="prof" data-k="sex"><option value="H" ${P.sex==='H'?'selected':''}>Hombre</option><option value="M" ${P.sex==='M'?'selected':''}>Mujer</option></select></div>
       ${fld('age','Edad','type="number" min="10" max="99"')}${fld('height','Altura (cm)','type="number" min="100" max="250"')}
@@ -3745,7 +3748,7 @@ function pgMenu(){
   if(!UI.mnDay || UI.mnDay < ws || UI.mnDay > days[6]) UI.mnDay = days.includes(t) ? t : ws;
   const d = UI.mnDay, sol = solveDay(d), T = sol.T, checks = menuChecks(sol), dt = dayType(d), has = days.some(x => mnItems(x).length);
   const nav = `<span class="sess-a"><button class="icon-btn" data-act="mn-wk" data-v="-1" aria-label="Semana anterior">${ic('left')}</button>${UI.mnOff ? '<button class="btn sm" data-act="mn-wk" data-v="0">Esta semana</button>' : ''}<button class="icon-btn" data-act="mn-wk" data-v="1" aria-label="Semana siguiente">${ic('right')}</button></span>`;
-  let h = pageHead('Dieta', 'Menú del ' + shortDate(ws) + ' al ' + shortDate(days[6]), dietTabs() + nav + `<button class="btn ghost" data-act="import" title="Importar un menú (.json)">${ic('up','sm')} Importar</button><button class="btn ghost" data-act="mn-export" title="Exportar la semana para que Claude te prepare el menú">${ic('down','sm')} Exportar</button><button class="btn pri" data-act="mn-shop" ${has ? '' : 'disabled'}>${ic('cart','sm')} Lista de la compra</button>`);
+  let h = pageHead('Dieta', 'Menú del ' + shortDate(ws) + ' al ' + shortDate(days[6]), dietTabs() + nav + `<button class="btn ghost" data-act="import" title="Importar un menú (.json)">${ic('up','sm')} Importar</button><button class="btn ghost" data-act="mn-export" title="Exportar la semana para que Claude te prepare el menú">${ic('down','sm')} Exportar</button>${aiSlot('menu-head', ws)}<button class="btn pri" data-act="mn-shop" ${has ? '' : 'disabled'}>${ic('cart','sm')} Lista de la compra</button>`);
   h += `<div class="mn-days">${days.map((x, i) => { const s = solveDay(x), n = s.rows.length, ck = n ? menuChecks(s) : [], st = !n ? '' : ck.some(c => c.c === 'bad') ? 'red' : ck.length ? 'yellow' : 'green';
     return `<button class="mn-day ${x === d ? 'on' : ''}" data-act="mn-day" data-d="${x}"><span>${x === t ? 'hoy' : WD[i]}<b>${pISO(x).getDate()}</b></span><small>${n ? fk(s.tot.kcal) + ' / ' + fk(s.T.kcal) : 'máx. ' + fk(s.T.kcal)}</small><em>${DAYTYPES[s.T.type]}</em>${st ? `<i class="cp ${st}" title="${st === 'green' ? 'Cuadra' : st === 'red' ? 'Se pasa del máximo' : 'Revisa los avisos'}"></i>` : ''}</button>`; }).join('')}</div>`;
   const have = sol.rows.map(r => r.it.f), prev = addD(d, -1), wk = addD(d, -7);
@@ -6714,7 +6717,7 @@ function liveHTML(){
 }
 function openLive(){
   if(!LIVE) LIVE = liveGet(); if(!LIVE) return;
-  openModal(liveHTML(), {title: esc(LIVE.title), cls:'lg live', foot:`<button class="btn" data-act="live-discard">Descartar</button><span style="flex:1"></span><button class="btn" data-act="close-modal">Seguir luego</button><button class="btn pri" data-act="live-finish">${ic('check', 'sm')} Terminar y guardar</button>`,
+  openModal(liveHTML(), {title: esc(LIVE.title), cls:'lg live', foot:`<button class="btn" data-act="live-discard">Descartar</button>${aiSlot('live')}<span style="flex:1"></span><button class="btn" data-act="close-modal">Seguir luego</button><button class="btn pri" data-act="live-finish">${ic('check', 'sm')} Terminar y guardar</button>`,
     cleanup: () => { clearInterval(LIVE_T); LIVE_T = null; }});
   clearInterval(LIVE_T); LIVE_T = setInterval(liveTick, 500); liveTick();
 }
@@ -6927,8 +6930,11 @@ const HSPL = {
   bro5:{n:'Weider (un grupo al día)', d:5, ss:['BP', 'BE', 'LG', 'BH', 'BB'], w:'Un grupo muscular por día: frecuencia 1 y sesiones largas de un solo músculo. Para un natural, rinde menos que repartir.'}
 };
 const HB_PH = ['Acumulación', 'Acumulación', 'Intensificación', 'Intensificación', 'Descarga'], HB_RIR = [3, 2, 2, 1, 4], HB_RIRI = [2, 1, 1, 0, 4];
-const hyDef = () => ({split:'ulu', days:3, len:60, lvl:'int', eq:'g', pri:['pecho', 'espalda', 'hombros'], tp:true, start:weekStart(todayISO())});
+const hyDef = () => ({split:'ulu', days:3, len:60, lvl:'int', eq:'g', pri:['pecho', 'espalda', 'hombros'], tp:true, focus:'tri', start:weekStart(todayISO())});
+// En pretemporada (foco gimnasio) la pierna vuelve a rangos de hipertrofia normales
+const HVOL_GYM = {cuadriceps:[8, 16], isquios:[6, 12], gluteo:[4, 10], gemelo:[4, 8]};
 const hyH = () => S.profile.hyp || null;
+const aiSlot = (k, ...a) => typeof AI !== 'undefined' && AI.slot ? AI.slot(k, ...a) : '';
 
 /* ---- la semana de entreno (TrainingPeaks + hecho) ---- */
 const LONG_RX = /larga|long|tirada|fondo/i;
@@ -6954,7 +6960,7 @@ function hyTargets(H, W){
   const rate = (() => { try{ const ws = wsCached(), wr = weeklyRate(ws), last = ws[ws.length - 1]; return wr != null && last ? wr / last.tr * 100 : null; }catch(e){ return null; } })();
   const deficit = rate != null && rate < -0.45;
   for(const m of HM){
-    const [lo, hi] = HVOL[m]; let f = pri.has(m) ? 0.9 : 0.35; if(deficit) f *= 0.8;
+    const [lo, hi] = H.focus === 'gym' && HVOL_GYM[m] ? HVOL_GYM[m] : HVOL[m]; let f = pri.has(m) ? 0.9 : 0.35; if(deficit) f *= 0.8;
     let v = (lo + (hi - lo) * f) * lv;
     if(H.tp && W && W.hasPlan){
       if(HLEG.includes(m)) v *= W.lvl === 'alta' ? 0.75 : W.lvl === 'descarga' ? 1.15 : 1;
@@ -7017,7 +7023,7 @@ function hyVolume(B){
 /* ---- qué split te recomiendo ---- */
 function hySplits(H, W){
   const pri = new Set((H.pri || []).flatMap(k => HPRI[k] || [])), upPri = [...pri].some(m => !HLEG.includes(m)), legPri = [...pri].some(m => HLEG.includes(m));
-  const load = H.tp && W && W.hasPlan ? (W.tot > 650 || W.lvl === 'alta' ? 'alta' : W.lvl === 'descarga' ? 'baja' : 'media') : 'media';
+  const load = H.focus === 'gym' ? 'baja' : H.tp && W && W.hasPlan ? (W.tot > 650 || W.lvl === 'alta' ? 'alta' : W.lvl === 'descarga' ? 'baja' : 'media') : 'media';
   return Object.entries(HSPL).map(([k, sp]) => {
     const tpl = sp.ss.map(x => HT[x]), freq = {}; tpl.forEach(t => new Set(t.s.map(sl => HS[sl].m)).forEach(m => freq[m] = (freq[m] || 0) + 1));
     const up = ['pecho', 'dorsal', 'espalda alta', 'hombros', 'biceps', 'triceps'], fUp = avgOf(up.map(m => freq[m] || 0)), legS = tpl.filter(t => t.s.filter(sl => ['quad', 'bis', 'uni', 'quad_m'].includes(sl)).length >= 2).length;
@@ -7028,7 +7034,7 @@ function hySplits(H, W){
     if(legS === 1) pros.push('un solo día de pierna fuerte: respeta tus sesiones clave'); else if(legS >= 2) (load === 'baja' ? pros : cons).push(`${legS} días de pierna fuerte${load === 'baja' ? '' : ' con tu carga de bici y carrera'}`);
     if(upPri) sc += up.reduce((a, m) => a + (freq[m] || 0), 0) / tpl.length * 2;
     if(legPri && legS >= 2) sc += 10;
-    if(sp.d >= 5){ sc -= load === 'alta' ? 25 : 12; cons.push(`${sp.d} días de pesas sumados a tu triatlón`); }
+    if(sp.d >= 5){ sc -= load === 'alta' ? 25 : H.focus === 'gym' ? 4 : 12; if(H.focus !== 'gym') cons.push(`${sp.d} días de pesas sumados a tu triatlón`); }
     if(k === 'bro5'){ sc -= 12; } if(k === 'ppl6') sc -= 10;
     const slots = avgOf(tpl.map(t => t.s.length)); if(slots * 3.2 > (H.len || 60) + 10) cons.push('sesiones largas para tu tiempo: recortaré series');
     return {k, sp, sc, pros, cons, legS, fUp};
@@ -7039,7 +7045,7 @@ function hySplits(H, W){
 const HY_DEF_DAYS = {2:[0, 3], 3:[0, 3, 4], 4:[0, 1, 3, 4], 5:[0, 1, 2, 4, 5], 6:[0, 1, 2, 3, 4, 5]};
 function hyAssign(B, H, W){
   const N = B.sessions.length, idx = [...Array(7).keys()];
-  if(!(H.tp && W && W.hasPlan)){ const dd = HY_DEF_DAYS[N] || idx.slice(0, N); return {map: B.sessions.map((s, i) => dd[i] ?? i), auto:false}; }
+  if(!(H.tp && W && W.hasPlan)){ const fx = H.split === 'custom' && H.custom && Array.isArray(H.custom.days) && H.custom.days.length === N && H.custom.days.every(x => x >= 0 && x < 7) ? H.custom.days : null; const dd = fx || HY_DEF_DAYS[N] || idx.slice(0, N); return {map: B.sessions.map((s, i) => dd[i] ?? i), auto:false}; }
   const D = W.days, musc = s => new Set(s.ex.filter(e => e.sets >= 2 && e.m !== 'abdomen').map(e => e.m));
   const M = B.sessions.map(musc);
   const costDay = (s, i) => { const d = D[i], nx = D[i + 1], pv = D[i - 1]; let c = 0;
@@ -7087,12 +7093,13 @@ function hyWhy(s, d, nx, W){
 let HY_WS = null;
 function hyCard(d){
   const H = hyH(), ws = HY_WS || weekStart(d), t = todayISO();
-  if(!H) return `<div class="card sec hy-intro"><div class="hy-in"><div><div class="lead-k">${ic('dumbbell', 'sm')} Entrenador de hipertrofia</div><h3>Gana músculo sin robarle a tu triatlón</h3><p>Elige entre 11 splits (full body, torso/pierna, PPL, Arnold, Weider…) y te recomiendo el que mejor encaja con tu semana. Series, repeticiones, RIR y descansos se ajustan a cada músculo, y con tu plan de TrainingPeaks coloco cada sesión en el día que menos interfiere y bajo la pierna en las semanas cargadas.</p></div><button class="btn pri" data-act="hy-setup">${ic('target', 'sm')} Diseñar mi programa</button></div></div>`;
+  if(!H) return `<div class="card sec hy-intro"><div class="hy-in"><div><div class="lead-k">${ic('dumbbell', 'sm')} Entrenador de hipertrofia</div><h3>Gana músculo sin robarle a tu triatlón</h3><p>Elige entre 11 splits (full body, torso/pierna, PPL, Arnold, Weider…) y te recomiendo el que mejor encaja con tu semana. Series, repeticiones, RIR y descansos se ajustan a cada músculo, y con tu plan de TrainingPeaks coloco cada sesión en el día que menos interfiere y bajo la pierna en las semanas cargadas.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${aiSlot('gym-intro')}<button class="btn pri" data-act="hy-setup">${ic('target', 'sm')} Diseñar mi programa</button></div></div></div>`;
   const W = hyWeek(ws), B = hyBuild(H, ws, W), A = hyAssign(B, H, W); hyLite(B, H.tp ? W : null, A);
   const V = hyVolume(B), SP = H.split === 'custom' ? {n:(H.custom && H.custom.name) || 'Rutina importada'} : HSPL[H.split];
   const dn = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-  let h = `<div class="card sec hy"><div class="hy-hd"><div><div class="lead-k">${ic('dumbbell', 'sm')} Entrenador de hipertrofia</div><h3>${esc(SP.n)}</h3><div class="hy-sub">Semana <b>${B.wk + 1} de 5</b> · ${HB_PH[B.wk]}${B.deload ? ' · la mitad de series y cargas un 10 % más bajas' : ` · deja <b>${HB_RIR[B.wk]}</b> repeticiones en la recámara en los básicos`}</div></div>
-    <div class="hy-act"><div class="hy-wn"><button class="icon-btn" data-act="hy-wk" data-v="-1" aria-label="Semana anterior">${ic('left')}</button><span>${shortDate(ws)} – ${shortDate(addD(ws, 6))}</span><button class="icon-btn" data-act="hy-wk" data-v="1" aria-label="Semana siguiente">${ic('right')}</button></div><button class="btn sm" data-act="hy-setup">${ic('set', 'sm')} Cambiar programa</button></div></div>
+  let h = `<div class="card sec hy"><div class="hy-hd"><div><div class="lead-k">${ic('dumbbell', 'sm')} Entrenador de hipertrofia</div><h3>${esc(SP.n)}</h3><div class="hy-sub">${H.focus === 'gym' ? '<b>Pretemporada</b> · ' : ''}Semana <b>${B.wk + 1} de 5</b> · ${HB_PH[B.wk]}${B.deload ? ' · la mitad de series y cargas un 10 % más bajas' : ` · deja <b>${HB_RIR[B.wk]}</b> repeticiones en la recámara en los básicos`}</div></div>
+    <div class="hy-act"><div class="hy-wn"><button class="icon-btn" data-act="hy-wk" data-v="-1" aria-label="Semana anterior">${ic('left')}</button><span>${shortDate(ws)} – ${shortDate(addD(ws, 6))}</span><button class="icon-btn" data-act="hy-wk" data-v="1" aria-label="Semana siguiente">${ic('right')}</button></div>${aiSlot('gym-head', H, ws)}<button class="btn sm" data-act="hy-setup">${ic('set', 'sm')} Cambiar programa</button></div></div>
+    ${aiSlot('gym-note', H, ws)}
     <label class="hy-tp"><input type="checkbox" data-ch="hy-tp" ${H.tp ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>${!H.tp ? 'Desactivado: días fijos y volumen estándar.' : W.hasPlan ? `${fk(W.tot)} TSS esta semana${W.avg ? ` · lo habitual ${fk(W.avg)}` : ''} · semana <b>${W.lvl === 'alta' ? 'cargada' : W.lvl === 'descarga' ? 'suave' : 'normal'}</b>. Coloco cada sesión donde menos interfiere y adapto la pierna.` : 'No hay plan de TrainingPeaks para esta semana: importa el CSV «Workout Summary» con fechas futuras.'}</small></span></label>
     <div class="hy-wk">${W.days.map((dd, i) => { const si = B.sessions.findIndex(s => s.day === i), s = B.sessions[si];
       return `<div class="hy-d ${dd.x === t ? 'today' : ''} ${s ? 'on' : ''}"><div class="hy-dh"><b>${dn[i]}</b><span>${pISO(dd.x).getDate()}</span></div>
@@ -7117,6 +7124,7 @@ function hyCoach(B, H){
   return out;
 }
 function hySug(e){
+  const AIL = (hyH() || {}).ai; if(AIL && AIL.loads && AIL.loads[e.n] != null && (AIL.until || '') >= todayISO()) return {kg: AIL.loads[e.n], e1: null, ai:true};
   const H_ = gymHistory().find(h => norm(h.n).trim() === norm(e.n).trim()); if(!H_ || e.sec) return {kg:''};
   const ss = H_.ss.slice(-4).filter(x => x.kg); if(!ss.length) return {kg:''};
   const e1 = Math.max(...ss.map(x => x.kg * (1 + x.reps / 30))), inc = HX[e.n] && HX[e.n].eq === 'd' ? 2 : 2.5;
@@ -7134,6 +7142,7 @@ function hySetupHTML(){
     <div class="hy-fr"><span>Tiempo por sesión</span>${seg('len', [[45, '45 min'], [60, '60 min'], [75, '75 min'], [90, '90 min']])}</div>
     <div class="hy-fr"><span>Experiencia en pesas</span>${seg('lvl', [['pri', 'Menos de 1 año'], ['int', '1–3 años'], ['ava', 'Más de 3 años']])}</div>
     <div class="hy-fr"><span>Material</span>${seg('eq', [['g', 'Gimnasio completo'], ['d', 'Mancuernas y peso corporal']])}</div>
+    <div class="hy-fr"><span>Momento de la temporada</span><div class="seg"><button class="${HYS.focus !== 'gym' ? 'on' : ''}" data-act="hy-o" data-k="focus" data-v="tri">En temporada · el triatlón manda</button><button class="${HYS.focus === 'gym' ? 'on' : ''}" data-act="hy-o" data-k="focus" data-v="gym">Pretemporada · foco gimnasio</button></div><small class="muted" style="font-size:12px">${HYS.focus === 'gym' ? 'Más volumen de pierna (hasta 2 días) y se permiten 4–5 días de pesas.' : 'Pierna contenida y pocas sesiones para no robarle a tus sesiones clave.'}</small></div>
     <div class="hy-fr"><span>Músculos prioritarios</span><div class="hy-chips">${Object.entries(HPRI_N).map(([k, n]) => `<button class="chip ${HYS.pri.includes(k) ? 'on' : ''}" data-act="hy-pri" data-v="${k}">${n}</button>`).join('')}</div></div>
     <label class="hy-tp" style="margin:4px 0 0"><input type="checkbox" data-ch="hy-tp-s" ${HYS.tp ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>Coloca cada sesión en el día que menos choca con tus series y sesiones largas, baja la pierna en semanas cargadas y cambia los ejercicios más fatigantes cuando al día siguiente tienes calidad.</small></span></label></div>
     <div class="sub-h" style="margin:20px 0 10px">Split · ordenados para ti</div>
@@ -7152,7 +7161,9 @@ function hySave(){
 function importRoutine(o){
   const ss = (Array.isArray(o.sessions) ? o.sessions : []).map(s => ({n: String(s.name || s.n || 'Sesión').slice(0, 60), ex:(Array.isArray(s.ex) ? s.ex : s.exercises || []).filter(e => e && (e.n || e.name)).map(e => ({n:String(e.n || e.name).trim(), sets: Math.max(1, Math.min(8, +e.sets || 3)), reps: e.reps ?? '8-12', rir: e.rir != null ? +e.rir : 2, rest: +e.rest || 90, note: e.note ? String(e.note).slice(0, 200) : ''}))})).filter(s => s.ex.length);
   if(!ss.length) return '<span class="bad">La rutina no trae sesiones con ejercicios.</span>';
-  const H = Object.assign(hyDef(), hyH() || {}, {split:'custom', days:ss.length, custom:{name: String(o.name || 'Rutina del entrenador').slice(0, 80), sessions:ss, notes:o.notes || []}, start:weekStart(todayISO())});
+  const DN = {lun:0, lunes:0, mar:1, martes:1, mie:2, mié:2, miercoles:2, miércoles:2, jue:3, jueves:3, vie:4, viernes:4, sab:5, sáb:5, sabado:5, sábado:5, dom:6, domingo:6}, fd = (Array.isArray(o.sessions) ? o.sessions : []).map(x => DN[norm(String(x.day || x.dia || '')).trim()] ?? DN[String(x.day || x.dia || '').toLowerCase().trim()]);
+  const H = Object.assign(hyDef(), hyH() || {}, {split:'custom', days:ss.length, custom:{name: String(o.name || 'Rutina del entrenador').slice(0, 80), sessions:ss, notes:o.notes || [], days: fd.length === ss.length && fd.every(x => x != null) ? fd : null}, start:weekStart(todayISO())});
+  if(o.focus === 'gym' || o.focus === 'tri') H.focus = o.focus;
   if(typeof o.tp === 'boolean') H.tp = o.tp;
   S.profile.hyp = H; S.profile.gymGoal = 'hip';
   ss.forEach(s => s.ex.forEach(e => { if(!EXERCISES.includes(e.n)) EXERCISES.push(e.n); }));

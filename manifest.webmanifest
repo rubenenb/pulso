@@ -2,6 +2,7 @@
  "name": "Pulso",
  "short_name": "Pulso",
  "description": "Peso, dieta, entreno y recuperación",
+ "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

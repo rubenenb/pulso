@@ -1,0 +1,498 @@
+/* =====================================================================
+   PULSO IA (v2) · Entrenador con IA sobre la API de Claude
+   Cada función lleva su «skill» (instrucciones de experto). La IA nunca
+   cambia nada sola: enseña la propuesta y tú pulsas «Aplicar».
+   La clave vive solo en este dispositivo (localStorage «pulso.ai»):
+   no se sincroniza, no se exporta y no sale de aquí salvo hacia Anthropic.
+   ===================================================================== */
+const AI_K = 'pulso.ai';
+const AI_MODELS = [['claude-sonnet-5-5', 'Sonnet 5.5 · recomendado'], ['claude-opus-5-5', 'Opus 5.5 · máxima calidad, más caro'], ['claude-haiku-5-5', 'Haiku 5.5 · rápido y barato']];
+const aiCfg = () => { try{ return JSON.parse(localStorage.getItem(AI_K) || '{}'); }catch(e){ return {}; } };
+const aiPut = c => { try{ localStorage.setItem(AI_K, JSON.stringify(c)); }catch(e){} };
+const aiOn = () => !!aiCfg().key;
+
+/* ---------- SKILLS: una por función ---------- */
+const SK = {};
+SK.base = `Eres el entrenador personal con IA de la app Pulso: un equipo de especialistas (entrenador de fuerza e hipertrofia, dietista-nutricionista deportivo y preparador de triatlón) que trabaja con los datos reales del usuario.
+Reglas:
+- Español claro y directo, tuteando (nunca «vosotros»). Frases cortas. Nada de relleno ni de motivación vacía.
+- Usa SOLO los datos del contexto. Si falta un dato importante, dilo y trabaja con supuestos prudentes; nunca inventes cifras del usuario.
+- Explica el porqué de cada decisión en una línea.
+- Seguridad: no diagnosticas. Dolor que empeora, dolor nocturno, hinchazón, mareos o síntomas raros → que lo vea un profesional. Nada de fármacos ni dietas extremas. Nunca por debajo del metabolismo basal en días de entreno.
+- El plan de natación, bici y carrera lo marca su entrenador en TrainingPeaks: no lo cambias, lo usas para colocar el gimnasio y la comida.
+- Cuando el usuario quiera un cambio en la app, usa la herramienta correspondiente: Pulso le enseña la propuesta y él decide si la aplica.`;
+SK.gym = `SKILL · ENTRENADOR DE HIPERTROFIA PARA TRIATLETAS
+Objetivo: el máximo músculo posible sin romper el triatlón.
+Volumen semanal por músculo (series duras, cuenta directas + parte de indirectas): pecho 10–16, dorsal 10–16, espalda alta 8–16, hombro lateral 8–16, bíceps 6–12, tríceps 6–12. Piernas en temporada: cuádriceps 6–10, isquios 4–8, glúteo 4–8, gemelo-sóleo 3–6. En PRETEMPORADA o con el ajuste a TrainingPeaks desactivado: cuádriceps 8–16, isquios 6–12, glúteo 4–10, gemelo 4–8. Prioridades: parte alta del rango; el resto, parte baja. Principiante ×0,75, avanzado ×1,15. En déficit, ×0,8.
+Frecuencia 2 por músculo y semana (máx. 6–8 series por músculo y sesión). RIR 1–3 en básicos (nunca fallo en sentadilla, peso muerto, remo con barra); aislamiento RIR 0–2. Rangos: básicos 6–10, compuestos 8–12, aislamiento 10–15, laterales/gemelo/core 12–20. Descansos: 2–3 min básicos, 60–90 s aislamiento.
+Prioriza ejercicios que cargan el músculo estirado: curl femoral sentado, extensión de tríceps sobre la cabeza, curl inclinado, peso muerto rumano, búlgara profunda, aperturas y laterales en polea, gemelo con pausa abajo. Remo pecho apoyado antes que remo con barra (cuida la lumbar).
+Progresión doble: empieza abajo del rango; cuando todas las series llegan al tope con el RIR, sube 2,5 kg (básicos) o 1–2 kg (aislamiento). Bloque de 5 semanas: RIR 3-2-2-1 y 5.ª semana de descarga (mitad de series).
+Con «ajustar a TrainingPeaks» ACTIVADO: pierna pesada nunca el día antes de series de bici/carrera ni de la tirada/salida larga; con sesión clave al día siguiente, versión ligera (prensa/hack en vez de sentadilla, curl femoral en vez de rumano, −1 serie, RIR ≥2). En semanas cargadas (>112 % del TSS habitual) pierna −25 %. Pesas antes de la sesión suave del día o con 6 h de separación. Con el ajuste DESACTIVADO (p. ej. pretemporada): programa como un culturista natural con frecuencia 2 y descansos completos, ignorando el plan de triatlón salvo que el usuario diga lo contrario.
+Sesiones de 5–8 ejercicios: básico pesado → compuesto → aislamiento → core. Cada ejercicio con una nota técnica corta.
+Usa estos nombres exactos de ejercicio siempre que encajen: {EXS}.`;
+SK.gymReview = `SKILL · REVISIÓN SEMANAL DEL GIMNASIO
+Analiza cada ejercicio comparando sus últimas sesiones (kg × reps × series) con el rango y el RIR objetivo del programa:
+- Todas las series en el tope del rango → «subir» con la carga nueva (2,5 kg básicos; 1–2 kg aislamiento o el mínimo que permita la mancuerna).
+- Dentro del rango y mejorando → «repetir» el peso buscando 1 repetición más.
+- Bajó repeticiones 2 sesiones seguidas, o la recuperación va mal (VFC por debajo de su rango, sueño < 7 h de media, molestias) → «bajar» un 5–10 % o quitar 1 serie.
+- Estancado 3 sesiones → «cambiar» por una variante del mismo patrón (preferiblemente con el músculo estirado).
+Revisa también el volumen por músculo (si sobra o falta) y si la semana de TrainingPeaks que viene obliga a mover alguna sesión. Da la carga concreta en kg para la próxima sesión de cada ejercicio con historial.`;
+SK.live = `SKILL · AJUSTE DE LA SESIÓN EN MARCHA
+Adapta la sesión de gimnasio que el usuario está haciendo ahora mismo a lo que te cuenta (poco tiempo, molestias, máquina ocupada, cansancio).
+- Poco tiempo: quita primero aislamiento no prioritario, luego series de compuestos; nunca el básico principal. Puedes proponer superseries antagonistas.
+- Molestia: sustituye por una variante sin dolor (rango de movimiento parcial, agarre neutro, máquina en vez de peso libre). Dolor fuerte o que empeora → termina ese grupo hoy y que lo vea un fisio.
+- Máquina ocupada: alternativa que trabaje el mismo músculo en una posición parecida.
+- Cansancio/mala noche: −1 serie por ejercicio y RIR +1; mantén la carga.
+No toques las series ya hechas.`;
+SK.nutri = `SKILL · AJUSTE NUTRICIONAL POR PROGRESO (peso y medidas)
+Decide si cambiar las calorías mirando la TENDENCIA, nunca el peso de un día:
+1. Adherencia primero: si registró menos de 5 de 7 días o se desvía más de un 10 % de su objetivo de media, NO cambies calorías: el ajuste es cumplir el plan. Dile qué fallar menos.
+2. Ritmo real (tendencia de 2–4 semanas) frente al objetivo de pérdida:
+   - Dentro del objetivo (±0,2 kg/sem) → mantener.
+   - Más lento de lo previsto ≥2 semanas con buena adherencia → bajar 100–200 kcal/día (de grasa y de hidratos de días suaves; nunca toques la proteína ni los hidratos alrededor de las sesiones clave).
+   - Más rápido de 1 % del peso por semana, o rendimiento/recuperación cayendo (VFC por debajo de su rango, sueño peor, sesiones clave que no salen) → subir 100–200 kcal/día, sobre todo hidratos alrededor del entreno.
+3. Medidas: si el peso se estanca pero la cintura baja ≥1 cm en 3–4 semanas mientras entrena fuerza → recomposición: mantener. Si cintura y peso suben → revisar adherencia y bajar.
+4. Contexto que engaña: subida de carga de entreno, creatina recién empezada, comidas saladas o mucho hidrato (agua), viaje, enfermedad. Si el último cambio de calorías tiene menos de 10–14 días, espera.
+5. Límites: máximo ±200 kcal por revisión y ±500 en total respecto al plan base; proteína 1,8–2,4 g/kg (en déficit, la parte alta); grasa ≥0,6 g/kg; nunca por debajo del basal en días de entreno.
+Indica cuándo volver a revisar (normalmente 7 días) y qué cambia en las comidas en concreto (qué ración sube o baja).`;
+SK.menu = `SKILL · PLANIFICADOR DE MENÚ SEMANAL
+Eliges los alimentos de cada comida; Pulso calcula los gramos para cuadrar cada día con su objetivo de kcal y macros según el tipo de día (descanso, normal, duro). No pongas gramos salvo: aceite (10 g almuerzo, 8 g cena), whey (30 g), leche o bebida vegetal (250 g), yogur (125 g), huevos si quieres un número exacto (55 g por huevo) y lo de entreno.
+Estructura: desayuno (hidrato + proteína + fruta) · media mañana (portátil) · almuerzo (hidrato + proteína magra + verdura cocinada + aceite) · merienda = comida previa al entreno de la tarde (hidratos fáciles, poca grasa y fibra) · cena post-entreno (proteína + hidrato, más en días duros) · «ent» solo si la sesión pasa de 75–90 min (30–60 g HC/h; 60–90 g/h si pasa de 2,5 h), con cantidades fijas.
+Proteína en desayuno, almuerzo y cena y en una de las otras. Máximo 5–6 alimentos por comida. Repite desayunos y medias mañanas; rota almuerzos y cenas (pescado 3–4 cenas); piensa en batch cooking (2 proteínas y 2 hidratos cocinados para varios días).
+Respeta SIEMPRE lo que el usuario dice que no come o no tolera (sección «Sobre mí» y «no le gusta»).
+Usa los alimentos de la lista (con su id) siempre que puedas; si necesitas otro, un nombre concreto con su forma de cocinado («arroz basmati cocido», no «arroz»).`;
+SK.log = `SKILL · REGISTRO DE COMIDAS (foto o texto)
+Identifica cada alimento y estima su peso en gramos tal como se come (cocinado si está cocinado).
+- Foto: usa referencias (plato llano ≈ 26–28 cm, tenedor ≈ 19 cm, mano). Ración típica de carne o pescado 120–180 g, arroz o pasta cocidos 150–250 g, aceite visible 5–15 g, salsas aparte.
+- Texto: si dice unidades («2 huevos», «una arepa»), conviértelas a gramos (huevo 55 g, arepa mediana 90–110 g, rebanada de pan de molde 30 g, plátano 120 g sin piel).
+- No olvides lo que no se ve: aceite de cocinar (sartén ≈ 5–10 g por plato), salsas, bebidas.
+- Si dudas, ración media y marca confianza «baja».
+Usa los alimentos de la lista (con su id) siempre que encajen; si no, nombre concreto con forma de cocinado.`;
+SK.day = `SKILL · CUADRAR EL DÍA
+El usuario ha comido algo fuera del plan o se ha saltado algo. Con lo que ya lleva comido hoy y su objetivo del día:
+1. Si describe lo que comió, regístralo (estimando gramos como en un registro de comidas).
+2. Rehaz SOLO las comidas que le quedan para acercarse al objetivo: primero la proteína; luego hidratos según si aún entrena hoy (si entrena, hidratos antes); la grasa, lo que sobre. Si ya se pasó de calorías, cena ligera alta en proteína y verdura cocinada, sin dejar el día por debajo de 1,6 g/kg de proteína. No compenses todo de golpe: como mucho −30 % de lo que quedaba.
+3. Alimentos sencillos que tenga en casa (los de su menú de la semana o los que suele comer).`;
+SK.chat = `MODO CONVERSACIÓN
+Respondes a lo que pregunte sobre su entreno, gimnasio, comida, peso y recuperación con sus datos. Respuestas breves (5–10 líneas) salvo que pida detalle. Si la respuesta implica cambiar algo en la app (programa de gimnasio, cargas, menú, calorías, registro de comida, cuadrar el día), usa la herramienta adecuada en vez de describir el cambio a mano.`;
+
+/* ---------- herramientas (salida estructurada) ---------- */
+const exS = {type:'object', properties:{n:{type:'string', description:'Nombre del ejercicio'}, series:{type:'integer'}, reps:{type:'string', description:'Rango «8-12» o segundos «30-45 s»'}, rir:{type:'integer'}, descanso:{type:'integer', description:'Segundos'}, nota:{type:'string'}}, required:['n', 'series', 'reps', 'rir', 'descanso']};
+const foodS = {type:'object', properties:{id:{type:'string', description:'id del alimento de la lista, si está'}, food:{type:'string', description:'Nombre concreto'}, g:{type:'number', description:'Gramos (solo si es cantidad fija)'}}, required:['food']};
+const mealsS = {type:'object', description:'Claves: des, mm, alm, mer, cen, ent', properties:Object.fromEntries(['des', 'mm', 'alm', 'mer', 'cen', 'ent'].map(k => [k, {type:'array', items:foodS}]))};
+const TOOLS = {
+  programa_gimnasio:{name:'programa_gimnasio', description:'Propone un programa de gimnasio completo para aplicarlo en Pulso.', input_schema:{type:'object', properties:{
+    nombre:{type:'string'}, split:{type:'string', description:'Tipo de split, p. ej. «Torso/Pierna ×2»'}, por_que:{type:'string', description:'Por qué este programa, 2–4 frases'},
+    ajustar_trainingpeaks:{type:'boolean'}, foco:{type:'string', enum:['tri', 'gym'], description:'tri = en temporada, gym = pretemporada/foco gimnasio'},
+    sesiones:{type:'array', items:{type:'object', properties:{nombre:{type:'string'}, dia:{type:'string', description:'lun, mar, mie, jue, vie, sab o dom (opcional)'}, ejercicios:{type:'array', items:exS}}, required:['nombre', 'ejercicios']}},
+    volumen:{type:'array', description:'Series semanales por músculo', items:{type:'object', properties:{musculo:{type:'string'}, series:{type:'number'}}, required:['musculo', 'series']}},
+    notas:{type:'array', items:{type:'string'}}}, required:['nombre', 'por_que', 'sesiones']}},
+  revision_gimnasio:{name:'revision_gimnasio', description:'Revisión semanal del gimnasio con la carga de cada ejercicio para la próxima sesión.', input_schema:{type:'object', properties:{
+    resumen:{type:'string'}, decisiones:{type:'array', items:{type:'object', properties:{ejercicio:{type:'string'}, decision:{type:'string', enum:['subir', 'repetir', 'bajar', 'cambiar']}, kg:{type:'number'}, reps:{type:'string'}, cambiar_por:{type:'string'}, motivo:{type:'string'}}, required:['ejercicio', 'decision', 'motivo']}},
+    volumen:{type:'array', items:{type:'object', properties:{musculo:{type:'string'}, cambio:{type:'string'}, motivo:{type:'string'}}, required:['musculo', 'cambio']}},
+    avisos:{type:'array', items:{type:'string'}}}, required:['resumen', 'decisiones']}},
+  ajustar_sesion:{name:'ajustar_sesion', description:'Cambia la sesión de gimnasio en marcha.', input_schema:{type:'object', properties:{
+    mensaje:{type:'string'}, cambios:{type:'array', items:{type:'object', properties:{accion:{type:'string', enum:['cambiar', 'quitar', 'añadir', 'series', 'carga']}, ejercicio:{type:'string', description:'Ejercicio actual (para cambiar, quitar, series o carga)'}, nuevo:{type:'string', description:'Ejercicio nuevo (cambiar o añadir)'}, series:{type:'integer'}, reps:{type:'string'}, kg:{type:'number'}, motivo:{type:'string'}}, required:['accion', 'motivo']}}}, required:['mensaje', 'cambios']}},
+  ajuste_nutricional:{name:'ajuste_nutricional', description:'Decisión de la revisión nutricional semanal.', input_schema:{type:'object', properties:{
+    decision:{type:'string', enum:['mantener', 'bajar', 'subir']}, kcal_cambio:{type:'integer', description:'kcal/día a sumar al ajuste actual (negativo para bajar). 0 si mantener.'}, proteina_g_kg:{type:'number', description:'Solo si cambia'},
+    ritmo_real:{type:'string'}, adherencia:{type:'string'}, medidas:{type:'string'}, motivo:{type:'string'}, en_las_comidas:{type:'array', items:{type:'string'}, description:'Cambios concretos en raciones'}, revisar_en_dias:{type:'integer'}, rehacer_menu:{type:'boolean'}}, required:['decision', 'kcal_cambio', 'motivo', 'revisar_en_dias']}},
+  menu_semana:{name:'menu_semana', description:'Menú de varios días para Pulso (Pulso calcula los gramos).', input_schema:{type:'object', properties:{
+    notas:{type:'array', items:{type:'string'}}, batch:{type:'string', description:'Plan de batch cooking'}, dias:{type:'array', items:{type:'object', properties:{fecha:{type:'string', description:'AAAA-MM-DD'}, comidas:mealsS}, required:['fecha', 'comidas']}}}, required:['dias']}},
+  registrar_comida:{name:'registrar_comida', description:'Alimentos identificados con sus gramos para apuntarlos en el diario.', input_schema:{type:'object', properties:{
+    comida:{type:'string', enum:['des', 'mm', 'alm', 'mer', 'cen', 'ent']}, items:{type:'array', items:{type:'object', properties:{id:{type:'string'}, food:{type:'string'}, g:{type:'number'}, confianza:{type:'string', enum:['alta', 'media', 'baja']}}, required:['food', 'g']}}, nota:{type:'string'}}, required:['items']}},
+  ajustar_dia:{name:'ajustar_dia', description:'Registra lo comido fuera de plan y rehace las comidas que quedan del día.', input_schema:{type:'object', properties:{
+    fecha:{type:'string'}, comido:{type:'array', items:{type:'object', properties:{comida:{type:'string', enum:['des', 'mm', 'alm', 'mer', 'cen', 'ent']}, id:{type:'string'}, food:{type:'string'}, g:{type:'number'}}, required:['comida', 'food', 'g']}},
+    resto:mealsS, mensaje:{type:'string'}}, required:['mensaje']}}
+};
+
+/* ---------- contexto con tus datos ---------- */
+const aiDate = d => cap(pISO(d).toLocaleDateString('es-ES', {weekday:'short', day:'numeric', month:'short'}));
+function ctxProfile(){
+  const P = S.profile, ws = wsCached(), last = ws[ws.length - 1], wr = weeklyRate(ws), RB = rateBand(), lines = [];
+  lines.push(`Sexo ${P.sex === 'H' ? 'hombre' : 'mujer'}, ${P.age} años, ${P.height} cm.`);
+  if(last) lines.push(`Peso (tendencia) ${fmt(last.tr, 1)} kg el ${aiDate(last.d)}; ritmo real ${wr != null ? sgn(wr, 2) + ' kg/sem (' + sgn(wr / last.tr * 100, 2) + ' %/sem)' : 'sin datos'}; objetivo de ritmo ${fmt(RB.mid, 2)} kg/sem; peso objetivo ${P.targetWeight || '—'} kg.`);
+  const M = ['waist', 'hip', 'chest', 'arm', 'thigh', 'bf'], ds = Object.keys(S.body).sort(), meas = ds.filter(d => M.some(k => S.body[d][k] != null)).slice(-8);
+  if(meas.length) lines.push('Medidas recientes: ' + meas.map(d => aiDate(d) + ' ' + M.filter(k => S.body[d][k] != null).map(k => ({waist:'cintura', hip:'cadera', chest:'pecho', arm:'brazo', thigh:'muslo', bf:'%grasa'})[k] + ' ' + fmt(S.body[d][k], 1)).join(', ')).join(' | '));
+  lines.push(`Proteína objetivo ${fmt(P.protKg, 1)} g/kg; grasa ${fmt(P.fatKg, 1)} g/kg; modo de calorías ${P.perio ? 'según entreno de cada día' : P.mode}; ajuste de calorías vigente ${P.kcalAdj ? sgn(P.kcalAdj, 0) + ' kcal/día' + (P.kcalAdjDate ? ' desde el ' + aiDate(P.kcalAdjDate) : '') : 'ninguno'}.`);
+  if((P.dislikes || []).length) lines.push('No le gusta: ' + P.dislikes.map(id => FOOD_MAP.get(id) ? FOOD_MAP.get(id).n : id).slice(0, 30).join(', ') + '.');
+  if(P.aiAbout) lines.push('Sobre mí (escrito por el usuario): ' + P.aiAbout);
+  return 'PERFIL\n' + lines.join('\n');
+}
+function ctxWeek(ws){
+  const W = hyWeek(ws), H = hyH();
+  return `SEMANA DE TRAININGPEAKS (${aiDate(ws)} – ${aiDate(addD(ws, 6))}) · ${fk(W.tot)} TSS${W.avg ? ' (lo habitual ' + fk(W.avg) + ')' : ''} · semana ${W.lvl}\n` + W.days.map(d => `${aiDate(d.x)}: ${d.E.length ? d.E.map(o => `${(SPORTS[o.w.sport] || SPORTS.otr).n} «${o.w.title || ''}» ${fmtMin(o.done ? o.w.min : planMinOf(o.w))}${o.done ? ' (hecha)' : ''}${(o.w.desc || '').trim() ? ' · ' + String(o.w.desc).replace(/\s+/g, ' ').slice(0, 90) : ''}`).join(' + ') : 'descanso'}${d.gym ? ' · gimnasio' : ''}`).join('\n') + (H ? `\nAjuste a TrainingPeaks en el programa de gimnasio: ${H.tp ? 'ACTIVADO' : 'DESACTIVADO'} · momento: ${H.focus === 'gym' ? 'PRETEMPORADA (foco gimnasio)' : 'en temporada'}.` : '');
+}
+function ctxGym(){
+  const H = hyH(), out = [];
+  if(H){ const ws = weekStart(todayISO()), W = hyWeek(ws), B = hyBuild(H, ws, W), A = hyAssign(B, H, W); hyLite(B, H.tp ? W : null, A);
+    out.push(`PROGRAMA ACTUAL: ${H.split === 'custom' ? (H.custom && H.custom.name) || 'rutina propia' : HSPL[H.split].n} · ${H.days} días · ${H.len} min · nivel ${({pri:'principiante', int:'intermedio', ava:'avanzado'})[H.lvl]} · material ${H.eq === 'd' ? 'mancuernas' : 'gimnasio completo'} · prioridades ${(H.pri || []).join(', ') || 'ninguna'} · semana ${B.wk + 1} de 5 (${HB_PH[B.wk]})`);
+    B.sessions.forEach(s => out.push(`- ${s.n}${s.day != null ? ' (' + ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'][s.day] + ')' : ''}: ` + s.ex.map(e => `${e.n} ${e.sets}×${e.rng[0]}-${e.rng[1]} RIR${e.rir}`).join('; ')));
+  } else out.push('PROGRAMA ACTUAL: ninguno todavía.');
+  const Hs = gymHistory().filter(h => diffD(h.ss[h.ss.length - 1].d, todayISO()) <= 56);
+  if(Hs.length) out.push('HISTORIAL (últimas sesiones por ejercicio, kg×reps×series):\n' + Hs.map(h => `${h.n}: ` + h.ss.slice(-4).map(x => `${aiDate(x.d)} ${x.kg ? fmt(x.kg, 1) : 'PC'}×${x.reps}×${x.sets}`).join(' · ')).join('\n'));
+  return out.join('\n');
+}
+function ctxRecovery(){
+  const d = todayISO(), L = []; for(let i = 13; i >= 0; i--){ const x = addD(d, -i), w = S.well[x]; if(w && (w.sleepMin || w.hrv || w.rhr)) L.push(`${aiDate(x)}: sueño ${w.sleepMin ? fmtMin(w.sleepMin) : '—'}, VFC ${w.hrv ?? '—'}, FC reposo ${w.rhr ?? '—'}`); }
+  const T = hrvTrend(d), rd = readiness(d);
+  return 'RECUPERACIÓN (14 días)\n' + (L.join('\n') || 'sin datos de Garmin') + (T ? `\nVFC: ${T.t} (media 7 d ${fk(T.m7)} ms, rango normal ${fk(T.nr.lo)}–${fk(T.nr.hi)})` : '') + (rd ? `\nPreparación hoy: ${rd.score}/100` : '');
+}
+function ctxNutrition(){
+  const d = todayISO(), out = ['NUTRICIÓN'];
+  const T7 = []; for(let i = 0; i < 7; i++){ const x = addD(d, i), T = targets(x); T7.push(`${aiDate(x)} ${DAYTYPES[T.type].toLowerCase()}: ${fk(T.kcal)} kcal · P ${fk(T.p)} · HC ${fk(T.c)} · G ${fk(T.fat)}`); }
+  out.push('Objetivos próximos 7 días:\n' + T7.join('\n'));
+  const H = []; let n = 0, okd = 0; for(let i = 14; i >= 1; i--){ const x = addD(d, -i), it = dayItems(x); if(!it.length) continue; n++; const s = sumItems(it), T = targets(x); if(Math.abs(s.kcal / T.kcal - 1) <= 0.1) okd++; H.push(`${aiDate(x)}: ${fk(s.kcal)} kcal de ${fk(T.kcal)} · P ${fk(s.p)} de ${fk(T.p)}`); }
+  out.push(`Registro de los últimos 14 días (${n} días con registro, ${okd} dentro de ±10 %):\n` + (H.join('\n') || 'sin registros'));
+  const w = []; for(let i = 28; i >= 0; i -= 7){ const x = addD(d, -i), t = trendAt(wsCached(), x); if(t) w.push(`${aiDate(x)} ${fmt(t, 1)}`); }
+  if(w.length) out.push('Tendencia de peso semanal: ' + w.join(' → '));
+  const today = dayItems(d); if(today.length) out.push('Hoy lleva comido: ' + today.map(i => `${(MEALS.find(m => m.id === i.m) || {}).n || i.m}: ${FOOD_MAP.get(i.f) ? FOOD_MAP.get(i.f).n : i.f} ${fk(i.g)} g`).join('; '));
+  const mt = mnItems(d); if(mt.length) out.push('Menú de hoy: ' + MEALS.map(m => { const L = mt.filter(i => i.m === m.id); return L.length ? m.n + ': ' + L.map(i => FOOD_MAP.get(i.f) ? FOOD_MAP.get(i.f).n : i.f).join(', ') : ''; }).filter(Boolean).join(' | '));
+  const log = (S.profile.aiNut || []).slice(-3); if(log.length) out.push('Revisiones anteriores: ' + log.map(r => `${aiDate(r.date)} ${r.decision} ${sgn(r.delta, 0)} kcal`).join(' · '));
+  return out.join('\n');
+}
+function ctxFoods(){
+  const cnt = new Map(), from = addD(todayISO(), -60);
+  for(const [d, D] of Object.entries(S.days)) if(d >= from) (D.items || []).forEach(i => cnt.set(i.f, (cnt.get(i.f) || 0) + 1));
+  for(const [d, D] of Object.entries(S.menu)) if(d >= from) (D.items || []).forEach(i => cnt.set(i.f, (cnt.get(i.f) || 0) + 1));
+  const mine = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 120).map(([id]) => FOOD_MAP.get(id)).filter(Boolean);
+  const base = ['copos de avena', 'leche sin lactosa semidesnatada', 'bebida de avena', 'proteina whey aislado', 'pan de molde integral', 'pan blanco barra', 'huevo cocido', 'huevos revueltos', 'claras de huevo', 'crema de cacahuete', 'miel', 'pollo pechuga plancha', 'pavo pechuga plancha', 'ternera magra plancha', 'carne picada de ternera 5% grasa', 'lomo de cerdo plancha', 'salmon plancha', 'merluza plancha', 'bacalao', 'gambas', 'pechuga de pavo fiambre', 'jamon cocido extra', 'jamon serrano', 'yogur natural sin lactosa', 'arroz blanco cocido', 'arroz basmati cocido', 'pasta macarrones cocida', 'patata cocida', 'boniato asado', 'lentejas cocidas', 'garbanzos cocidos', 'caraotas negras cocidas', 'arepa', 'tortitas de arroz', 'wrap de trigo', 'brocoli cocido', 'judias verdes cocidas', 'calabacin', 'zanahoria', 'tomate', 'platano', 'manzana', 'naranja', 'kiwi', 'fresas', 'arandanos', 'aceite de oliva virgen extra', 'aguacate', 'almendras tostadas', 'nueces', 'chocolate negro 85', 'bebida isotonica', 'gel energetico', 'barrita energetica']
+    .map(n => resolveFood(n)).filter(Boolean);
+  const all = [...new Map(mine.concat(base).map(f => [f.id, f])).values()];
+  return 'ALIMENTOS DE SU BASE (id | nombre | kcal, P, HC, G por 100 g):\n' + all.map(f => `${f.id} | ${f.n}${f.v ? ' ' + f.v : ''} | ${fk(f.kcal)}, ${fmt(f.p, 1)}, ${fmt(f.c, 1)}, ${fmt(f.fat, 1)}`).join('\n');
+}
+
+/* ---------- llamada a la API ---------- */
+async function aiCall({system, messages, tools, force, max = 4000, cache}){
+  const c = aiCfg(); if(!c.key) throw Object.assign(new Error('Falta tu clave de la API de Anthropic (Ajustes → Pulso IA).'), {code:'nokey'});
+  const body = {model: c.model || AI_MODELS[0][0], max_tokens: max, system: cache ? [{type:'text', text:system, cache_control:{type:'ephemeral'}}] : system, messages};
+  if(tools && tools.length){ body.tools = tools; if(force) body.tool_choice = {type:'tool', name:force}; }
+  let r; try{ r = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', headers:{'x-api-key':c.key, 'anthropic-version':'2023-06-01', 'content-type':'application/json', 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify(body)}); }
+  catch(e){ throw new Error('No hay conexión con la IA. Revisa tu internet.'); }
+  let j = null; try{ j = await r.json(); }catch(e){}
+  if(!r.ok){ const m = (j && j.error && j.error.message) || ''; throw new Error(r.status === 401 ? 'La clave no es válida. Revísala en Ajustes → Pulso IA.' : r.status === 429 ? 'Has llegado al límite de uso de la API por ahora. Prueba en un minuto o revisa tu saldo.' : r.status === 529 || r.status === 503 ? 'La IA está saturada en este momento. Prueba en unos minutos.' : r.status === 400 && /credit|balance/i.test(m) ? 'Tu cuenta de la API no tiene saldo. Recárgala en console.anthropic.com.' : 'La IA ha fallado (' + r.status + ')' + (m ? ': ' + m : '.')); }
+  const u = j.usage || {}, mo = todayISO().slice(0, 7), cc = aiCfg(); cc.usage ||= {}; const U = cc.usage[mo] ||= {in:0, out:0, n:0}; U.in += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); U.out += u.output_tokens || 0; U.n++; aiPut(cc);
+  if(j.stop_reason === 'max_tokens') throw new Error('La respuesta de la IA se ha cortado por larga. Prueba a pedir algo más acotado.');
+  return j;
+}
+async function aiRun(skill, ctx, ask, tool, opt = {}){
+  const system = [SK.base, SK[skill].replace('{EXS}', Object.keys(HX).join(', ')), 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].join('\n\n');
+  const content = (opt.images || []).map(b => ({type:'image', source:{type:'base64', media_type:'image/jpeg', data:b}})).concat([{type:'text', text:ask}]);
+  const j = await aiCall({system, messages:[{role:'user', content}], tools:[TOOLS[tool]], force:tool, max: opt.max || 4000});
+  const tu = (j.content || []).find(b => b.type === 'tool_use'); if(!tu) throw new Error('La IA no ha devuelto una propuesta. Prueba otra vez.');
+  return tu.input;
+}
+
+/* ---------- interfaz común ---------- */
+const AI_SPARK = '<svg class="ic sm ai-sp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.6 4.6L18 9.2l-4.4 1.6L12 15.4l-1.6-4.6L6 9.2l4.4-1.6z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
+const aiBtn = (act, txt, extra = '', cls = '') => `<button class="btn sm ai-b ${cls}" data-act="${act}" ${extra}>${AI_SPARK} ${txt}</button>`;
+let AIW = null, AI_TOK = null;   // estado de la ventana activa y de la petición en curso
+function aiModal(title, body, foot){ openModal(`<div class="ai-w">${body}</div>`, {title: AI_SPARK + ' ' + title, cls:'lg ai-m', foot: foot || '<span></span>'}); }
+function aiBody(html){ const b = MODAL && MODAL.el.querySelector('.ai-w'); if(b) b.innerHTML = html; }
+function aiFoot(html){ const f = MODAL && MODAL.el.querySelector('.modal-f'); if(f) f.innerHTML = html; }
+const aiLoading = t => `<div class="ai-load"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span><p>${t}</p></div>`;
+const aiErr = e => `<div class="ai-err">${ic('alert')}<div><b>No se ha podido completar.</b><p>${esc(e.message || String(e))}</p>${e.code === 'nokey' ? '<a href="#ajustes" data-act="close-modal">Ir a Ajustes</a>' : ''}</div></div>`;
+async function aiGo(loadingTxt, fn, done){
+  if(!aiOn()){ aiBody(aiErr({message:'Para usar la IA pega tu clave de la API de Anthropic en Ajustes → Pulso IA.', code:'nokey'})); return; }
+  aiBody(aiLoading(loadingTxt)); aiFoot('<button class="btn" data-act="close-modal">Cancelar</button>');
+  const tok = AI_TOK = {}; try{ const r = await fn(); if(AI_TOK !== tok || !MODAL) return; done(r); }catch(e){ if(AI_TOK !== tok) return; aiBody(aiErr(e)); aiFoot('<button class="btn" data-act="close-modal">Cerrar</button>'); }
+}
+const mdLite = t => esc(String(t || '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[-•] (.+)$/gm, '<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`).replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
+
+/* ========== 1 · GIMNASIO: diseñar programa ========== */
+function aiGymOpen(){
+  const H = hyH() || hyDef();
+  aiModal('Diseñar programa con IA', `<p class="ai-lead">Cuéntale a tu entrenador qué quieres. Verá tu historial, tu recuperación y, si lo activas, tu semana de TrainingPeaks.</p>
+    <textarea class="inp ai-ta" id="ai-g-brief" rows="4" placeholder="Ej.: Estoy en pretemporada y quiero centrarme en el gimnasio. 4 días de 70 min. Prioridad pecho, espalda y brazos. Me molesta un poco el hombro izquierdo en press por encima de la cabeza.">${esc(S.profile.aiGymBrief || '')}</textarea>
+    <div class="ai-opts"><label class="hy-tp"><input type="checkbox" id="ai-g-tp" ${H.tp ? 'checked' : ''}><span class="hy-tp-b"><b>Ajustar a mi semana de TrainingPeaks</b><small>Desactívalo para que programe como en pretemporada, sin tener en cuenta el triatlón.</small></span></label>
+    <div class="ai-row"><span>Días</span><select class="inp sm" id="ai-g-days">${[2, 3, 4, 5, 6].map(n => `<option value="${n}" ${n === H.days ? 'selected' : ''}>${n}</option>`).join('')}</select><span>Minutos</span><select class="inp sm" id="ai-g-len">${[45, 60, 75, 90].map(n => `<option ${n === H.len ? 'selected' : ''}>${n}</option>`).join('')}</select><span>Momento</span><select class="inp sm" id="ai-g-focus"><option value="gym" ${H.focus === 'gym' ? 'selected' : ''}>Pretemporada · foco gimnasio</option><option value="tri" ${H.focus !== 'gym' ? 'selected' : ''}>En temporada</option></select></div></div>`,
+    `<button class="btn" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="ai-g-go">${AI_SPARK} Diseñar</button>`);
+}
+function aiGymGo(){
+  const brief = $('#ai-g-brief').value.trim(), tp = $('#ai-g-tp').checked, days = +$('#ai-g-days').value, len = +$('#ai-g-len').value, focus = $('#ai-g-focus').value;
+  S.profile.aiGymBrief = brief; save();
+  const ctx = [ctxProfile(), tp ? ctxWeek(weekStart(todayISO())) : 'El usuario NO quiere ajustar el gimnasio a TrainingPeaks esta vez.', ctxGym(), ctxRecovery()].join('\n\n');
+  const ask = `Diseña mi programa de gimnasio. Días por semana: ${days}. Minutos por sesión: ${len}. Momento: ${focus === 'gym' ? 'pretemporada, foco en el gimnasio' : 'en temporada de triatlón'}. Ajustar a TrainingPeaks: ${tp ? 'sí' : 'no'}.${brief ? '\nLo que quiero: ' + brief : ''}\nSi ajustas a TrainingPeaks, indica el día de cada sesión según mi semana; si no, propón días separados al menos 48 h para el mismo músculo.`;
+  aiGo('Tu entrenador está diseñando el programa…', () => aiRun('gym', ctx, ask, 'programa_gimnasio', {max:7000}), r => { AIW = {prog:r, tp, days, len, focus}; aiBody(aiGymPreview(r)); aiFoot(`<button class="btn" data-act="close-modal">Descartar</button><button class="btn" data-act="ai-g-open">Cambiar lo que pedí</button><button class="btn pri" data-act="ai-g-apply">${ic('check', 'sm')} Aplicar programa</button>`); });
+}
+function aiGymPreview(r){
+  return `<div class="ai-res"><h3>${esc(r.nombre || 'Programa')}</h3>${r.split ? `<div class="muted" style="font-size:13px;margin:-4px 0 8px">${esc(r.split)}</div>` : ''}<p>${mdLite(r.por_que)}</p>
+    ${(r.sesiones || []).map(s => `<div class="ai-ses"><div class="ai-ses-h"><b>${esc(s.nombre)}</b>${s.dia ? `<span class="hy-dd">${esc(s.dia)}</span>` : ''}</div><table class="tbl hy-t"><thead><tr><th>Ejercicio</th><th class="num">Series</th><th class="num">Reps</th><th class="num">RIR</th><th class="num">Desc.</th></tr></thead><tbody>${(s.ejercicios || []).map(e => `<tr><td><b>${esc(e.n)}</b>${e.nota ? `<small>${esc(e.nota)}</small>` : ''}</td><td class="num">${e.series}</td><td class="num">${esc(e.reps)}</td><td class="num">${e.rir}</td><td class="num">${e.descanso >= 90 ? fmt(e.descanso / 60, 1).replace(',0', '') + ' min' : e.descanso + ' s'}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+    ${(r.volumen || []).length ? `<div class="sub-h">Series por semana</div><div class="ai-chips">${r.volumen.map(v => `<span class="zc"><b>${esc(v.musculo)}</b> ${fmt(v.series, 0)}</span>`).join('')}</div>` : ''}
+    ${(r.notas || []).length ? `<ul class="hy-notes">${r.notas.map(n => `<li>${mdLite(n)}</li>`).join('')}</ul>` : ''}</div>`;
+}
+function aiGymApply(){
+  const W = AIW; if(!W || !W.prog) return; const r = W.prog;
+  const o = {source:'pulso-rutina', name:r.nombre, tp:W.tp, focus:W.focus, notes:r.notas || [], sessions:(r.sesiones || []).map(s => ({name:s.nombre, day:s.dia, ex:(s.ejercicios || []).map(e => ({n:e.n, sets:e.series, reps:e.reps, rir:e.rir, rest:e.descanso, note:e.nota}))}))};
+  const u = snapshotUndo('Programa de la IA aplicado'), msg = importRoutine(o); const H = hyH(); if(H){ H.len = W.len; H.aiWhy = r.por_que; }
+  save(); closeModal(true); UI.trTab = 'fue'; location.hash = '#entreno'; render(); u(); if(/bad/.test(msg)) toast(msg);
+}
+
+/* ========== 2 · GIMNASIO: revisión semanal ========== */
+function aiReviewOpen(){
+  aiModal('Revisión semanal del gimnasio', '', '');
+  const ctx = [ctxProfile(), ctxGym(), ctxRecovery(), ctxWeek(addD(weekStart(todayISO()), 7))].join('\n\n');
+  aiGo('Revisando tus sesiones de la semana…', () => aiRun('gymReview', ctx, 'Haz mi revisión semanal del gimnasio y dime la carga de cada ejercicio para la próxima sesión.', 'revision_gimnasio', {max:4000}), r => {
+    AIW = {rev:r};
+    const C = {subir:'good', repetir:'muted', bajar:'warn', cambiar:'warn'};
+    aiBody(`<div class="ai-res"><p>${mdLite(r.resumen)}</p><table class="tbl hy-t"><thead><tr><th>Ejercicio</th><th>Decisión</th><th class="num">Próxima</th></tr></thead><tbody>${(r.decisiones || []).map(x => `<tr><td><b>${esc(x.ejercicio)}</b><small>${esc(x.motivo || '')}</small></td><td><span class="${C[x.decision] || ''}">${cap(x.decision)}</span>${x.cambiar_por ? ' → ' + esc(x.cambiar_por) : ''}</td><td class="num">${x.kg != null ? fmt(x.kg, 1) + ' kg' : ''}${x.reps ? ' · ' + esc(x.reps) : ''}</td></tr>`).join('')}</tbody></table>
+      ${(r.volumen || []).length ? `<div class="sub-h">Volumen</div><ul class="hy-notes">${r.volumen.map(v => `<li><b>${esc(v.musculo)}</b>: ${esc(v.cambio)}${v.motivo ? ' — ' + esc(v.motivo) : ''}</li>`).join('')}</ul>` : ''}
+      ${(r.avisos || []).length ? `<ul class="hy-notes">${r.avisos.map(v => `<li>${mdLite(v)}</li>`).join('')}</ul>` : ''}</div>`);
+    aiFoot(`<button class="btn" data-act="close-modal">Cerrar</button><button class="btn pri" data-act="ai-r-apply">${ic('check', 'sm')} Poner estas cargas</button>`);
+  });
+}
+function aiReviewApply(){
+  const r = AIW && AIW.rev; if(!r) return; const H = hyH(); if(!H){ toast('Primero crea un programa'); return; }
+  const loads = {}; (r.decisiones || []).forEach(x => { if(x.kg != null && x.kg > 0) loads[x.ejercicio] = x.kg; });
+  const u = snapshotUndo('Cargas de la revisión puestas');
+  H.ai = {date:todayISO(), until:addD(todayISO(), 10), loads, msg:r.resumen, changes:(r.decisiones || []).filter(x => x.decision === 'cambiar' && x.cambiar_por).map(x => [x.ejercicio, x.cambiar_por])};
+  if(H.split === 'custom' && H.custom) H.ai.changes.forEach(([a, b]) => H.custom.sessions.forEach(s => s.ex.forEach(e => { if(norm(e.n) === norm(a)) e.n = b; })));
+  save(); closeModal(true); render(); u();
+}
+
+/* ========== 3 · GIMNASIO: ajustar la sesión en marcha ========== */
+function aiLiveOpen(){
+  if(!LIVE) return; const back = () => openLive();
+  aiModal('Ajustar la sesión', `<p class="ai-lead">¿Qué pasa hoy?</p><div class="ai-chips">${['Solo tengo 30 minutos', 'Me molesta el hombro', 'La máquina está ocupada', 'He dormido fatal, estoy muy cansado'].map(t => `<button class="chip" data-act="ai-l-chip" data-v="${esc(t)}">${t}</button>`).join('')}</div><textarea class="inp ai-ta" id="ai-l-txt" rows="3" placeholder="Cuéntalo con tus palabras"></textarea>`,
+    `<button class="btn" data-act="live-open">Volver a la sesión</button><button class="btn pri" data-act="ai-l-go">${AI_SPARK} Ajustar</button>`);
+}
+function aiLiveGo(){
+  const txt = ($('#ai-l-txt').value || '').trim(); if(!txt){ toast('Cuéntale qué pasa'); return; }
+  const cur = LIVE.ex.map(e => `${e.n}: ${e.sets.map(s => `${s.kg || '—'}kg×${s.reps}${s.done ? ' (hecha)' : ''}`).join(', ')}${e.rng ? ' · objetivo ' + e.rng[0] + '-' + e.rng[1] + ' RIR' + e.rir : ''}`).join('\n');
+  const ctx = [ctxProfile(), `SESIÓN EN MARCHA «${LIVE.title}» (empezó hace ${Math.round((Date.now() - LIVE.start) / 60000)} min):\n${cur}`, ctxRecovery()].join('\n\n');
+  aiGo('Adaptando tu sesión…', () => aiRun('live', ctx, txt, 'ajustar_sesion', {max:2000}), r => {
+    AIW = {live:r};
+    aiBody(`<div class="ai-res"><p>${mdLite(r.mensaje)}</p><ul class="ai-ch">${(r.cambios || []).map(c => `<li><b>${cap(c.accion)}</b> ${esc(c.ejercicio || '')}${c.nuevo ? ' → ' + esc(c.nuevo) : ''}${c.series ? ' · ' + c.series + ' series' : ''}${c.reps ? ' · ' + esc(c.reps) : ''}${c.kg ? ' · ' + fmt(c.kg, 1) + ' kg' : ''}<small>${esc(c.motivo || '')}</small></li>`).join('')}</ul></div>`);
+    aiFoot(`<button class="btn" data-act="live-open">Volver sin cambios</button><button class="btn pri" data-act="ai-l-apply">${ic('check', 'sm')} Aplicar a la sesión</button>`);
+  });
+}
+function aiLiveApply(){
+  const r = AIW && AIW.live; if(!r || !LIVE) return;
+  const find = n => LIVE.ex.findIndex(e => norm(e.n) === norm(n || '')) ;
+  for(const c of r.cambios || []){
+    const i = find(c.ejercicio), e = LIVE.ex[i];
+    if(c.accion === 'quitar' && e){ if(!e.sets.some(s => s.done)) LIVE.ex.splice(i, 1); else e.sets = e.sets.filter(s => s.done); }
+    else if(c.accion === 'cambiar' && e && c.nuevo){ const done = e.sets.filter(s => s.done); const nx = liveExercise(c.nuevo, Math.max(1, e.sets.length - done.length), pn(c.reps) || (e.rng ? e.rng[0] : 10), e.rest); if(c.kg) nx.sets.forEach(s => s.kg = c.kg); nx.why = c.motivo || ''; if(done.length){ e.sets = done; LIVE.ex.splice(i + 1, 0, nx); } else LIVE.ex[i] = Object.assign(nx, {rng:e.rng, rir:e.rir}); }
+    else if(c.accion === 'añadir' && c.nuevo){ const nx = liveExercise(c.nuevo, c.series || 3, pn(c.reps) || 10, 75); if(c.kg) nx.sets.forEach(s => s.kg = c.kg); LIVE.ex.push(nx); }
+    else if(c.accion === 'series' && e && c.series){ const done = e.sets.filter(s => s.done).length, want = Math.max(done, c.series); while(e.sets.length > want) e.sets.pop(); while(e.sets.length < want){ const l = e.sets[e.sets.length - 1] || {kg:'', reps:10}; e.sets.push({kg:l.kg, reps:l.reps, s:l.s, done:false}); } }
+    else if(c.accion === 'carga' && e && c.kg){ e.sets.forEach(s => { if(!s.done) s.kg = c.kg; }); }
+  }
+  livePut(); closeModal(true); openLive(); toast(ic('check', 'sm') + ' Sesión ajustada');
+}
+
+/* ========== 4 · NUTRICIÓN: revisión semanal por peso y medidas ========== */
+function aiNutriOpen(){
+  aiModal('Revisión nutricional', '', '');
+  const ctx = [ctxProfile(), ctxNutrition(), ctxRecovery(), ctxWeek(weekStart(todayISO()))].join('\n\n');
+  aiGo('Analizando tu peso, tus medidas y lo que has comido…', () => aiRun('nutri', ctx, 'Haz mi revisión nutricional semanal: ¿ajustamos calorías y comidas según cómo bajan mi peso y mis medidas?', 'ajuste_nutricional', {max:2500}), r => {
+    AIW = {nut:r}; const P = S.profile, nowAdj = +P.kcalAdj || 0, nx = clamp(nowAdj + (+r.kcal_cambio || 0), -500, 500), T0 = targets(todayISO());
+    const wk = Array.from({length:7}, (_, i) => addD(todayISO(), i)), avg = (adj) => { const keep = P.kcalAdj; P.kcalAdj = adj; const v = avgOf(wk.map(x => targets(x).kcal)); P.kcalAdj = keep; return v; }, a0 = avg(nowAdj), a1 = avg(nx);
+    const floorHit = r.kcal_cambio < 0 && Math.abs((a1 - a0) - (nx - nowAdj)) > 20;
+    const C = {mantener:'muted', bajar:'warn', subir:'good'};
+    aiBody(`<div class="ai-res"><div class="ai-dec"><span class="${C[r.decision]}">${cap(r.decision)}</span><b>${r.kcal_cambio ? sgn(r.kcal_cambio, 0) + ' kcal/día' : 'sin cambios'}</b><small>Media de los próximos 7 días: ${fk(a0)} → ${fk(a1)} kcal${r.proteina_g_kg ? ' · proteína ' + fmt(r.proteina_g_kg, 1) + ' g/kg' : ''}${floorHit ? '. En los días de entreno no bajo de tu metabolismo basal, así que el recorte se nota sobre todo en los días suaves.' : ''}</small></div>
+      <div class="ai-kv">${r.ritmo_real ? `<div><span>Ritmo real</span><p>${esc(r.ritmo_real)}</p></div>` : ''}${r.adherencia ? `<div><span>Adherencia</span><p>${esc(r.adherencia)}</p></div>` : ''}${r.medidas ? `<div><span>Medidas</span><p>${esc(r.medidas)}</p></div>` : ''}</div>
+      <p>${mdLite(r.motivo)}</p>${(r.en_las_comidas || []).length ? `<div class="sub-h">En tus comidas</div><ul class="hy-notes">${r.en_las_comidas.map(x => `<li>${mdLite(x)}</li>`).join('')}</ul>` : ''}
+      <p class="muted" style="font-size:12.5px">Próxima revisión: en ${r.revisar_en_dias || 7} días.</p></div>`);
+    aiFoot(`<button class="btn" data-act="close-modal">Cerrar</button>${r.decision !== 'mantener' || r.proteina_g_kg ? `<button class="btn pri" data-act="ai-n-apply">${ic('check', 'sm')} Aplicar${r.rehacer_menu ? ' y rehacer el menú' : ''}</button>` : `<button class="btn pri" data-act="ai-n-apply">${ic('check', 'sm')} Anotar revisión</button>`}`);
+  });
+}
+function aiNutriApply(){
+  const r = AIW && AIW.nut; if(!r) return; const P = S.profile, u = snapshotUndo('Revisión nutricional aplicada'), prev = +P.kcalAdj || 0;
+  P.kcalAdj = clamp(prev + (+r.kcal_cambio || 0), -500, 500); if(r.kcal_cambio){ P.kcalAdjWhy = 'revisión IA del ' + shortDate(todayISO()); P.kcalAdjDate = todayISO(); }
+  if(r.proteina_g_kg && r.proteina_g_kg >= 1.6 && r.proteina_g_kg <= 2.6) P.protKg = r.proteina_g_kg;
+  (P.aiNut ||= []).push({date:todayISO(), decision:r.decision, delta:+r.kcal_cambio || 0, msg:r.motivo, next:addD(todayISO(), r.revisar_en_dias || 7)}); P.aiNut = P.aiNut.slice(-20);
+  save(); closeModal(true); render(); u();
+  if(r.rehacer_menu) setTimeout(() => aiMenuOpen(weekStart(addD(todayISO(), new Date().getDay() >= 5 || new Date().getDay() === 0 ? 7 : 0)), 'Rehaz el menú con mis nuevas calorías.'), 250);
+}
+
+/* ========== 5 · NUTRICIÓN: menú de la semana ========== */
+function aiMenuOpen(ws, pre){
+  ws = ws || menuWeek();
+  aiModal('Menú de la semana con IA', `<p class="ai-lead">Semana del <b>${shortDate(ws)}</b> al <b>${shortDate(addD(ws, 6))}</b>. Elige los alimentos según tus entrenos y tus gustos; Pulso calculará los gramos con tu objetivo de cada día.</p>
+    <textarea class="inp ai-ta" id="ai-m-brief" rows="3" placeholder="Ej.: esta semana quiero más comida venezolana; el miércoles ceno fuera; batch cooking el domingo">${esc(pre || '')}</textarea>
+    <label class="hy-tp" style="margin-top:10px"><input type="checkbox" id="ai-m-keep" checked><span class="hy-tp-b"><b>Respetar los días que ya tengo hechos</b><small>Solo rellena los días sin menú.</small></span></label>`,
+    `<button class="btn" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="ai-m-go" data-ws="${ws}">${AI_SPARK} Preparar menú</button>`);
+}
+function aiMenuGo(ws){
+  const brief = $('#ai-m-brief').value.trim(), keep = $('#ai-m-keep').checked, days = Array.from({length:7}, (_, i) => addD(ws, i)).filter(d => !keep || !mnItems(d).length);
+  if(!days.length){ toast('Todos los días ya tienen menú: desmarca «Respetar…» para rehacerlos'); return; }
+  const tgt = days.map(d => { const T = targets(d), W = workoutsOn(d).concat(planOn(d)).filter(w => w.sport !== 'fue' || true); return `${d} (${aiDate(d)}): día ${DAYTYPES[T.type].toLowerCase()} · ${fk(T.kcal)} kcal, P ${fk(T.p)}, HC ${fk(T.c)}, G ${fk(T.fat)} · entreno: ${W.length ? W.map(w => (SPORTS[w.sport] || SPORTS.otr).n + ' ' + fmtMin(w.min || planMinOf(w)) + ' «' + (w.title || '') + '»').join(' + ') : 'descanso'}`; }).join('\n');
+  const ctx = [ctxProfile(), 'DÍAS A PLANIFICAR:\n' + tgt, ctxFoods()].join('\n\n');
+  aiGo('Preparando tu menú…', () => aiRun('menu', ctx, `Prepara el menú de estos días.${brief ? ' ' + brief : ''}`, 'menu_semana', {max:9000}), r => {
+    AIW = {menu:r};
+    const name = it => { const f = (it.id && FOOD_MAP.get(it.id)) || resolveFood(it.food); return f ? esc(f.n) + (it.g ? ` <small>${fk(it.g)} g</small>` : '') : `<span class="warn">${esc(it.food)}?</span>`; };
+    aiBody(`<div class="ai-res">${(r.notas || []).length ? `<ul class="hy-notes" style="margin-top:0">${r.notas.map(n => `<li>${mdLite(n)}</li>`).join('')}</ul>` : ''}${r.batch ? `<p><b>Batch cooking:</b> ${esc(r.batch)}</p>` : ''}
+      <div class="tbl-wrap" style="max-height:none"><table class="tbl ai-mt"><thead><tr><th>Día</th>${MEALS.map(m => `<th>${m.n}</th>`).join('')}</tr></thead><tbody>${(r.dias || []).map(d => `<tr><td><b>${aiDate(d.fecha)}</b></td>${MEALS.map(m => `<td>${((d.comidas || {})[m.id] || []).map(name).join('<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`);
+    aiFoot(`<button class="btn" data-act="close-modal">Descartar</button><button class="btn pri" data-act="ai-m-apply">${ic('check', 'sm')} Poner en mi menú</button>`);
+  });
+}
+function aiMenuApply(){
+  const r = AIW && AIW.menu; if(!r) return; const u = snapshotUndo('Menú de la IA puesto');
+  const o = {source:'pulso-menu', days:Object.fromEntries((r.dias || []).map(d => [d.fecha, {meals:Object.fromEntries(Object.entries(d.comidas || {}).map(([k, L]) => [k, (L || []).map(it => ({id:it.id, food:it.food, g:it.g}))]))}]))};
+  const lines = importMenu(o); save(); closeModal(true); location.hash = '#dieta'; render(); u();
+  const miss = lines.find(l => /bad/.test(l)); if(miss) setTimeout(() => toast(miss.replace(/<[^>]+>/g, '').slice(0, 160)), 400);
+}
+
+/* ========== 6 · NUTRICIÓN: registrar con foto o texto ========== */
+function aiLogOpen(d){
+  d = d || CUR || todayISO(); const h = new Date().getHours(), mDef = h < 10 ? 'des' : h < 12.5 ? 'mm' : h < 16 ? 'alm' : h < 19.5 ? 'mer' : 'cen';
+  AIW = {img:null, d};
+  aiModal('Registrar comida con IA', `<div class="ai-log"><label class="ai-photo" id="ai-ph"><input type="file" accept="image/*" capture="environment" data-ch="ai-photo" hidden><span>${ic('scan')} Hacer o elegir una foto</span></label>
+    <textarea class="inp ai-ta" id="ai-f-txt" rows="3" placeholder="O escríbelo: «arepa con pollo mechado y aguacate, un plátano y un café con leche»"></textarea>
+    <div class="ai-row"><span>Comida</span><select class="inp sm" id="ai-f-meal">${MEALS.map(m => `<option value="${m.id}" ${m.id === mDef ? 'selected' : ''}>${m.n}</option>`).join('')}</select><span>Día</span><input class="inp sm" type="date" id="ai-f-d" value="${d}"></div></div>`,
+    `<button class="btn" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="ai-f-go">${AI_SPARK} Analizar</button>`);
+}
+async function aiPhoto(el){
+  const f = el.files && el.files[0]; if(!f) return;
+  const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(f); });
+  const k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', 0.82); AIW.img = url.split(',')[1];
+  const ph = $('#ai-ph'); if(ph) ph.innerHTML = `<img src="${url}" alt="Foto de la comida"><span class="muted">Toca para cambiarla</span><input type="file" accept="image/*" capture="environment" data-ch="ai-photo" hidden>`;
+}
+function aiLogGo(){
+  const txt = ($('#ai-f-txt').value || '').trim(), meal = $('#ai-f-meal').value, d = $('#ai-f-d').value || todayISO();
+  if(!txt && !AIW.img){ toast('Haz una foto o escribe lo que has comido'); return; }
+  const img = AIW.img; AIW.d = d; AIW.meal = meal;
+  aiGo('Identificando los alimentos…', () => aiRun('log', ctxFoods(), `Registra esta comida (${(MEALS.find(m => m.id === meal) || {}).n}).${txt ? ' Descripción: ' + txt : ' Mira la foto.'}`, 'registrar_comida', {max:1800, images: img ? [img] : []}), r => {
+    const rows = (r.items || []).map(it => ({f: (it.id && FOOD_MAP.get(it.id)) || resolveFood(it.food), it}));
+    AIW = Object.assign(AIW, {log:r, rows});
+    const tot = sumItems(rows.filter(x => x.f).map(x => ({f:x.f.id, g:x.it.g})));
+    aiBody(`<div class="ai-res">${r.nota ? `<p>${mdLite(r.nota)}</p>` : ''}<table class="tbl hy-t"><thead><tr><th>Alimento</th><th class="num">Gramos</th><th class="num">kcal</th></tr></thead><tbody>${rows.map((x, i) => `<tr><td>${x.f ? `<b>${esc(x.f.n)}</b>${x.f.v ? ` <small style="display:inline">${esc(x.f.v)}</small>` : ''}` : `<span class="warn">${esc(x.it.food)} · no está en tu base</span>`}${x.it.confianza === 'baja' ? ' <span class="hy-L lite">a ojo</span>' : ''}</td><td class="num"><input class="inp sm ai-g" type="number" min="0" value="${Math.round(x.it.g)}" data-in="ai-g" data-i="${i}"></td><td class="num" id="ai-k-${i}">${x.f ? fk(x.f.kcal * x.it.g / 100) : '—'}</td></tr>`).join('')}</tbody></table>
+      <p class="muted" style="font-size:13px" id="ai-tot">Total: <b>${fk(tot.kcal)} kcal</b> · P ${fk(tot.p)} · HC ${fk(tot.c)} · G ${fk(tot.fat)}</p></div>`);
+    aiFoot(`<button class="btn" data-act="close-modal">Descartar</button><button class="btn pri" data-act="ai-f-apply">${ic('check', 'sm')} Añadir al diario</button>`);
+  });
+}
+function aiLogApply(){
+  const W = AIW; if(!W || !W.rows) return; const ok = W.rows.filter(x => x.f && x.it.g > 0); if(!ok.length){ toast('Nada que añadir'); return; }
+  const u = snapshotUndo('Comida registrada'), day = S.days[W.d] ||= {items:[]};
+  ok.forEach(x => day.items.push({id:uid('i'), m:W.meal, f:x.f.id, g:Math.round(x.it.g)})); CUR = W.d;
+  save(); closeModal(true); location.hash = '#dieta'; render(); u();
+}
+
+/* ========== 7 · NUTRICIÓN: cuadrar el día ========== */
+function aiDayOpen(d){
+  d = d || CUR || todayISO();
+  aiModal('Cuadrar el día', `<p class="ai-lead">¿Qué ha pasado hoy? Rehará solo las comidas que te quedan.</p><textarea class="inp ai-ta" id="ai-d-txt" rows="3" placeholder="Ej.: He almorzado fuera: hamburguesa con patatas y una cerveza sin alcohol. Esta tarde tengo rodillo de 1 h."></textarea>`,
+    `<button class="btn" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="ai-d-go" data-d="${d}">${AI_SPARK} Cuadrar</button>`);
+}
+function aiDayGo(d){
+  const txt = ($('#ai-d-txt').value || '').trim(), T = targets(d), it = dayItems(d), s = sumItems(it), h = new Date().getHours();
+  const ctx = [ctxProfile(), `DÍA ${d} (${aiDate(d)}), hora actual ${h}:${String(new Date().getMinutes()).padStart(2, '0')}. Objetivo ${fk(T.kcal)} kcal · P ${fk(T.p)} · HC ${fk(T.c)} · G ${fk(T.fat)}. Lleva ${fk(s.kcal)} kcal · P ${fk(s.p)} · HC ${fk(s.c)} · G ${fk(s.fat)}.\nRegistrado: ${it.map(i => `${i.m}: ${FOOD_MAP.get(i.f) ? FOOD_MAP.get(i.f).n : i.f} ${fk(i.g)} g`).join('; ') || 'nada'}\nMenú previsto: ${mnItems(d).map(i => `${i.m}: ${FOOD_MAP.get(i.f) ? FOOD_MAP.get(i.f).n : i.f}`).join('; ') || 'sin menú'}\nEntreno de hoy: ${workoutsOn(d).concat(planOn(d)).map(w => (SPORTS[w.sport] || SPORTS.otr).n + ' ' + fmtMin(w.min || planMinOf(w)) + (w.planMin != null || w.src ? '' : ' (pendiente)')).join(' + ') || 'ninguno'}`, ctxFoods()].join('\n\n');
+  aiGo('Cuadrando tu día…', () => aiRun('day', ctx, txt || 'Cuadra lo que me queda de hoy.', 'ajustar_dia', {max:2500}), r => {
+    AIW = {day:r, d};
+    const nm = it => { const f = (it.id && FOOD_MAP.get(it.id)) || resolveFood(it.food); return f ? esc(f.n) + (it.g ? ` ${fk(it.g)} g` : '') : `<span class="warn">${esc(it.food)}?</span>`; };
+    aiBody(`<div class="ai-res"><p>${mdLite(r.mensaje)}</p>${(r.comido || []).length ? `<div class="sub-h">Lo que apunto como comido</div><ul class="ai-ch">${r.comido.map(c => `<li><b>${(MEALS.find(m => m.id === c.comida) || {}).n || c.comida}</b> · ${nm(c)}</li>`).join('')}</ul>` : ''}
+      ${r.resto && Object.keys(r.resto).length ? `<div class="sub-h">Lo que te queda</div><ul class="ai-ch">${Object.entries(r.resto).filter(([, L]) => L && L.length).map(([k, L]) => `<li><b>${(MEALS.find(m => m.id === k) || {}).n || k}</b> · ${L.map(nm).join(', ')}</li>`).join('')}</ul><p class="muted" style="font-size:12.5px">Pulso calculará los gramos de lo que no lleva cantidad.</p>` : ''}</div>`);
+    aiFoot(`<button class="btn" data-act="close-modal">Descartar</button><button class="btn pri" data-act="ai-d-apply">${ic('check', 'sm')} Aplicar</button>`);
+  });
+}
+function aiDayApply(){
+  const W = AIW; if(!W || !W.day) return; const r = W.day, d = W.d, u = snapshotUndo('Día cuadrado');
+  const day = S.days[d] ||= {items:[]};
+  (r.comido || []).forEach(c => { const f = (c.id && FOOD_MAP.get(c.id)) || resolveFood(c.food); if(f && c.g > 0) day.items.push({id:uid('i'), m:MEAL_KEYS[c.comida] || c.comida, f:f.id, g:Math.round(c.g)}); });
+  const keys = Object.keys(r.resto || {}).filter(k => Array.isArray(r.resto[k]) && r.resto[k].length);
+  if(keys.length){ const M = S.menu[d] ||= {items:[]}; M.items = M.items.filter(i => !keys.includes(i.m)); keys.forEach(k => r.resto[k].forEach(it => { const f = (it.id && FOOD_MAP.get(it.id)) || resolveFood(it.food); if(f) M.items.push({id:uid('n'), m:k, f:f.id, g: it.g > 0 ? r1(it.g) : null, lock: it.g > 0}); })); }
+  save(); closeModal(true); render(); u();
+}
+
+/* ========== 8 · CHAT con tu entrenador ========== */
+let AIC = [], AIC_SYS = null;   // conversación de esta sesión y su contexto (fijo durante la conversación, para aprovechar la caché)
+function aiChatOpen(){
+  const hist = AIC.filter(m => m.ui).map(m => m.ui).join('');
+  openModal(`<div class="ai-chat"><div class="ai-msgs" id="ai-msgs">${hist || `<div class="ai-hello"><p>Pregúntame lo que quieras sobre tu entreno, tu gimnasio, tu comida o tu recuperación. Veo tus datos de Pulso.</p><div class="ai-chips">${['¿Qué hago hoy en el gimnasio?', '¿Cómo voy de peso y medidas?', 'Ajusta mis calorías', 'Revisa mi semana de gimnasio', 'Prepárame el menú de la semana que viene'].map(t => `<button class="chip" data-act="ai-c-chip" data-v="${esc(t)}">${t}</button>`).join('')}</div></div>`}</div>
+    <div class="ai-in"><textarea class="inp" id="ai-c-txt" rows="1" placeholder="Escribe a tu entrenador…" data-in="ai-c-grow"></textarea><button class="btn pri" data-act="ai-c-send" aria-label="Enviar">${ic('up')}</button></div></div>`,
+    {title: AI_SPARK + ' Tu entrenador IA', cls:'lg ai-m ai-cm', foot: AIC.length ? '<button class="btn sm" data-act="ai-c-new">Nueva conversación</button>' : ''});
+  const m = $('#ai-msgs'); if(m) m.scrollTop = m.scrollHeight; setTimeout(() => { const t = $('#ai-c-txt'); if(t) t.focus(); }, 50);
+}
+async function aiChatSend(text){
+  text = (text || '').trim(); if(!text) return; if(!aiOn()){ aiChatAdd(aiErr({message:'Para hablar con tu entrenador pega tu clave de la API en Ajustes → Pulso IA.', code:'nokey'})); return; }
+  const t = $('#ai-c-txt'); if(t) t.value = '';
+  const hello = MODAL && MODAL.el.querySelector('.ai-hello'); if(hello) hello.remove();
+  const pend = AIC.filter(m => m.role === 'assistant').slice(-1)[0], toolRes = pend && pend.content.filter(b => b.type === 'tool_use').map(b => ({type:'tool_result', tool_use_id:b.id, content: AI_DONE.has(b.id) ? 'El usuario lo aplicó en Pulso.' : 'El usuario no lo ha aplicado (todavía).'})) || [];
+  const ui = `<div class="ai-u">${esc(text)}</div>`; AIC.push({role:'user', content: toolRes.concat([{type:'text', text}]), ui}); aiChatAdd(ui);
+  aiChatAdd(`<div class="ai-a ai-wait">${aiLoading('')}</div>`);
+  const system = AIC_SYS || (AIC_SYS = [SK.base, SK.chat, 'Skills disponibles (aplícalas cuando toque):', SK.gym.replace('{EXS}', Object.keys(HX).join(', ')), SK.gymReview, SK.nutri, SK.menu, SK.log, SK.day, 'CONTEXTO (hoy es ' + aiDate(todayISO()) + '):\n' + [ctxProfile(), ctxWeek(weekStart(todayISO())), ctxGym(), ctxRecovery(), ctxNutrition()].join('\n\n')].join('\n\n'));
+  try{
+    const j = await aiCall({system, messages: AIC.map(m => ({role:m.role, content:m.content})), tools: Object.values(TOOLS), max:5000, cache:true});
+    const w = MODAL && MODAL.el.querySelector('.ai-wait'); if(w) w.remove();
+    const html = (j.content || []).map(b => b.type === 'text' ? `<div class="ai-a">${mdLite(b.text)}</div>` : b.type === 'tool_use' ? aiToolCard(b) : '').join('');
+    AIC.push({role:'assistant', content:j.content, ui:html}); aiChatAdd(html);
+    const f = MODAL && MODAL.el.querySelector('.modal-f'); if(f && !f.innerHTML.trim()) f.innerHTML = '<button class="btn sm" data-act="ai-c-new">Nueva conversación</button>';
+  }catch(e){ const w = MODAL && MODAL.el.querySelector('.ai-wait'); if(w) w.remove(); AIC.pop(); aiChatAdd(aiErr(e)); }
+}
+function aiChatAdd(html){ const m = $('#ai-msgs'); if(!m) return; m.insertAdjacentHTML('beforeend', html); m.scrollTop = m.scrollHeight; }
+const AI_DONE = new Set(), AI_TU = new Map();
+const AI_TOOL_N = {programa_gimnasio:'Programa de gimnasio', revision_gimnasio:'Revisión del gimnasio', ajustar_sesion:'Ajuste de la sesión', ajuste_nutricional:'Ajuste de calorías', menu_semana:'Menú', registrar_comida:'Registro de comida', ajustar_dia:'Cuadrar el día'};
+function aiToolCard(b){
+  AI_TU.set(b.id, b);
+  return `<div class="ai-tool"><div>${AI_SPARK}<b>${AI_TOOL_N[b.name] || b.name}</b><span class="muted">propuesta lista</span></div><button class="btn sm pri" data-act="ai-c-tool" data-id="${b.id}">Ver y aplicar</button></div>`;
+}
+function aiToolOpen(id){
+  const b = AI_TU.get(id); if(!b) return; const r = b.input, back = '<button class="btn" data-act="ai-chat">Volver al chat</button>';
+  const done = () => AI_DONE.add(id);
+  if(b.name === 'programa_gimnasio'){ const H = hyH() || hyDef(); AIW = {prog:r, tp: r.ajustar_trainingpeaks ?? H.tp, days:(r.sesiones || []).length, len:H.len || 60, focus: r.foco || H.focus, onApply:done}; aiModal('Programa de gimnasio', aiGymPreview(r), back + `<button class="btn pri" data-act="ai-g-apply">${ic('check', 'sm')} Aplicar programa</button>`); }
+  else if(b.name === 'revision_gimnasio'){ AIW = {rev:r, onApply:done}; aiModal('Revisión del gimnasio', `<div class="ai-res"><p>${mdLite(r.resumen)}</p><ul class="ai-ch">${(r.decisiones || []).map(x => `<li><b>${esc(x.ejercicio)}</b> · ${esc(x.decision)}${x.kg != null ? ' · ' + fmt(x.kg, 1) + ' kg' : ''}<small>${esc(x.motivo || '')}</small></li>`).join('')}</ul></div>`, back + `<button class="btn pri" data-act="ai-r-apply">${ic('check', 'sm')} Poner estas cargas</button>`); }
+  else if(b.name === 'ajuste_nutricional'){ AIW = {nut:r, onApply:done}; aiModal('Ajuste de calorías', `<div class="ai-res"><div class="ai-dec"><span>${cap(r.decision)}</span><b>${r.kcal_cambio ? sgn(r.kcal_cambio, 0) + ' kcal/día' : 'sin cambios'}</b></div><p>${mdLite(r.motivo)}</p>${(r.en_las_comidas || []).length ? `<ul class="hy-notes">${r.en_las_comidas.map(x => `<li>${mdLite(x)}</li>`).join('')}</ul>` : ''}</div>`, back + `<button class="btn pri" data-act="ai-n-apply">${ic('check', 'sm')} Aplicar</button>`); }
+  else if(b.name === 'menu_semana'){ AIW = {menu:r, onApply:done}; aiModal('Menú', `<div class="ai-res">${(r.dias || []).map(d => `<p><b>${aiDate(d.fecha)}</b>: ${MEALS.map(m => ((d.comidas || {})[m.id] || []).length ? m.n.toLowerCase() + ' ' + d.comidas[m.id].map(x => esc(x.food)).join(', ') : '').filter(Boolean).join(' · ')}</p>`).join('')}</div>`, back + `<button class="btn pri" data-act="ai-m-apply">${ic('check', 'sm')} Poner en mi menú</button>`); }
+  else if(b.name === 'registrar_comida'){ const rows = (r.items || []).map(it => ({f:(it.id && FOOD_MAP.get(it.id)) || resolveFood(it.food), it})); AIW = {rows, d:todayISO(), meal: r.comida || 'alm', onApply:done}; aiModal('Registro de comida', `<div class="ai-res"><ul class="ai-ch">${rows.map(x => `<li>${x.f ? esc(x.f.n) : `<span class="warn">${esc(x.it.food)}?</span>`} · ${fk(x.it.g)} g</li>`).join('')}</ul></div>`, back + `<button class="btn pri" data-act="ai-f-apply">${ic('check', 'sm')} Añadir al diario</button>`); }
+  else if(b.name === 'ajustar_dia'){ AIW = {day:r, d: r.fecha || todayISO(), onApply:done}; aiModal('Cuadrar el día', `<div class="ai-res"><p>${mdLite(r.mensaje)}</p></div>`, back + `<button class="btn pri" data-act="ai-d-apply">${ic('check', 'sm')} Aplicar</button>`); }
+  else if(b.name === 'ajustar_sesion'){ if(!LIVE){ toast('Abre la sesión en marcha para aplicarlo'); return; } AIW = {live:r, onApply:done}; aiModal('Ajuste de la sesión', `<div class="ai-res"><p>${mdLite(r.mensaje)}</p></div>`, back + `<button class="btn pri" data-act="ai-l-apply">${ic('check', 'sm')} Aplicar</button>`); }
+}
+const aiDoneWrap = fn => () => { const cb = AIW && AIW.onApply; fn(); if(cb) cb(); };
+
+/* ========== Ajustes ========== */
+function aiSettingsCard(){
+  const c = aiCfg(), mo = todayISO().slice(0, 7), U = (c.usage || {})[mo] || {in:0, out:0, n:0};
+  return `<div class="card sec ai-set"><h2><span class="h2l">${AI_SPARK} Pulso IA ${info('La IA usa la API de Claude (Anthropic) con tu propia clave. La clave se guarda solo en este dispositivo: no se sincroniza con GitHub ni va en las copias. Cada consulta envía a Anthropic los datos de Pulso que necesita esa función.')}</span><span class="h2r">${c.key ? '<span class="good">' + ic('check', 'sm') + ' Conectada</span>' : '<span class="warn">Sin clave</span>'}</span></h2>
+    <div class="fgrid"><div class="fld"><label for="ai-key">Clave de la API de Anthropic</label><input class="inp" id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.key ? 'Guardada · ' + c.key.slice(0, 7) + '…' + c.key.slice(-4) : 'sk-ant-…'}"></div>
+      <div class="fld"><label for="ai-model">Modelo</label><select class="inp" id="ai-model" data-ch="ai-model">${AI_MODELS.map(([v, n]) => `<option value="${v}" ${(c.model || AI_MODELS[0][0]) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px"><button class="btn sm pri" data-act="ai-key-save">Guardar clave</button><button class="btn sm" data-act="ai-key-test" ${c.key ? '' : 'disabled'}>Probar conexión</button>${c.key ? '<button class="btn sm" data-act="ai-key-del">Quitar clave</button>' : ''}<a class="btn sm ghost" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Conseguir una clave</a></div>
+    <p class="muted" style="font-size:12.5px;margin:6px 0 14px">Se paga aparte de tu suscripción de Claude, por uso. Pon un límite de gasto en la consola de Anthropic. Este mes: <b>${U.n}</b> consultas · ${fk(U.in / 1000)} mil tokens de entrada y ${fk(U.out / 1000)} mil de salida.</p>
+    <div class="fld"><label for="ai-about">Sobre mí, para tu entrenador ${info('Lo que la IA debe saber siempre: horario, intolerancias o alimentos que no tomas, gustos, lesiones o molestias, material de tu gimnasio, objetivos. Se sincroniza con tus datos.')}</label><textarea class="inp" id="ai-about" rows="4" data-ch="ai-about" placeholder="Ej.: horario de trabajo y de entreno, alimentos que no tomas o no toleras, gustos, molestias o lesiones, material de tu gimnasio.">${esc(S.profile.aiAbout || '')}</textarea></div></div>`;
+}
+
+/* ========== ganchos en la interfaz ========== */
+const AI = {slot(k, ...a){
+  switch(k){
+    case 'settings': return aiSettingsCard();
+    case 'gym-intro': return aiBtn('ai-g-open', 'Diseñar con IA', '', 'pri');
+    case 'gym-head': return aiBtn('ai-g-open', 'Rediseñar con IA') + aiBtn('ai-r-open', 'Revisión semanal');
+    case 'gym-note': { const H = a[0]; return H && H.ai && H.ai.until >= todayISO() ? `<div class="ai-note">${AI_SPARK}<div><b>Revisión del ${shortDate(H.ai.date)}</b><p>${mdLite(H.ai.msg)}</p>${Object.keys(H.ai.loads || {}).length ? `<small class="muted">Las cargas de la tabla ya son las de tu revisión.</small>` : ''}</div></div>` : ''; }
+    case 'live': return aiBtn('ai-l-open', 'Ajustar con IA');
+    case 'menu-head': return aiBtn('ai-m-open', 'Menú con IA', `data-ws="${a[0] || ''}"`);
+    case 'diet-head': return aiBtn('ai-f-open', 'Foto o texto') + aiBtn('ai-d-open', 'Cuadrar el día');
+    case 'body-head': return aiBtn('ai-n-open', 'Revisión nutricional', '', 'pri');
+    case 'body-note': { const L = (S.profile.aiNut || []).slice(-1)[0]; if(!L) return ''; const due = L.next && L.next <= todayISO();
+      return `<div class="ai-note ${due ? 'due' : ''}">${AI_SPARK}<div><b>${due ? 'Toca revisión nutricional' : 'Última revisión nutricional · ' + shortDate(L.date)}</b><p>${cap(L.decision)}${L.delta ? ' · ' + sgn(L.delta, 0) + ' kcal/día' : ''} — ${esc(L.msg || '')}</p><small class="muted">Ajuste vigente: ${S.profile.kcalAdj ? sgn(S.profile.kcalAdj, 0) + ' kcal/día' : 'ninguno'}${L.next ? ' · próxima revisión el ' + shortDate(L.next) : ''}</small></div>${due ? aiBtn('ai-n-open', 'Revisar ahora', '', 'pri') : S.profile.kcalAdj ? '<button class="btn sm" data-act="ai-n-reset">Quitar ajuste</button>' : ''}</div>`; }
+  }
+  return '';
+}};
+Object.assign(ACT, {
+  'ai-chat': () => aiChatOpen(),
+  'ai-c-send': () => aiChatSend(($('#ai-c-txt') || {}).value),
+  'ai-c-chip': el => aiChatSend(el.dataset.v),
+  'ai-c-new': () => { AIC = []; AIC_SYS = null; AI_TU.clear(); AI_DONE.clear(); aiChatOpen(); },
+  'ai-c-tool': el => aiToolOpen(el.dataset.id),
+  'ai-g-open': () => aiGymOpen(), 'ai-g-go': () => aiGymGo(), 'ai-g-apply': aiDoneWrap(aiGymApply),
+  'ai-r-open': () => aiReviewOpen(), 'ai-r-apply': aiDoneWrap(aiReviewApply),
+  'ai-l-open': () => aiLiveOpen(), 'ai-l-go': () => aiLiveGo(), 'ai-l-apply': aiDoneWrap(aiLiveApply), 'ai-l-chip': el => { const t = $('#ai-l-txt'); if(t){ t.value = el.dataset.v; } aiLiveGo(); },
+  'ai-n-open': () => aiNutriOpen(), 'ai-n-apply': aiDoneWrap(aiNutriApply), 'ai-n-reset': () => { const u = snapshotUndo('Ajuste de calorías quitado'); S.profile.kcalAdj = 0; save(); render(); u(); },
+  'ai-m-open': el => aiMenuOpen(el.dataset.ws || null), 'ai-m-go': el => aiMenuGo(el.dataset.ws), 'ai-m-apply': aiDoneWrap(aiMenuApply),
+  'ai-f-open': () => aiLogOpen(CUR), 'ai-f-go': () => aiLogGo(), 'ai-f-apply': aiDoneWrap(aiLogApply),
+  'ai-d-open': () => aiDayOpen(CUR), 'ai-d-go': el => aiDayGo(el.dataset.d), 'ai-d-apply': aiDoneWrap(aiDayApply),
+  'ai-key-save': () => { const v = ($('#ai-key').value || '').trim(); if(!v){ toast('Pega tu clave primero'); return; } if(!/^sk-ant-/.test(v)){ toast('Esa no parece una clave de Anthropic (empiezan por sk-ant-)'); return; } const c = aiCfg(); c.key = v; aiPut(c); render(); toast(ic('check', 'sm') + ' Clave guardada en este dispositivo'); },
+  'ai-key-del': () => { const c = aiCfg(); delete c.key; aiPut(c); render(); toast('Clave quitada de este dispositivo'); },
+  'ai-key-test': async el => { el.disabled = true; el.textContent = 'Probando…'; try{ await aiCall({system:'Responde solo: OK', messages:[{role:'user', content:'Prueba'}], max:5}); toast(ic('check', 'sm') + ' Conexión correcta con la IA'); }catch(e){ toast(e.message); } render(); }
+});
+Object.assign(CH, {
+  'ai-model': el => { const c = aiCfg(); c.model = el.value; aiPut(c); },
+  'ai-about': el => { S.profile.aiAbout = el.value.trim().slice(0, 2000); save(); },
+  'ai-photo': el => aiPhoto(el)
+});
+Object.assign(IN, {
+  'ai-g': el => { const W = AIW; if(!W || !W.rows) return; const x = W.rows[+el.dataset.i]; if(!x) return; x.it.g = +el.value || 0; const k = $('#ai-k-' + el.dataset.i); if(k && x.f) k.textContent = fk(x.f.kcal * x.it.g / 100); const t = sumItems(W.rows.filter(r => r.f).map(r => ({f:r.f.id, g:r.it.g}))); const tt = $('#ai-tot'); if(tt) tt.innerHTML = `Total: <b>${fk(t.kcal)} kcal</b> · P ${fk(t.p)} · HC ${fk(t.c)} · G ${fk(t.fat)}`; },
+  'ai-c-grow': el => { el.style.height = 'auto'; el.style.height = Math.min(160, el.scrollHeight) + 'px'; }
+});
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey && e.target && e.target.id === 'ai-c-txt'){ e.preventDefault(); aiChatSend(e.target.value); } });
+/* botón flotante del entrenador */
+(function(){ const b = document.createElement('button'); b.className = 'ai-fab'; b.setAttribute('data-act', 'ai-chat'); b.setAttribute('aria-label', 'Tu entrenador IA'); b.innerHTML = AI_SPARK.replace('ic sm', 'ic') + '<span>IA</span>'; document.body.appendChild(b); })();
+render();

@@ -1,0 +1,81 @@
+{
+ "name": "Pulso IA",
+ "short_name": "Pulso IA",
+ "description": "Pulso con entrenador de IA",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0a1220",
+ "theme_color": "#0a1220",
+ "lang": "es",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Añadir comida",
+   "short_name": "Comida",
+   "url": "./?a=comida",
+   "icons": [
+    {
+     "src": "sc-comida.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Registrar peso",
+   "short_name": "Peso",
+   "url": "./?a=peso",
+   "icons": [
+    {
+     "src": "sc-peso.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Tu día",
+   "short_name": "Tu día",
+   "url": "./?a=dia",
+   "icons": [
+    {
+     "src": "sc-dia.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Menú de la semana",
+   "short_name": "Menú",
+   "url": "./?a=menu",
+   "icons": [
+    {
+     "src": "sc-menu.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}

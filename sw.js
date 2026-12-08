@@ -1,11 +1,13 @@
-// Pulso: funciona sin conexión. Versión a04998e3d8
-const CACHE = 'pulso-a04998e3d8';
+// Pulso: funciona sin conexión. Versión ffbace888f
+const CACHE = 'pulso-ffbace888f';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'sc-comida.png', 'sc-peso.png', 'sc-dia.png', 'sc-menu.png'];
+const BASE = new URL('./', self.location).pathname;
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && /^pulso-[0-9a-f]{10}$/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
-  if(r.method !== 'GET' || u.origin !== location.origin) return;   // GitHub y Open Food Facts van directos a la red
+  if(r.method !== 'GET' || u.origin !== location.origin) return;   // GitHub, Anthropic y Open Food Facts van directos a la red
+  if(!u.pathname.startsWith(BASE) || u.pathname.slice(BASE.length).includes('/')) return;   // las otras versiones de la app (p. ej. /v2/) no son cosa de esta
   if(r.mode === 'navigate'){
     // la red primero (para recibir versiones nuevas), con 3 s de margen; si no, la copia guardada
     e.respondWith(new Promise(res => {
