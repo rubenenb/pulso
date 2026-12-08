@@ -1050,6 +1050,18 @@ html[data-theme=light] .fab{box-shadow:0 8px 24px -8px rgba(15,23,42,.35)}
 .swp-ot{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:12.5px}
 .mwc-prev{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
 .mn-prefs .chips{gap:6px}
+.tg-sum{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2);margin-bottom:10px}
+.tg-sum b{color:var(--ink)}
+.tg-g{margin-top:14px}
+.tg-g .chips,.tg-lg{gap:6px}
+.tg-lg{display:flex;flex-wrap:wrap;margin:8px 0 2px;pointer-events:none}
+.chip.tg{display:inline-flex;align-items:center;gap:4px}
+.chip.tg i{font-style:normal;font-size:12px;line-height:1;min-width:0}
+.chip.tg i:empty{display:none}
+.chip.tg.like{background:color-mix(in srgb, var(--good) 22%, var(--surface-2));border-color:color-mix(in srgb, var(--good) 55%, transparent);color:var(--ink)}
+.chip.tg.like i{color:var(--good)}
+.chip.tg.dis{background:color-mix(in srgb, var(--bad) 14%, var(--surface-2));border-color:color-mix(in srgb, var(--bad) 45%, transparent);color:var(--ink-3);text-decoration:line-through;text-decoration-color:color-mix(in srgb, var(--bad) 60%, transparent)}
+.chip.tg.dis i{color:var(--bad);text-decoration:none}
 .chip.sm{font-size:12px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px}
 .chip.sm .ic{width:12px;height:12px}
 @media (max-width:860px){
@@ -1905,6 +1917,8 @@ function migrate(o){
   o.profile.dayAdj = Object.assign(DEF_PROFILE().dayAdj, o.profile.dayAdj||{});
   o.profile.manual = Object.assign(DEF_PROFILE().manual, o.profile.manual||{});
   if(!Array.isArray(o.profile.dislikes)) o.profile.dislikes = [];
+  if(!Array.isArray(o.profile.likes)) o.profile.likes = [];
+  if(!Array.isArray(o.profile.tasteOk)) o.profile.tasteOk = [];
   o.profile.care = Object.assign(DEF_CARE(), o.profile.care && typeof o.profile.care === 'object' ? o.profile.care : {}); for(const k of ['meds', 'appts']) if(!Array.isArray(o.profile.care[k])) o.profile.care[k] = [];
   if(!Array.isArray(o.profile.sports)) o.profile.sports = [];
   if(!o.profile.noHave || typeof o.profile.noHave !== 'object' || Array.isArray(o.profile.noHave)) o.profile.noHave = {};
@@ -5329,6 +5343,13 @@ ICONS.swap = '<path d="M16 3l4 4-4 4"/><path d="M20 7H8a4 4 0 0 0-4 4"/><path d=
 
 /* ---------- preferencias: no me gusta (permanente) y no tengo (hasta fin de semana) ---------- */
 const mnDislikes = () => new Set(S.profile.dislikes || []);
+// Gustos: «me encanta» puntúa mucho; si come poco variado (picky), solo se usa lo que le encanta, lo marcado como normal y lo que ya come
+let TSC = {v:-1};
+function tasteCtx(){
+  if(TSC.v === VER) return TSC; const P = S.profile, likes = new Set(P.likes || []);
+  const ok = P.picky && (likes.size || (P.tasteOk || []).length) ? new Set([...likes, ...(P.tasteOk || []), ...recentIds(400)]) : null;
+  return TSC = {v:VER, likes, ok};
+}
 function mnNoHave(d){ const o = S.profile.noHave || {}, ref = d || todayISO(), out = new Set(); for(const k in o) if(o[k] >= ref) out.add(k); return out; }
 function mnBlocked(d){ const s = mnDislikes(); mnNoHave(d).forEach(x => s.add(x)); return s; }
 function mnPruneNoHave(){ const o = S.profile.noHave || {}, t = addD(todayISO(), -1); for(const k in o) if(o[k] < t) delete o[k]; }
@@ -5366,9 +5387,10 @@ function mealFreq(m){
 const eSplit = x => { const k = (x.p||0)*4 + (x.c||0)*4 + (x.fat||0)*9 || 1; return [(x.p||0)*4/k, (x.c||0)*4/k, (x.fat||0)*9/k]; };
 // Alternativas parecidas (mismo papel en el plato, perfil de macros parecido), primero las que ya comes
 function altFoods(f, m, d, excl, k = 6, mode){
-  const role = fRole(f), st = cookSt(f), bl = mnBlocked(d), rec = new Set(recentIds(200)), fav = new Set(S.favs), mf = mealFreq(m), e0 = eSplit(f), out = [];
+  const role = fRole(f), st = cookSt(f), bl = mnBlocked(d), rec = new Set(recentIds(200)), fav = new Set(S.favs), mf = mealFreq(m), e0 = eSplit(f), out = [], TS = tasteCtx();
   for(const x of FOOD_MAP.values()){
     if(x.id === f.id || (excl && excl.has(x.id)) || bl.has(x.id)) continue;
+    if(TS.ok && !TS.ok.has(x.id)) continue;
     if(x.st && !rec.has(x.id) && !fav.has(x.id)) continue;
     if(mode === 'same' ? x.cat !== f.cat : fRole(x) !== role) continue;
     if(mode === 'other' && x.cat === f.cat) continue;
@@ -5380,7 +5402,8 @@ function altFoods(f, m, d, excl, k = 6, mode){
     let sc = 100 - 100 * (Math.abs(e[0]-e0[0]) + Math.abs(e[1]-e0[1]) + Math.abs(e[2]-e0[2])) - Math.abs((x.kcal||0) - (f.kcal||0)) / 25;
     const n = mf.get(x.id) || 0; if(n) sc += 14 + Math.min(10, n);
     if(rec.has(x.id)) sc += 6; if(fav.has(x.id)) sc += 8; if(x.cat === f.cat) sc += 8;
-    sc += (MEAL_AFF[m] || {})[x.cat] || 0; if((m === 'alm' || m === 'cen') && BRK_RX.test(nx)) sc -= 12;
+    sc += (MEAL_AFF[m] || {})[x.cat] || 0; const brk = (m === 'alm' || m === 'cen') && BRK_RX.test(nx); if(brk) sc -= 12;
+    if(TS.likes.has(x.id) && !brk && ((MEAL_AFF[m] || {})[x.cat] || 0) > -5) sc += 22;   // lo que le encanta, si pega en esa comida
     if(nx === norm(f.n)) sc -= 6;
     out.push({f:x, sc});
   }
@@ -5450,13 +5473,14 @@ const MEAL_TPL = {
 const SKIP_RX = /^(agua|cafe-solo|te-infusion|sal)$/;
 function comboName(fids){ const ns = fids.map(id => FOOD_MAP.get(id)).filter(Boolean).map(f => f.n.split(/[,(]/)[0].trim()); return ns.length ? cap(ns.slice(0, 3).map((n, i) => i ? n.toLowerCase() : n).join(', ') + (ns.length > 3 ? '…' : '')) : ''; }
 function mealCands(d, m){
-  const bl = mnBlocked(d), out = new Map();
+  const bl = mnBlocked(d), out = new Map(), TS = tasteCtx();
   const add = (fids, src, w, n) => {
     fids = [...new Set(fids)].filter(id => FOOD_MAP.has(id) && !SKIP_RX.test(id)); if(!fids.length) return;
     const fx = [];
-    for(const id of fids){ if(!bl.has(id)){ fx.push(id); continue; } const a = altFoods(FOOD_MAP.get(id), m, d, new Set(fids.concat(fx)), 1)[0]; if(a) fx.push(a.id); }
+    for(const id of fids){ if(!bl.has(id) && (!TS.ok || TS.ok.has(id))){ fx.push(id); continue; } const a = altFoods(FOOD_MAP.get(id), m, d, new Set(fids.concat(fx)), 1)[0]; if(a) fx.push(a.id); }
     if(!fx.length) return;
     fx.splice(0, fx.length, ...completeMeal(fx, m, d));
+    w += 2.5 * fx.filter(id => TS.likes.has(id)).length;
     const key = [...fx].sort().join('+'), o = out.get(key);
     if(o){ o.w += w; if(!o.n && n) o.n = n; return; }
     out.set(key, {key, fids:fx, src, w, n: n || ''});
@@ -5465,6 +5489,7 @@ function mealCands(d, m){
   Object.keys(S.days).sort().slice(-120).forEach(x => { const f = dayItems(x).filter(i => i.m === m).map(i => i.f); if(f.length >= 2) add(f, 'hist', 1.2); });
   Object.keys(S.menu).forEach(x => { if(x === d) return; const f = mnItems(x).filter(i => i.m === m).map(i => i.f); if(f.length >= 2) add(f, 'menu', 0.8); });
   (MEAL_TPL[m] || []).forEach(([n, f]) => add(f, 'base', 1.5, n));
+  if(isMain(m)) [...TS.likes].filter(id => FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === 'plato').forEach(id => add([id], 'like', 3));   // platos que le encantan
   return [...out.values()].map(c => Object.assign(c, {n: c.n || comboName(c.fids)}));
 }
 const strSeed = s => { let h = 2166136261; for(const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (Math.abs(h) % 2147483646) + 1; };
@@ -5713,13 +5738,61 @@ function mnTools(d){
     <button class="btn" data-act="mn-prop-wk">${ic('calendar','sm')} Proponer la semana</button><button class="btn ghost" data-act="mn-copy-wk">${ic('copy','sm')} Copiar semana</button><button class="btn ghost" data-act="mn-batch">${ic('flame','sm')} Batch cooking</button></div>`;
 }
 function mnPrefsHTML(d){
-  const dl = (S.profile.dislikes || []).map(id => FOOD_MAP.get(id)).filter(Boolean), nh = [...mnNoHave(d)].map(id => FOOD_MAP.get(id)).filter(Boolean);
-  if(!dl.length && !nh.length) return '';
+  const P = S.profile, dl = (P.dislikes || []).map(id => FOOD_MAP.get(id)).filter(Boolean), nh = [...mnNoHave(d)].map(id => FOOD_MAP.get(id)).filter(Boolean), nl = (P.likes || []).filter(id => FOOD_MAP.has(id)).length;
+  const head = `<div class="tg-sum"><span>${P.tasteAt ? `<b>Tus gustos</b> · ♥ ${nl} que te encantan · ✕ ${dl.length} que no${P.picky ? ' · <b>poco variado</b>: el menú solo usa lo que te gusta' : ''}` : '¿Eres de comer poco variado? Marca en 3 minutos lo que te encanta y lo que no, y el menú se hará con eso.'}</span><button class="btn sm ${P.tasteAt ? '' : 'pri'}" data-act="taste">${P.tasteAt ? 'Cambiar mis gustos' : '♥ Test de gustos'}</button></div>`;
+  if(!dl.length && !nh.length) return `<div class="blk mn-prefs">${head}</div>`;
   const chip = (f, a) => `<button class="chip sm" data-act="${a}" data-f="${f.id}" title="Quitar de la lista">${esc(f.n.split(/[,(]/)[0].trim())} ${ic('x','sm')}</button>`;
-  return `<div class="blk mn-prefs">${dl.length ? `<div class="sub-h">No te gustan</div><div class="chips">${dl.map(f => chip(f, 'mn-undislike')).join('')}</div>` : ''}
+  return `<div class="blk mn-prefs">${head}${dl.length ? `<div class="sub-h">No te gustan</div><div class="chips">${dl.map(f => chip(f, 'mn-undislike')).join('')}</div>` : ''}
     ${nh.length ? `<div class="sub-h" ${dl.length ? 'style="margin-top:10px"' : ''}>No tienes esta semana</div><div class="chips">${nh.map(f => chip(f, 'mn-unnohave')).join('')}</div>` : ''}</div>`;
 }
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target && e.target.id === 'swp-q'){ e.preventDefault(); swpCheck(); } });
+
+/* ---------- test de gustos: me encanta / no me gusta / normal ---------- */
+const TASTE = [
+  ['Carnes, pescados y huevos', [['pollo-pechuga__a-la-plancha', 'Pechuga de pollo'], ['pollo-muslo__asado-sin-piel', 'Muslo de pollo'], ['pavo-pechuga__a-la-plancha', 'Pavo'], ['ternera-filete-magro__a-la-plancha', 'Filete de ternera'], ['carne-picada-mixta__cerdo-y-ternera-cruda', 'Carne picada'], ['hamburguesa-de-ternera__cruda', 'Hamburguesa'], ['lomo-de-cerdo__a-la-plancha', 'Lomo de cerdo'], ['salchichas-frankfurt', 'Salchichas'], ['salmon__a-la-plancha', 'Salmón'], ['merluza__a-la-plancha', 'Merluza'], ['merluza-rebozada__congelada', 'Pescado rebozado'], ['bacalao__fresco', 'Bacalao'], ['dorada', 'Dorada'], ['atun-en-lata__al-natural', 'Atún de lata'], ['sardinas-en-lata__en-aceite-escurridas', 'Sardinas'], ['gambas__crudas-peladas', 'Gambas'], ['huevo__cocido', 'Huevo cocido'], ['huevo__revuelto-tortilla-francesa', 'Revuelto o tortilla'], ['jamon-cocido-york__extra', 'Jamón cocido'], ['jamon-serrano', 'Jamón serrano'], ['pechuga-de-pavo-fiambre', 'Pavo en lonchas'], ['tofu__firme', 'Tofu']]],
+  ['Lácteos', [['leche-semidesnatada', 'Leche'], ['leche-sin-lactosa__semidesnatada', 'Leche sin lactosa'], ['bebida-de-avena', 'Bebida de avena'], ['bebida-de-soja__sin-azucar', 'Bebida de soja'], ['yogur-natural', 'Yogur natural'], ['yogur-griego', 'Yogur griego'], ['yogur-proteinas__natural', 'Yogur de proteínas'], ['skyr', 'Skyr'], ['queso-fresco-batido__0', 'Queso batido'], ['queso-fresco-tipo-burgos', 'Queso fresco'], ['queso-semicurado', 'Queso curado'], ['mozzarella__fresca', 'Mozzarella'], ['kefir', 'Kéfir']]],
+  ['Hidratos', [['arroz-blanco__cocido', 'Arroz blanco'], ['arroz-integral__cocido', 'Arroz integral'], ['pasta-macarrones-espaguetis__cocida', 'Pasta'], ['patata-papa__cocida', 'Patata cocida'], ['patata-papa__al-horno', 'Patata al horno'], ['boniato__asado', 'Boniato'], ['pan-blanco-barra', 'Pan de barra'], ['pan-de-molde__blanco', 'Pan de molde'], ['pan-integral', 'Pan integral'], ['copos-de-avena', 'Avena'], ['copos-de-maiz-corn-flakes', 'Cereales'], ['muesli__sin-azucar-anadido', 'Muesli'], ['tortitas-de-arroz__integral', 'Tortitas de arroz'], ['tortilla-de-trigo-wrap', 'Wraps'], ['arepa__asada', 'Arepa'], ['cuscus__cocido', 'Cuscús'], ['quinoa__cocida', 'Quinoa'], ['platano-macho__cocido-al-horno', 'Plátano macho']]],
+  ['Legumbres', [['lentejas__cocidas', 'Lentejas'], ['garbanzos__cocidos-bote', 'Garbanzos'], ['alubias-blancas__cocidas-bote', 'Alubias'], ['caraotas-negras-frijoles__cocidas', 'Caraotas'], ['guisantes__cocidos', 'Guisantes'], ['edamame__cocido', 'Edamame'], ['hummus', 'Hummus']]],
+  ['Verduras', [['brocoli__cocido', 'Brócoli'], ['judias-verdes-vainitas__cocidas', 'Judías verdes'], ['calabacin', 'Calabacín'], ['zanahoria', 'Zanahoria'], ['tomate__crudo', 'Tomate'], ['mezcla-de-lechugas-bolsa', 'Lechuga'], ['espinacas__crudas', 'Espinacas'], ['pimiento-rojo', 'Pimiento'], ['cebolla', 'Cebolla'], ['champinones', 'Champiñones'], ['coliflor', 'Coliflor'], ['calabaza-auyama', 'Calabaza'], ['berenjena', 'Berenjena'], ['pepino', 'Pepino'], ['maiz-dulce__conserva', 'Maíz'], ['esparragos-verdes', 'Espárragos'], ['alcachofa__cocida', 'Alcachofa'], ['menestra-de-verduras__congelada', 'Menestra'], ['crema-de-verduras', 'Crema de verduras'], ['tomate-triturado__conserva', 'Tomate triturado']]],
+  ['Frutas', [['platano', 'Plátano'], ['manzana', 'Manzana'], ['naranja', 'Naranja'], ['mandarina', 'Mandarina'], ['kiwi', 'Kiwi'], ['fresas', 'Fresas'], ['arandanos', 'Arándanos'], ['frambuesas', 'Frambuesas'], ['pera', 'Pera'], ['uvas', 'Uvas'], ['pina', 'Piña'], ['melon', 'Melón'], ['sandia-patilla', 'Sandía'], ['mango', 'Mango'], ['melocoton-durazno', 'Melocotón'], ['aguacate', 'Aguacate']]],
+  ['Platos', [['tortilla-de-patatas', 'Tortilla de patatas'], ['pizza-margarita', 'Pizza'], ['lasana-bolonesa', 'Lasaña'], ['croquetas-de-jamon__fritas', 'Croquetas'], ['nuggets-de-pollo', 'Nuggets'], ['sandwich-mixto', 'Sándwich mixto'], ['ensalada-mixta', 'Ensalada mixta'], ['gazpacho', 'Gazpacho'], ['paella-mixta', 'Paella'], ['cocido-madrileno', 'Cocido'], ['empanada-venezolana__frita-carne', 'Empanada']]],
+  ['Grasas, salsas y extras', [['aceite-de-oliva-virgen-extra', 'Aceite de oliva'], ['almendras__crudas', 'Almendras'], ['nueces', 'Nueces'], ['cacahuetes-mani__tostados', 'Cacahuetes'], ['crema-de-cacahuete__100', 'Crema de cacahuete'], ['chocolate-negro-85', 'Chocolate negro'], ['miel', 'Miel'], ['mermelada', 'Mermelada'], ['tomate-frito', 'Tomate frito'], ['ketchup', 'Ketchup'], ['mayonesa', 'Mayonesa'], ['salsa-de-soja', 'Salsa de soja']]]
+];
+const tasteIds = () => TASTE.flatMap(([, L]) => L.map(x => x[0])).filter(id => FOOD_MAP.has(id));
+let TG = null;
+const tgSt = id => TG.likes.has(id) ? 'like' : TG.dis.has(id) ? 'dis' : '';
+function tgChip(id, n){ const f = FOOD_MAP.get(id); if(!f) return ''; const st = tgSt(id), lab = n || f.n.split(/[,(]/)[0].trim();
+  return `<button class="chip tg ${st}" data-act="tg" data-f="${id}" data-n="${esc(lab)}" aria-label="${esc(lab)}: ${st === 'like' ? 'te encanta' : st === 'dis' ? 'no te gusta' : 'normal'}"><i>${st === 'like' ? '♥' : st === 'dis' ? '✕' : ''}</i>${esc(lab)}</button>`; }
+function tasteOpen(){
+  const P = S.profile, ids = new Set(tasteIds()); TG = {likes:new Set(P.likes || []), dis:new Set(P.dislikes || [])};
+  const extra = [...TG.likes, ...TG.dis].filter(id => FOOD_MAP.has(id) && !ids.has(id));
+  openModal(`<p class="hint" style="margin:0 0 6px">Toca cada alimento: <b>una vez</b> = te encanta, <b>dos</b> = no te gusta, <b>tres</b> = normal (lo comes sin problema). El menú, los cambios de alimento y la IA se basan en esto.</p>
+    <div class="tg-lg"><span class="chip tg like"><i>♥</i>Me encanta</span><span class="chip tg dis"><i>✕</i>No me gusta</span><span class="chip tg"><i></i>Normal</span></div>
+    ${TASTE.map(([g, L]) => `<div class="tg-g"><div class="sub-h">${g}</div><div class="chips">${L.filter(([id]) => FOOD_MAP.has(id)).map(([id, n]) => tgChip(id, n)).join('')}</div></div>`).join('')}
+    <div class="tg-g"><div class="sub-h">¿Falta algo?</div><input class="inp" id="tg-q" data-in="tg-q" placeholder="Busca un alimento o un plato" autocomplete="off"><div class="chips" id="tg-res" style="margin-top:8px"></div>${extra.length ? `<div class="chips" style="margin-top:8px">${extra.map(id => tgChip(id)).join('')}</div>` : ''}</div>
+    <div class="fld" style="margin-top:16px"><label for="tg-notes">Cómo te gustan las cosas</label><textarea id="tg-notes" class="inp" rows="3" placeholder="Ej.: la verdura solo en crema o en tortilla; el pollo a la plancha o empanado, nunca guisado; el pescado solo merluza o salmón; nada picante">${esc(P.foodNotes || '')}</textarea></div>
+    <label class="switch" style="margin-top:14px;align-items:flex-start"><input type="checkbox" id="tg-picky" ${P.picky || (!P.tasteAt && (P.dislikes || []).length >= 8) ? 'checked' : ''}> <span>Como poco variado: prefiero repetir lo que me gusta<br><small class="muted">El menú solo usará lo que te encanta, lo que marcas como normal y lo que ya comes.</small></span></label>`,
+    {title:'Tus gustos', cls:'lg', foot:`<button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="tg-save">${ic('check', 'sm')} Guardar mis gustos</button>`});
+}
+function tgCycle(el){
+  const id = el.dataset.f, st = tgSt(id);
+  if(st === '') TG.likes.add(id); else if(st === 'like'){ TG.likes.delete(id); TG.dis.add(id); } else TG.dis.delete(id);
+  $$(`.tg[data-f="${id}"]`).forEach(b => { if(b.closest('.tg-lg')) return; b.outerHTML = tgChip(id, b.dataset.n); });
+}
+function tgSearch(q){
+  const box = $('#tg-res'); if(!box) return; q = norm(q).trim(); if(q.length < 2){ box.innerHTML = ''; return; }
+  const ws = q.split(/\s+/), R = [];
+  for(const f of FOOD_MAP.values()){ if(f.st) continue; const t = norm(f.n + ' ' + (f.v || '')); if(ws.every(w => t.includes(w))) R.push(f); if(R.length > 60) break; }
+  R.sort((a, b) => (norm(a.n).startsWith(ws[0]) ? 0 : 1) - (norm(b.n).startsWith(ws[0]) ? 0 : 1) || a.n.length - b.n.length);
+  box.innerHTML = R.slice(0, 8).map(f => tgChip(f.id, f.n.split(/[,(]/)[0].trim() + (f.v ? ' · ' + f.v : ''))).join('') || '<span class="muted" style="font-size:13px">No lo encuentro en la base.</span>';
+}
+function tgSave(){
+  if(!TG) return; const P = S.profile, u = snapshotUndo('Gustos guardados');
+  P.likes = [...TG.likes]; P.dislikes = [...TG.dis]; P.tasteOk = tasteIds().filter(id => !TG.likes.has(id) && !TG.dis.has(id));
+  P.foodNotes = ($('#tg-notes').value || '').trim().slice(0, 600); P.picky = $('#tg-picky').checked; P.tasteAt = todayISO();
+  save(); closeModal(true); render(); u();
+  toast(ic('check', 'sm') + ` Gustos guardados: ♥ ${P.likes.length} · ✕ ${P.dislikes.length}${P.picky ? ' · menú poco variado' : ''}`);
+}
 
 /* =====================================================================
    v14 · UNIDADES: rebanadas, unidades, lonchas, huevos… en vez de gramos
@@ -5852,10 +5925,12 @@ function mealRoles(fids){
   const r = new Set(); fids.map(id => FOOD_MAP.get(id)).filter(Boolean).forEach(f => { const x = fRole(f); r.add(x); if(x === 'plato'){ r.add('prot'); r.add('hc'); } if(x === 'lac' && eSplit(f)[0] >= 0.35) r.add('prot'); }); return r;
 }
 function roleFood(role, m, d, excl){
-  const bl = mnBlocked(d), mf = mealFreq(m);
-  const own = [...mf.entries()].filter(([id]) => !excl.has(id) && !bl.has(id) && FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === role).sort((a, b) => b[1] - a[1]);
+  const bl = mnBlocked(d), mf = mealFreq(m), TS = tasteCtx(), ok = id => !TS.ok || TS.ok.has(id);
+  const lk = [...TS.likes].filter(id => !excl.has(id) && !bl.has(id) && FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === role && ((MEAL_AFF[m] || {})[FOOD_MAP.get(id).cat] || 0) > -5);
+  if(lk.length) return lk[strSeed(d + m + role) % lk.length];   // lo que le encanta primero, rotando
+  const own = [...mf.entries()].filter(([id]) => !excl.has(id) && !bl.has(id) && ok(id) && FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === role).sort((a, b) => b[1] - a[1]);
   if(own.length) return own[0][0];
-  return (ROLE_FB[role] || []).find(id => FOOD_MAP.has(id) && !excl.has(id) && !bl.has(id)) || null;
+  return (ROLE_FB[role] || []).find(id => FOOD_MAP.has(id) && !excl.has(id) && !bl.has(id) && ok(id)) || null;
 }
 const isMain = m => m === 'alm' || m === 'cen';
 function carbLv(d, m){ const r = carbPlan(d).rows.find(x => x.m === m); return r ? r.lv : null; }
@@ -7737,6 +7812,7 @@ const ACT = {
   'mwc-mode': el => { if(!MWC) return; MWC.mode = el.dataset.v; $$('#mwc-m button').forEach(b => b.classList.toggle('on', b === el)); },
   'mwc-go': () => mwcGo(),
   'mwc-prev': () => mwcPrev(),
+  'taste': () => tasteOpen(), 'tg': el => tgCycle(el), 'tg-save': () => tgSave(),
   'mn-undislike': el => { S.profile.dislikes = (S.profile.dislikes || []).filter(x => x !== el.dataset.f); save(); render(); },
   'mn-unnohave': el => { delete (S.profile.noHave || {})[el.dataset.f]; save(); render(); },
   'mnc-t': el => { if(!MNCP) return; const d = el.dataset.d; if(MNCP.sel.has(d)) MNCP.sel.delete(d); else MNCP.sel.add(d); el.classList.toggle('on', MNCP.sel.has(d)); },
@@ -7787,6 +7863,7 @@ const ACT = {
 };
 let TX_T = null;
 const IN = {
+  'tg-q': el => tgSearch(el.value),
   'thr-calc': () => thrCalc(),
   'swp-flt': el => { if(!SWP) return; const g = el.dataset.g; SWP.flt[g] = el.value; const q = norm(el.value).trim(), L = SWP.cands[g].filter(x => !q || x._s.includes(q)).slice().sort((a, b) => a.n.localeCompare(b.n, 'es')); const box = $('#swp-gl-' + g); if(box) box.innerHTML = swpListHTML(L); },
   'pk-q': el => { PK.q = el.value; pkList(); },
@@ -8316,7 +8393,8 @@ function sportsCard(){
   return `<div class="card"><h2><span class="h2l">Deportes y conexiones ${info('Entreno solo enseña las pestañas de tus deportes. El reloj decide qué script se ofrece en Conexiones; TrainingPeaks, si tu entrenador te planifica ahí.')}</span></h2>
     <div class="fld"><label>Lo que entrenas</label><div class="chips">${SPORT_OPTS.map(([k, n]) => `<button class="chip ${sp.includes(k) ? 'on' : ''}" data-act="sp-tog" data-k="${k}">${n}</button>`).join('')}</div></div>
     <div class="fgrid" style="margin-top:14px"><div class="fld"><label>Reloj</label><select class="inp" data-ch="prof-watch">${Object.entries(WATCHES).map(([k, n]) => `<option value="${k}" ${(P.watch || 'garmin') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
-    <label class="switch" style="margin-top:14px"><input type="checkbox" data-ch="prof-tp" ${P.tp !== false ? 'checked' : ''}> Mi entrenador me planifica en TrainingPeaks</label></div>`;
+    <label class="switch" style="margin-top:14px"><input type="checkbox" data-ch="prof-tp" ${P.tp !== false ? 'checked' : ''}> Mi entrenador me planifica en TrainingPeaks</label>
+    <div class="tg-sum" style="margin-top:14px"><span>${P.tasteAt ? `<b>Tus gustos</b> · ♥ ${(P.likes || []).length} · ✕ ${(P.dislikes || []).length}${P.picky ? ' · poco variado' : ''}` : 'Marca lo que te encanta y lo que no: el menú y la IA lo usarán.'}</span><button class="btn sm" data-act="taste">${P.tasteAt ? 'Cambiar mis gustos' : '♥ Test de gustos'}</button></div></div>`;
 }
 
 /* ---------- asistente de inicio ---------- */
@@ -8618,6 +8696,15 @@ Objetivo: bajar grasa de forma sostenible sin perder músculo, con una alimentac
 - Hábitos: horarios regulares, comer despacio, cocinar para varios días, apuntar lo que come.
 - Con TRATAMIENTO MÉDICO (si el contexto lo trae): no cambies nada que haya indicado su equipo o su dietista; con las defensas bajas, seguridad alimentaria (nada crudo ni poco hecho: huevo, carne, pescado, marisco; lácteos pasteurizados; fruta y verdura bien lavadas); nada de pomelo ni suplementos de hierbas sin consultar (interacciones con fármacos); soja como alimento sí, en suplementos no; con terapia hormonal o riesgo óseo, calcio de los alimentos (lácteos o bebidas enriquecidas, sardinas, almendras) y vitamina D, y los suplementos que decida su equipo; sofocos: alcohol, picante y cafeína pueden empeorarlos; náuseas: comidas pequeñas, frías y secas; retención de líquidos: sal moderada; alcohol: mejor nada.
 - Sin dietas extremas, ayunos largos ni productos milagro.`;
+SK.picky = `SKILL · COMEDOR SELECTIVO (come poco variado) · manda sobre las reglas de variedad
+- Construye todo con lo que le encanta (♥), lo que marcó como normal y lo que ya come. Nunca propongas lo que no le gusta, ni «para probar».
+- Repetir está bien: 2–3 desayunos, 3–4 comidas y 3–4 cenas que rotan. Mejor un menú corto que cumple que uno variado que no se come.
+- Respeta cómo le gustan las cosas (preparaciones, texturas, salsas) tal como lo escribe.
+- Verdura y fruta: usa las que acepta aunque se repitan; si casi no hay, métela donde no se note (cremas y purés, salsa de tomate con verdura triturada, tortillas, hamburguesas o albóndigas con verdura rallada, batidos con fruta).
+- Antes que alimentos nuevos, variantes de lo que ya le gusta: el mismo alimento con otra preparación o condimento.
+- Alimento nuevo: como mucho uno a la semana, opcional, en poca cantidad, dentro de una comida que ya le gusta y parecido a lo que come; márcalo como opcional en las notas.
+- Huecos: revisa fibra (≥25 g), calcio (lácteos o bebidas enriquecidas), hierro (carne, legumbre), omega-3 (pescado azul), vitamina C y folatos (fruta y verdura). Si falta algo por lo que deja fuera, dilo en una línea con la solución que menos le cueste; los suplementos, que los consulte con su médico o dietista.
+- Si la adherencia falla, mira primero si el menú tenía cosas que no le gustan antes de pedirle más esfuerzo.`;
 SK.menu = `SKILL · PLANIFICADOR DE MENÚ SEMANAL
 Eliges los alimentos de cada comida; Pulso calcula los gramos para cuadrar cada día con su objetivo de kcal y macros según el tipo de día (descanso, normal, duro). No pongas gramos salvo: aceite (10 g almuerzo, 8 g cena), whey (30 g), leche o bebida vegetal (250 g), yogur (125 g), huevos si quieres un número exacto (55 g por huevo) y lo de entreno.
 Estructura: desayuno (hidrato + proteína + fruta) · media mañana (portátil) · almuerzo (hidrato + proteína magra + verdura cocinada + aceite) · merienda = comida previa al entreno de la tarde (hidratos fáciles, poca grasa y fibra) · cena post-entreno (proteína + hidrato, más en días duros) · «ent» solo si la sesión pasa de 75–90 min (30–60 g HC/h; 60–90 g/h si pasa de 2,5 h), con cantidades fijas.
@@ -8712,7 +8799,11 @@ function ctxProfile(){
   const M = ['waist', 'hip', 'chest', 'arm', 'thigh', 'bf'], ds = Object.keys(S.body).sort(), meas = ds.filter(d => M.some(k => S.body[d][k] != null)).slice(-8);
   if(meas.length) lines.push('Medidas recientes: ' + meas.map(d => aiDate(d) + ' ' + M.filter(k => S.body[d][k] != null).map(k => ({waist:'cintura', hip:'cadera', chest:'pecho', arm:'brazo', thigh:'muslo', bf:'%grasa'})[k] + ' ' + fmt(S.body[d][k], 1)).join(', ')).join(' | '));
   lines.push(`Proteína objetivo ${fmt(P.protKg, 1)} g/kg; grasa ${fmt(P.fatKg, 1)} g/kg; modo de calorías ${P.perio ? 'según entreno de cada día' : P.mode}; ajuste de calorías vigente ${P.kcalAdj ? sgn(P.kcalAdj, 0) + ' kcal/día' + (P.kcalAdjDate ? ' desde el ' + aiDate(P.kcalAdjDate) : '') : 'ninguno'}.`);
-  if((P.dislikes || []).length) lines.push('No le gusta: ' + P.dislikes.map(id => FOOD_MAP.get(id) ? FOOD_MAP.get(id).n : id).slice(0, 30).join(', ') + '.');
+  const fnm = id => FOOD_MAP.get(id) ? FOOD_MAP.get(id).n : id;
+  if((P.likes || []).length) lines.push('Le encanta: ' + P.likes.map(fnm).slice(0, 80).join(', ') + '.');
+  if((P.dislikes || []).length) lines.push('No le gusta (no lo propongas nunca): ' + P.dislikes.map(fnm).slice(0, 80).join(', ') + '.');
+  if(P.foodNotes) lines.push('Cómo le gustan las cosas: ' + P.foodNotes);
+  if(P.picky) lines.push('COME POCO VARIADO: usa solo lo que le encanta, lo que marcó como normal y lo que ya come (lista de alimentos); repetir está bien.');
   lines.push(`Entrena: ${mySports().map(k => SPORTS[k].n.toLowerCase()).join(', ')}; ${P.tp !== false ? 'su entrenador le planifica en TrainingPeaks' : 'no usa TrainingPeaks (no hay plan de entrenador: tú propones también el cardio si lo pide)'}.`);
   if(P.aiAbout) lines.push('Sobre mí (escrito por el usuario): ' + P.aiAbout);
   return 'PERFIL\n' + lines.join('\n') + ctxCare();
@@ -8754,11 +8845,12 @@ function ctxFoods(){
   const cnt = new Map(), from = addD(todayISO(), -60);
   for(const [d, D] of Object.entries(S.days)) if(d >= from) (D.items || []).forEach(i => cnt.set(i.f, (cnt.get(i.f) || 0) + 1));
   for(const [d, D] of Object.entries(S.menu)) if(d >= from) (D.items || []).forEach(i => cnt.set(i.f, (cnt.get(i.f) || 0) + 1));
+  const P = S.profile, dis = new Set(P.dislikes || []), likes = (P.likes || []).map(id => FOOD_MAP.get(id)).filter(Boolean), okL = (P.tasteOk || []).map(id => FOOD_MAP.get(id)).filter(Boolean);
   const mine = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 120).map(([id]) => FOOD_MAP.get(id)).filter(Boolean);
   const base = ['copos de avena', 'leche sin lactosa semidesnatada', 'bebida de avena', 'proteina whey aislado', 'pan de molde integral', 'pan blanco barra', 'huevo cocido', 'huevos revueltos', 'claras de huevo', 'crema de cacahuete', 'miel', 'pollo pechuga plancha', 'pavo pechuga plancha', 'ternera magra plancha', 'carne picada de ternera 5% grasa', 'lomo de cerdo plancha', 'salmon plancha', 'merluza plancha', 'bacalao', 'gambas', 'pechuga de pavo fiambre', 'jamon cocido extra', 'jamon serrano', 'yogur natural sin lactosa', 'arroz blanco cocido', 'arroz basmati cocido', 'pasta macarrones cocida', 'patata cocida', 'boniato asado', 'lentejas cocidas', 'garbanzos cocidos', 'caraotas negras cocidas', 'arepa', 'tortitas de arroz', 'wrap de trigo', 'brocoli cocido', 'judias verdes cocidas', 'calabacin', 'zanahoria', 'tomate', 'platano', 'manzana', 'naranja', 'kiwi', 'fresas', 'arandanos', 'aceite de oliva virgen extra', 'aguacate', 'almendras tostadas', 'nueces', 'chocolate negro 85', 'bebida isotonica', 'gel energetico', 'barrita energetica']
     .map(n => resolveFood(n)).filter(Boolean);
-  const all = [...new Map(mine.concat(base).map(f => [f.id, f])).values()];
-  return 'ALIMENTOS DE SU BASE (id | nombre | kcal, P, HC, G por 100 g):\n' + all.map(f => `${f.id} | ${f.n}${f.v ? ' ' + f.v : ''} | ${fk(f.kcal)}, ${fmt(f.p, 1)}, ${fmt(f.c, 1)}, ${fmt(f.fat, 1)}`).join('\n');
+  const lk = new Set(likes.map(f => f.id)), all = [...new Map(likes.concat(mine, okL, P.picky ? [] : base).map(f => [f.id, f])).values()].filter(f => !dis.has(f.id));
+  return `ALIMENTOS DE SU BASE (id | nombre | kcal, P, HC, G por 100 g${lk.size ? '; ♥ = le encanta' : ''}${P.picky ? '; come poco variado: usa SOLO estos' : ''}):\n` + all.map(f => `${f.id} | ${lk.has(f.id) ? '♥ ' : ''}${f.n}${f.v ? ' ' + f.v : ''} | ${fk(f.kcal)}, ${fmt(f.p, 1)}, ${fmt(f.c, 1)}, ${fmt(f.fat, 1)}`).join('\n');
 }
 
 /* ---------- llamada a la API ---------- */
@@ -8794,7 +8886,8 @@ function aiFix(v, sc){
 const AI_EFF = {gym:'medium', gymReview:'medium', nutri:'medium', menu:'medium', cardio:'medium', live:'low', log:'low', day:'low'};
 // skill de la función + skill del especialista que toca a este perfil (opt.spec)
 async function aiRun(skill, ctx, ask, tool, opt = {}){
-  const system = [SK.base, SK[skill], opt.spec ? 'ESPECIALISTA QUE TE TOCA SER:\n' + SK[opt.spec] : '', 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].filter(Boolean).join('\n\n').replace('{EXS}', Object.keys(HX).join(', '));
+  const picky = S.profile.picky && ['nutri', 'menu', 'day'].includes(skill) ? SK.picky : '';
+  const system = [SK.base, SK[skill], opt.spec ? 'ESPECIALISTA QUE TE TOCA SER:\n' + SK[opt.spec] : '', picky, 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].filter(Boolean).join('\n\n').replace('{EXS}', Object.keys(HX).join(', '));
   const content = (opt.images || []).map(b => ({type:'image', source:{type:'base64', media_type:'image/jpeg', data:b}})).concat([{type:'text', text:ask}]);
   const T = TOOLS[tool], name = T.name || tool, effort = AI_EFF[skill] || 'medium', max = (opt.max || 4000) + (effort === 'low' ? 3000 : 8000);
   const sys = system + `\n\nENTREGA: responde llamando a la herramienta «${name}» con todos sus campos. No contestes solo con texto.`;
@@ -9077,7 +9170,7 @@ async function aiChatSend(text){
   const ui = `<div class="ai-u">${esc(text)}</div>`; AIC.push({role:'user', content: toolRes.concat([{type:'text', text}]), ui}); aiChatAdd(ui);
   aiChatAdd(`<div class="ai-a ai-wait">${aiLoading('')}</div>`);
   const cardio = ['car', 'nat'].filter(aiCardioOn), sys0 = [SK.base, SK.chat, `Especialistas de este perfil: gimnasio → ${SPECS[aiSpec('gym')].n}; nutrición → ${SPECS[aiSpec('nutri')].n}${cardio.map(sp => '; ' + (sp === 'car' ? 'carrera → ' + SPECS.run.n : 'natación → ' + SPECS.swim.n)).join('')}. Skills disponibles (aplica la del especialista que toque):`,
-    SK.gym, SK[aiSpec('gym')], SK.gymReview, SK.nutri, SK[aiSpec('nutri')], SK.menu, SK.log, SK.day].concat(cardio.length ? [SK.cardio].concat(cardio.map(sp => SK[sp === 'car' ? 'run' : 'swim'])) : []);
+    SK.gym, SK[aiSpec('gym')], SK.gymReview, SK.nutri, SK[aiSpec('nutri')], S.profile.picky ? SK.picky : '', SK.menu, SK.log, SK.day].filter(Boolean).concat(cardio.length ? [SK.cardio].concat(cardio.map(sp => SK[sp === 'car' ? 'run' : 'swim'])) : []);
   const system = AIC_SYS || (AIC_SYS = sys0.concat(['CONTEXTO (hoy es ' + aiDate(todayISO()) + '):\n' + [ctxProfile(), ctxWeek(weekStart(todayISO())), ctxGym(), ctxRecovery(), ctxNutrition()].concat(cardio.map(ctxSport)).join('\n\n')]).join('\n\n').replace('{EXS}', Object.keys(HX).join(', ')));
   try{
     const j = await aiCall({system, messages: AIC.map(m => ({role:m.role, content:m.content})), tools: Object.values(TOOLS).filter(T => T.name !== 'plan_cardio' || ['car', 'nat'].some(aiCardioOn)), max:12000, cache:true, effort:'medium'});

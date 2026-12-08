@@ -107,6 +107,15 @@ Objetivo: bajar grasa de forma sostenible sin perder músculo, con una alimentac
 - Hábitos: horarios regulares, comer despacio, cocinar para varios días, apuntar lo que come.
 - Con TRATAMIENTO MÉDICO (si el contexto lo trae): no cambies nada que haya indicado su equipo o su dietista; con las defensas bajas, seguridad alimentaria (nada crudo ni poco hecho: huevo, carne, pescado, marisco; lácteos pasteurizados; fruta y verdura bien lavadas); nada de pomelo ni suplementos de hierbas sin consultar (interacciones con fármacos); soja como alimento sí, en suplementos no; con terapia hormonal o riesgo óseo, calcio de los alimentos (lácteos o bebidas enriquecidas, sardinas, almendras) y vitamina D, y los suplementos que decida su equipo; sofocos: alcohol, picante y cafeína pueden empeorarlos; náuseas: comidas pequeñas, frías y secas; retención de líquidos: sal moderada; alcohol: mejor nada.
 - Sin dietas extremas, ayunos largos ni productos milagro.`;
+SK.picky = `SKILL · COMEDOR SELECTIVO (come poco variado) · manda sobre las reglas de variedad
+- Construye todo con lo que le encanta (♥), lo que marcó como normal y lo que ya come. Nunca propongas lo que no le gusta, ni «para probar».
+- Repetir está bien: 2–3 desayunos, 3–4 comidas y 3–4 cenas que rotan. Mejor un menú corto que cumple que uno variado que no se come.
+- Respeta cómo le gustan las cosas (preparaciones, texturas, salsas) tal como lo escribe.
+- Verdura y fruta: usa las que acepta aunque se repitan; si casi no hay, métela donde no se note (cremas y purés, salsa de tomate con verdura triturada, tortillas, hamburguesas o albóndigas con verdura rallada, batidos con fruta).
+- Antes que alimentos nuevos, variantes de lo que ya le gusta: el mismo alimento con otra preparación o condimento.
+- Alimento nuevo: como mucho uno a la semana, opcional, en poca cantidad, dentro de una comida que ya le gusta y parecido a lo que come; márcalo como opcional en las notas.
+- Huecos: revisa fibra (≥25 g), calcio (lácteos o bebidas enriquecidas), hierro (carne, legumbre), omega-3 (pescado azul), vitamina C y folatos (fruta y verdura). Si falta algo por lo que deja fuera, dilo en una línea con la solución que menos le cueste; los suplementos, que los consulte con su médico o dietista.
+- Si la adherencia falla, mira primero si el menú tenía cosas que no le gustan antes de pedirle más esfuerzo.`;
 SK.menu = `SKILL · PLANIFICADOR DE MENÚ SEMANAL
 Eliges los alimentos de cada comida; Pulso calcula los gramos para cuadrar cada día con su objetivo de kcal y macros según el tipo de día (descanso, normal, duro). No pongas gramos salvo: aceite (10 g almuerzo, 8 g cena), whey (30 g), leche o bebida vegetal (250 g), yogur (125 g), huevos si quieres un número exacto (55 g por huevo) y lo de entreno.
 Estructura: desayuno (hidrato + proteína + fruta) · media mañana (portátil) · almuerzo (hidrato + proteína magra + verdura cocinada + aceite) · merienda = comida previa al entreno de la tarde (hidratos fáciles, poca grasa y fibra) · cena post-entreno (proteína + hidrato, más en días duros) · «ent» solo si la sesión pasa de 75–90 min (30–60 g HC/h; 60–90 g/h si pasa de 2,5 h), con cantidades fijas.
@@ -201,7 +210,11 @@ function ctxProfile(){
   const M = ['waist', 'hip', 'chest', 'arm', 'thigh', 'bf'], ds = Object.keys(S.body).sort(), meas = ds.filter(d => M.some(k => S.body[d][k] != null)).slice(-8);
   if(meas.length) lines.push('Medidas recientes: ' + meas.map(d => aiDate(d) + ' ' + M.filter(k => S.body[d][k] != null).map(k => ({waist:'cintura', hip:'cadera', chest:'pecho', arm:'brazo', thigh:'muslo', bf:'%grasa'})[k] + ' ' + fmt(S.body[d][k], 1)).join(', ')).join(' | '));
   lines.push(`Proteína objetivo ${fmt(P.protKg, 1)} g/kg; grasa ${fmt(P.fatKg, 1)} g/kg; modo de calorías ${P.perio ? 'según entreno de cada día' : P.mode}; ajuste de calorías vigente ${P.kcalAdj ? sgn(P.kcalAdj, 0) + ' kcal/día' + (P.kcalAdjDate ? ' desde el ' + aiDate(P.kcalAdjDate) : '') : 'ninguno'}.`);
-  if((P.dislikes || []).length) lines.push('No le gusta: ' + P.dislikes.map(id => FOOD_MAP.get(id) ? FOOD_MAP.get(id).n : id).slice(0, 30).join(', ') + '.');
+  const fnm = id => FOOD_MAP.get(id) ? FOOD_MAP.get(id).n : id;
+  if((P.likes || []).length) lines.push('Le encanta: ' + P.likes.map(fnm).slice(0, 80).join(', ') + '.');
+  if((P.dislikes || []).length) lines.push('No le gusta (no lo propongas nunca): ' + P.dislikes.map(fnm).slice(0, 80).join(', ') + '.');
+  if(P.foodNotes) lines.push('Cómo le gustan las cosas: ' + P.foodNotes);
+  if(P.picky) lines.push('COME POCO VARIADO: usa solo lo que le encanta, lo que marcó como normal y lo que ya come (lista de alimentos); repetir está bien.');
   lines.push(`Entrena: ${mySports().map(k => SPORTS[k].n.toLowerCase()).join(', ')}; ${P.tp !== false ? 'su entrenador le planifica en TrainingPeaks' : 'no usa TrainingPeaks (no hay plan de entrenador: tú propones también el cardio si lo pide)'}.`);
   if(P.aiAbout) lines.push('Sobre mí (escrito por el usuario): ' + P.aiAbout);
   return 'PERFIL\n' + lines.join('\n') + ctxCare();
@@ -243,11 +256,12 @@ function ctxFoods(){
   const cnt = new Map(), from = addD(todayISO(), -60);
   for(const [d, D] of Object.entries(S.days)) if(d >= from) (D.items || []).forEach(i => cnt.set(i.f, (cnt.get(i.f) || 0) + 1));
   for(const [d, D] of Object.entries(S.menu)) if(d >= from) (D.items || []).forEach(i => cnt.set(i.f, (cnt.get(i.f) || 0) + 1));
+  const P = S.profile, dis = new Set(P.dislikes || []), likes = (P.likes || []).map(id => FOOD_MAP.get(id)).filter(Boolean), okL = (P.tasteOk || []).map(id => FOOD_MAP.get(id)).filter(Boolean);
   const mine = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 120).map(([id]) => FOOD_MAP.get(id)).filter(Boolean);
   const base = ['copos de avena', 'leche sin lactosa semidesnatada', 'bebida de avena', 'proteina whey aislado', 'pan de molde integral', 'pan blanco barra', 'huevo cocido', 'huevos revueltos', 'claras de huevo', 'crema de cacahuete', 'miel', 'pollo pechuga plancha', 'pavo pechuga plancha', 'ternera magra plancha', 'carne picada de ternera 5% grasa', 'lomo de cerdo plancha', 'salmon plancha', 'merluza plancha', 'bacalao', 'gambas', 'pechuga de pavo fiambre', 'jamon cocido extra', 'jamon serrano', 'yogur natural sin lactosa', 'arroz blanco cocido', 'arroz basmati cocido', 'pasta macarrones cocida', 'patata cocida', 'boniato asado', 'lentejas cocidas', 'garbanzos cocidos', 'caraotas negras cocidas', 'arepa', 'tortitas de arroz', 'wrap de trigo', 'brocoli cocido', 'judias verdes cocidas', 'calabacin', 'zanahoria', 'tomate', 'platano', 'manzana', 'naranja', 'kiwi', 'fresas', 'arandanos', 'aceite de oliva virgen extra', 'aguacate', 'almendras tostadas', 'nueces', 'chocolate negro 85', 'bebida isotonica', 'gel energetico', 'barrita energetica']
     .map(n => resolveFood(n)).filter(Boolean);
-  const all = [...new Map(mine.concat(base).map(f => [f.id, f])).values()];
-  return 'ALIMENTOS DE SU BASE (id | nombre | kcal, P, HC, G por 100 g):\n' + all.map(f => `${f.id} | ${f.n}${f.v ? ' ' + f.v : ''} | ${fk(f.kcal)}, ${fmt(f.p, 1)}, ${fmt(f.c, 1)}, ${fmt(f.fat, 1)}`).join('\n');
+  const lk = new Set(likes.map(f => f.id)), all = [...new Map(likes.concat(mine, okL, P.picky ? [] : base).map(f => [f.id, f])).values()].filter(f => !dis.has(f.id));
+  return `ALIMENTOS DE SU BASE (id | nombre | kcal, P, HC, G por 100 g${lk.size ? '; ♥ = le encanta' : ''}${P.picky ? '; come poco variado: usa SOLO estos' : ''}):\n` + all.map(f => `${f.id} | ${lk.has(f.id) ? '♥ ' : ''}${f.n}${f.v ? ' ' + f.v : ''} | ${fk(f.kcal)}, ${fmt(f.p, 1)}, ${fmt(f.c, 1)}, ${fmt(f.fat, 1)}`).join('\n');
 }
 
 /* ---------- llamada a la API ---------- */
@@ -283,7 +297,8 @@ function aiFix(v, sc){
 const AI_EFF = {gym:'medium', gymReview:'medium', nutri:'medium', menu:'medium', cardio:'medium', live:'low', log:'low', day:'low'};
 // skill de la función + skill del especialista que toca a este perfil (opt.spec)
 async function aiRun(skill, ctx, ask, tool, opt = {}){
-  const system = [SK.base, SK[skill], opt.spec ? 'ESPECIALISTA QUE TE TOCA SER:\n' + SK[opt.spec] : '', 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].filter(Boolean).join('\n\n').replace('{EXS}', Object.keys(HX).join(', '));
+  const picky = S.profile.picky && ['nutri', 'menu', 'day'].includes(skill) ? SK.picky : '';
+  const system = [SK.base, SK[skill], opt.spec ? 'ESPECIALISTA QUE TE TOCA SER:\n' + SK[opt.spec] : '', picky, 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].filter(Boolean).join('\n\n').replace('{EXS}', Object.keys(HX).join(', '));
   const content = (opt.images || []).map(b => ({type:'image', source:{type:'base64', media_type:'image/jpeg', data:b}})).concat([{type:'text', text:ask}]);
   const T = TOOLS[tool], name = T.name || tool, effort = AI_EFF[skill] || 'medium', max = (opt.max || 4000) + (effort === 'low' ? 3000 : 8000);
   const sys = system + `\n\nENTREGA: responde llamando a la herramienta «${name}» con todos sus campos. No contestes solo con texto.`;
@@ -566,7 +581,7 @@ async function aiChatSend(text){
   const ui = `<div class="ai-u">${esc(text)}</div>`; AIC.push({role:'user', content: toolRes.concat([{type:'text', text}]), ui}); aiChatAdd(ui);
   aiChatAdd(`<div class="ai-a ai-wait">${aiLoading('')}</div>`);
   const cardio = ['car', 'nat'].filter(aiCardioOn), sys0 = [SK.base, SK.chat, `Especialistas de este perfil: gimnasio → ${SPECS[aiSpec('gym')].n}; nutrición → ${SPECS[aiSpec('nutri')].n}${cardio.map(sp => '; ' + (sp === 'car' ? 'carrera → ' + SPECS.run.n : 'natación → ' + SPECS.swim.n)).join('')}. Skills disponibles (aplica la del especialista que toque):`,
-    SK.gym, SK[aiSpec('gym')], SK.gymReview, SK.nutri, SK[aiSpec('nutri')], SK.menu, SK.log, SK.day].concat(cardio.length ? [SK.cardio].concat(cardio.map(sp => SK[sp === 'car' ? 'run' : 'swim'])) : []);
+    SK.gym, SK[aiSpec('gym')], SK.gymReview, SK.nutri, SK[aiSpec('nutri')], S.profile.picky ? SK.picky : '', SK.menu, SK.log, SK.day].filter(Boolean).concat(cardio.length ? [SK.cardio].concat(cardio.map(sp => SK[sp === 'car' ? 'run' : 'swim'])) : []);
   const system = AIC_SYS || (AIC_SYS = sys0.concat(['CONTEXTO (hoy es ' + aiDate(todayISO()) + '):\n' + [ctxProfile(), ctxWeek(weekStart(todayISO())), ctxGym(), ctxRecovery(), ctxNutrition()].concat(cardio.map(ctxSport)).join('\n\n')]).join('\n\n').replace('{EXS}', Object.keys(HX).join(', ')));
   try{
     const j = await aiCall({system, messages: AIC.map(m => ({role:m.role, content:m.content})), tools: Object.values(TOOLS).filter(T => T.name !== 'plan_cardio' || ['car', 'nat'].some(aiCardioOn)), max:12000, cache:true, effort:'medium'});
