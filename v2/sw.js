@@ -1,5 +1,5 @@
-// Pulso IA: funciona sin conexión. Versión 8318879835
-const CACHE = 'pulso-ia-8318879835';
+// Pulso IA: funciona sin conexión. Versión 803fc3de19
+const CACHE = 'pulso-ia-803fc3de19';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'sc-comida.png', 'sc-peso.png', 'sc-dia.png', 'sc-menu.png'];
 const BASE = new URL('./', self.location).pathname;
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

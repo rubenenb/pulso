@@ -62,7 +62,7 @@ with sync_playwright() as p:
     print('NS tras crear:', pg.evaluate("NS"), '| demo:', pg.evaluate("S.demo"), '| modal:', pg.evaluate("!!document.querySelector('.modal')"))
     pg.screenshot(path=str(OUT / 'setup.png'))
     pg.click('[data-act="su"][data-k="sex"][data-v="M"]'); pg.fill('#su-age', '28'); pg.fill('#su-h', '165'); pg.fill('#su-w', '61.5')
-    pg.click('[data-act="su"][data-k="goal"][data-v="tono"]')
+    pg.click('[data-act="su"][data-k="goals"][data-v="tono"]')
     for k in ['car', 'nat', 'fue']: pg.click(f'[data-act="su"][data-k="sports"][data-v="{k}"]')
     pg.click('[data-act="su"][data-k="watch"][data-v="coros"]')
     pg.check('#su-care'); pg.click('[data-act="su-save"]'); pg.wait_for_timeout(900)

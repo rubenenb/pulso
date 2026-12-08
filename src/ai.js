@@ -123,6 +123,7 @@ const aiDate = d => cap(pISO(d).toLocaleDateString('es-ES', {weekday:'short', da
 function ctxProfile(){
   const P = S.profile, ws = wsCached(), last = ws[ws.length - 1], wr = weeklyRate(ws), RB = rateBand(), lines = [];
   lines.push(`Sexo ${P.sex === 'H' ? 'hombre' : 'mujer'}, ${P.age} años, ${P.height} cm.`);
+  if(typeof goalsOf === 'function' && goalsOf(P).length) lines.push('Objetivos que ha marcado: ' + goalsOf(P).map(k => GOALS[k].n.toLowerCase()).join(' + ') + '. Combínalos en un solo plan (p. ej. perder grasa + tonificar = déficit suave con proteína alta y entreno de fuerza para ganar músculo).');
   if(last) lines.push(`Peso (tendencia) ${fmt(last.tr, 1)} kg el ${aiDate(last.d)}; ritmo real ${wr != null ? sgn(wr, 2) + ' kg/sem (' + sgn(wr / last.tr * 100, 2) + ' %/sem)' : 'sin datos'}; objetivo de ritmo ${fmt(RB.mid, 2)} kg/sem; peso objetivo ${P.targetWeight || '—'} kg.`);
   const M = ['waist', 'hip', 'chest', 'arm', 'thigh', 'bf'], ds = Object.keys(S.body).sort(), meas = ds.filter(d => M.some(k => S.body[d][k] != null)).slice(-8);
   if(meas.length) lines.push('Medidas recientes: ' + meas.map(d => aiDate(d) + ' ' + M.filter(k => S.body[d][k] != null).map(k => ({waist:'cintura', hip:'cadera', chest:'pecho', arm:'brazo', thigh:'muslo', bf:'%grasa'})[k] + ' ' + fmt(S.body[d][k], 1)).join(', ')).join(' | '));

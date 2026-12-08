@@ -8146,10 +8146,29 @@ const GOALS = {
   mantener:{n:'Mantenerme y comer mejor', r:[0, 0], p:1.6, f:0.9, u:0},
   rendir:{n:'Rendir en mi deporte', r:[-0.1, 0], p:1.8, f:0.9, u:0}
 };
+// Se pueden marcar varios objetivos (salvo «mantenerme», que va solo): se combinan en un único plan de calorías y proteína
+const GOAL_ORD = ['perder', 'tono', 'musculo', 'rendir', 'mantener'];
+const goalsOf = P => (Array.isArray(P.goals) && P.goals.length ? P.goals : P.goalK ? [P.goalK] : []).filter(k => GOALS[k]);
+function goalPlan(gs, w){
+  const has = k => gs.includes(k), mus = has('musculo') || has('tono'); let r, why;
+  if(has('perder')){ r = mus ? [-0.45, -0.25] : has('rendir') ? [-0.5, -0.3] : GOALS.perder.r; r = r.map(x => x * (w || 80) / 80);
+    why = mus ? 'bajas grasa despacio para conservar y ganar algo de músculo a la vez (recomposición)' : has('rendir') ? 'déficit moderado para no perder rendimiento' : 'déficit para bajar grasa'; }
+  else if(has('tono')){ r = has('musculo') ? [0, 0.15] : GOALS.tono.r; why = has('musculo') ? 'ganas músculo casi sin subir grasa' : 'pierdes algo de grasa y ganas músculo a la vez'; }
+  else if(has('musculo')){ r = has('rendir') ? [0.05, 0.15] : GOALS.musculo.r; why = has('rendir') ? 'superávit pequeño para ganar músculo sin perder agilidad' : 'superávit pequeño para ganar músculo'; }
+  else if(has('rendir')){ r = GOALS.rendir.r; why = 'comer para rendir y recuperar bien'; }
+  else { r = [0, 0]; why = 'comer mejor sin buscar cambios de peso'; }
+  const p = Math.max(...gs.map(k => GOALS[k].p)), f = Math.max(...gs.map(k => GOALS[k].f)), u = has('perder') ? (mus || has('rendir') ? 50 : 100) : 0;
+  return {r, p, f, u, why, lose: has('perder')};
+}
+function goalPlanTxt(gs, w){
+  if(!gs.length) return 'Puedes marcar varios.';
+  const g = goalPlan(gs, w), [a, b] = g.r.map(x => Math.abs(nearRate(x))), dir = g.r[0] < 0 ? 'bajar' : g.r[1] > 0 ? 'subir' : '';
+  return `<b>Tu plan:</b> ${dir ? `${dir} ${fmt(Math.min(a, b), 2).replace(/,?0+$/, '') || '0'}–${fmt(Math.max(a, b), 2).replace(/,?0+$/, '')} kg por semana` : 'peso estable'}, proteína ${fmt(g.p, 1)} g/kg: ${g.why}.`;
+}
 const SU = {};
 function openSetup(fresh){
   const P = S.profile, me = whoAll().find(x => x.id === WHO) || {}, pre = !fresh && !S.demo;
-  Object.assign(SU, {sex: pre ? P.sex : '', goal: pre && GOALS[P.goalK] ? P.goalK : '', sports: pre && Array.isArray(P.sports) ? P.sports.slice() : [], watch: P.watch || (pre ? 'garmin' : ''), tp: pre ? P.tp !== false : false, care:careOn()});
+  Object.assign(SU, {sex: pre ? P.sex : '', goals: pre ? goalsOf(P) : [], sports: pre && Array.isArray(P.sports) ? P.sports.slice() : [], watch: P.watch || (pre ? 'garmin' : ''), tp: pre ? P.tp !== false : false, care:careOn()});
   const nm = me.n || P.name || '', val = k => pre && P[k] ? esc(P[k]) : '';
   openModal(`<p class="hint" style="margin:0 0 14px">Con esto salen tus calorías, tus macros y lo que ves en cada página. Todo se puede cambiar después en Ajustes.</p>
     <div class="fgrid su-g">
@@ -8159,7 +8178,7 @@ function openSetup(fresh){
       <div class="fld"><label for="su-h">Altura (cm)</label><input class="inp" id="su-h" type="number" min="120" max="230" value="${val('height')}"></div>
       <div class="fld"><label for="su-w">Peso hoy (kg)</label><input class="inp" id="su-w" type="number" step="0.1" min="30" max="250" value="${pre ? (() => { const ws = weightSeries(); return ws.length ? fmt(ws[ws.length - 1].w, 1).replace(',', '.') : ''; })() : ''}"></div>
     </div>
-    <div class="fld" style="margin-top:16px"><label>Objetivo</label><div class="chips" id="su-goal">${Object.entries(GOALS).map(([k, g]) => `<button class="chip ${SU.goal === k ? 'on' : ''}" data-act="su" data-k="goal" data-v="${k}" ${g.d ? `title="${g.d}"` : ''}>${g.n}</button>`).join('')}</div></div>
+    <div class="fld" style="margin-top:16px"><label>Objetivos <small class="muted" style="font-weight:400">· puedes marcar varios</small></label><div class="chips" id="su-goal">${Object.entries(GOALS).map(([k, g]) => `<button class="chip ${SU.goals.includes(k) ? 'on' : ''}" data-act="su" data-k="goals" data-v="${k}" ${g.d ? `title="${g.d}"` : ''}>${g.n}</button>`).join('')}</div><p class="hint" id="su-goal-h" style="margin:8px 0 0">${goalPlanTxt(SU.goals)}</p></div>
     <div class="fld" style="margin-top:16px"><label>Lo que entrenas</label><div class="chips" id="su-sp">${SPORT_OPTS.map(([k, n]) => `<button class="chip ${SU.sports.includes(k) ? 'on' : ''}" data-act="su" data-k="sports" data-v="${k}">${n}</button>`).join('')}</div></div>
     <div class="fld" style="margin-top:16px"><label>Reloj</label><span class="seg" id="su-wt">${Object.entries(WATCHES).map(([k, n]) => `<button class="${SU.watch === k ? 'on' : ''}" data-act="su" data-k="watch" data-v="${k}">${n}</button>`).join('')}</span></div>
     <label class="switch" style="margin-top:16px"><input type="checkbox" id="su-tp" ${SU.tp ? 'checked' : ''}> Mi entrenador me planifica en TrainingPeaks</label>
@@ -8168,21 +8187,23 @@ function openSetup(fresh){
 }
 function suSet(k, v){
   if(k === 'sports'){ const i = SU.sports.indexOf(v); if(i >= 0) SU.sports.splice(i, 1); else SU.sports.push(v); }
+  else if(k === 'goals'){ const i = SU.goals.indexOf(v); if(i >= 0) SU.goals.splice(i, 1); else SU.goals = v === 'mantener' ? ['mantener'] : SU.goals.filter(x => x !== 'mantener').concat(v); SU.goals.sort((a, b) => GOAL_ORD.indexOf(a) - GOAL_ORD.indexOf(b)); }
   else SU[k] = v;
-  const sel = {sex:'.su-g .seg button', goal:'#su-goal .chip', sports:'#su-sp .chip', watch:'#su-wt button'}[k];
-  $$(sel).forEach(b => { if(b.dataset.k !== k) return; b.classList.toggle('on', k === 'sports' ? SU.sports.includes(b.dataset.v) : SU[k] === b.dataset.v); });
+  const sel = {sex:'.su-g .seg button', goals:'#su-goal .chip', sports:'#su-sp .chip', watch:'#su-wt button'}[k];
+  $$(sel).forEach(b => { if(b.dataset.k !== k) return; b.classList.toggle('on', k === 'sports' || k === 'goals' ? SU[k].includes(b.dataset.v) : SU[k] === b.dataset.v); });
+  if(k === 'goals' && $('#su-goal-h')) $('#su-goal-h').innerHTML = goalPlanTxt(SU.goals, pn(($('#su-w') || {}).value));
 }
 const nearRate = r => RATES.reduce((a, b) => Math.abs(b - r) < Math.abs(a - r) ? b : a);
 function suSave(){
   const age = pn($('#su-age').value), h = pn($('#su-h').value), w = pn($('#su-w').value);
   if(!SU.sex || !age || !h || !w){ toast('Falta el sexo, la edad, la altura o el peso'); return; }
-  if(!GOALS[SU.goal]){ toast('Elige un objetivo'); return; }
-  const P = S.profile, g = GOALS[SU.goal] || GOALS.tono, name = $('#su-n').value.trim(), care = $('#su-care').checked;
+  if(!SU.goals.length){ toast('Elige al menos un objetivo'); return; }
+  const P = S.profile, g = goalPlan(SU.goals, w), name = $('#su-n').value.trim(), care = $('#su-care').checked;
   Object.assign(P, {sex:SU.sex, age:Math.round(age), height:Math.round(h), refWeight:w, sports:SU.sports.length ? SU.sports.slice() : ['car', 'bic', 'nat', 'fue'], watch:SU.watch || 'otro', tp:$('#su-tp').checked,
-    rateA:nearRate(g.r[0] * (SU.goal === 'perder' ? w / 80 : 1)), rateB:nearRate(g.r[1] * (SU.goal === 'perder' ? w / 80 : 1)), protKg: care && g.p > 1.6 ? 1.6 : g.p, fatKg:g.f, under:g.u, perio:true, mode:'auto',
-    targetWeight: SU.goal === 'perder' ? '' : w, water: clamp(Math.round(w * 35 / 250) * 250, 1750, 3500), fiber: SU.sex === 'M' ? 25 : 30,
-    activity: SU.sports.length >= 3 ? 1.6 : SU.sports.length ? 1.5 : 1.375, name, goalK:SU.goal, raceName:'', raceDate:'', raceKind:''});
-  if(SU.sports.includes('fue') && !P.gymGoal) P.gymGoal = SU.goal === 'musculo' || SU.goal === 'tono' ? 'hip' : P.gymGoal;
+    rateA:nearRate(g.r[0]), rateB:nearRate(g.r[1]), protKg: care && g.p > 1.6 ? 1.6 : g.p, fatKg:g.f, under:g.u, perio:true, mode:'auto',
+    targetWeight: g.lose ? '' : w, water: clamp(Math.round(w * 35 / 250) * 250, 1750, 3500), fiber: SU.sex === 'M' ? 25 : 30,
+    activity: SU.sports.length >= 3 ? 1.6 : SU.sports.length ? 1.5 : 1.375, name, goals:SU.goals.slice(), goalK:SU.goals[0], raceName:'', raceDate:'', raceKind:''});
+  if(SU.sports.includes('fue') && !P.gymGoal) P.gymGoal = SU.goals.includes('musculo') || SU.goals.includes('tono') ? 'hip' : P.gymGoal;
   const C = CARE(); C.on = care; if(care && !C.since) C.since = todayISO();
   (S.body[todayISO()] ||= {}).w = w;
   if(name) whoRename(name);
