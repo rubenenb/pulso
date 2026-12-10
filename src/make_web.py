@@ -119,4 +119,11 @@ assert '</script>' not in team_js and '</style>' not in team_css
 html3 = html2.replace('</head>', '<style>\n' + team_css + '\n</style>\n</head>', 1).replace('</body>', '<script>\n' + team_js + '\n</script>\n</body>', 1)
 html3 = re.sub(r'<title>[^<]*</title>', '<title>Pulso Lab · Tu equipo de alto rendimiento con IA</title>', html3, count=1)
 v3 = build(html3, WEB / 'v3', 'Pulso Lab', 'Pulso Lab', 'Pulso con un equipo de agentes de IA', 'pulso-lab', ai=(52, 211, 153))
-print('web OK · v1', v1, '· v2', v2, '· v3', v3)
+
+# Pulso v4: la v2 + el día a día (pantalla «Hoy», botón «+», lenguaje llano, voz y foto, calendario y cierre de semana)
+v4_js, v4_css = (ROOT / 'v4.js').read_text('utf-8'), (ROOT / 'v4.css').read_text('utf-8')
+assert '</script>' not in v4_js and '</style>' not in v4_css
+html4 = html2.replace('</head>', '<style>\n' + v4_css + '\n</style>\n</head>', 1).replace('</body>', '<script>\n' + v4_js + '\n</script>\n</body>', 1)
+html4 = re.sub(r'<title>[^<]*</title>', '<title>Pulso v4 · Tu día, fácil</title>', html4, count=1)
+v4 = build(html4, WEB / 'v4', 'Pulso v4', 'Pulso v4', 'Pulso para el día a día: qué te toca ahora', 'pulso-v4', ai=(56, 189, 248))
+print('web OK · v1', v1, '· v2', v2, '· v3', v3, '· v4', v4)
