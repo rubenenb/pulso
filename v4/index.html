@@ -4273,6 +4273,10 @@ function trimOver(K, max, g, lo, free){
 }
 let MN_LAM = 0.15;
 const MEAL_SHARE = [['des', 0.23], ['mm', 0.12], ['alm', 0.3], ['mer', 0.11], ['cen', 0.24]];
+// Cena ligera (profile.taste.dinner = 'lig'): la cena baja al 15 % del día y lo demás se reparte entre las otras comidas
+const MEAL_SHARE_LIG = MEAL_SHARE.map(([m, w]) => [m, m === 'cen' ? 0.15 : Math.round(w * (1 - 0.15) / (1 - 0.24) * 1000) / 1000]);
+const dinnerLight = () => (S.profile.taste || {}).dinner === 'lig';
+const mealShare = () => dinnerLight() ? MEAL_SHARE_LIG : MEAL_SHARE;
 const FLEX = {cer:0.55, tub:0.55, pan:0.7, leg:0.8, fru:1.3, ver:1.6, gra:1.2, fse:1.2};
 const MNC = {v:-1, m:new Map()};
 function solveDay(date){ if(MNC.v !== VER){ MNC.v = VER; MNC.m = new Map(); } if(!MNC.m.has(date)) MNC.m.set(date, solveDay0(date)); return MNC.m.get(date); }
@@ -4283,7 +4287,7 @@ function solveDay0(date, over){
   const P = its.map(x => realPortion(x.f)), K = its.map(x => (x.f.kcal || 0) / 100);
   const A = [K, its.map(x => (x.f.p || 0) / 100), its.map(x => (x.f.c || 0) / 100), its.map(x => (x.f.fat || 0) / 100)];
   const TG = [T.kcal, T.p, T.c, T.fat].map(v => Math.max(1, v)), W = [3, 2.5, 1.2, 1.5];
-  const pres = MEAL_SHARE.filter(([m]) => its.some(x => x.it.m === m)), tw = pres.reduce((a, [, w]) => a + w, 0);
+  const pres = mealShare().filter(([m]) => its.some(x => x.it.m === m)), tw = pres.reduce((a, [, w]) => a + w, 0);
   if(pres.length > 1) pres.forEach(([m, w]) => { A.push(its.map(x => x.it.m === m ? (x.f.kcal || 0) / 100 : 0)); TG.push(Math.max(1, T.kcal * w / tw)); W.push(0.7); });
   if(pres.length > 1){ const cpr = carbPlan(date).rows, ct = cpr.filter(r => pres.some(([m]) => m === r.m)).reduce((a, r) => a + r.g, 0) || 1;
     cpr.forEach(r => { if(pres.some(([m]) => m === r.m)){ A.push(its.map(x => x.it.m === r.m ? (x.f.c || 0) / 100 : 0)); TG.push(Math.max(1, T.c * r.g / ct)); W.push(0.4); } }); }
@@ -5199,11 +5203,12 @@ function carbPlan(d){
   const T = targets(d), P = S.profile, kg = T.w || latestWeight() || P.refWeight || 80, ss = sessionsOf(d), mt = Object.assign({}, MEAL_T0, P.mealT || {});
   let ent = 0; ss.forEach(s => { const F = fuelPlan(s.w); if(F.during) ent += (F.during.tot[0] + F.during.tot[1]) / 2; });
   ent = Math.min(ent, T.c * 0.35);
-  const sk = mealSkip(d), rows = MEAL_SHARE.filter(([m]) => !sk.has(m) || dayItems(d).some(i => i.m === m)).map(([m, sh]) => { const tm = hm2m(mt[m]); let mul = 1, why = '';
+  const sk = mealSkip(d), lig = dinnerLight(), rows = mealShare().filter(([m]) => !sk.has(m) || dayItems(d).some(i => i.m === m)).map(([m, sh]) => { const tm = hm2m(mt[m]); let mul = 1, why = '';
     ss.forEach(s => { const f = clamp(s.tss / 80, 0.3, 1.2);
       if(tm != null && s.st - tm >= 0 && s.st - tm <= 240){ const x = 1 + 0.6 * f; if(x > mul){ mul = x; why = 'antes de ' + SPN(s.w.sport); } }
       if(tm != null && tm - s.en >= 0 && tm - s.en <= 150){ const x = 1 + 0.5 * f; if(x > mul){ mul = x; why = 'después de ' + SPN(s.w.sport); } } });
     if(!ss.length && m === 'cen') mul = 0.85;
+    if(lig && m === 'cen') mul = why ? Math.min(mul, 1) : 0.6;   // cena ligera: pocos hidratos, salvo que venga de entrenar
     return {m, sh, mul, why}; });
   const den = rows.reduce((a, r) => a + r.sh * r.mul, 0), rest = Math.max(0, T.c - ent);
   rows.forEach(r => { r.g = Math.round(rest * r.sh * r.mul / den / 5) * 5; const gk = r.g / kg; r.lv = gk >= 1.0 ? 'alto' : gk >= 0.5 ? 'medio' : 'bajo'; });
@@ -5815,6 +5820,25 @@ const MEAL_TPL = {
        ['Dorada con patata y judías', ['dorada','patata-papa__cocida','judias-verdes-vainitas__cocidas','aceite-de-oliva-virgen-extra']],
        ['Tofu salteado con arroz', ['tofu__firme','arroz-basmati__cocido','champinones','salsa-de-soja']]]
 };
+// Cenas ligeras: proteína a la plancha o huevo y poco más (ensalada, verdura o unas tostadas); sin arroz, pasta, patata ni legumbre
+const CEN_LIG = [
+  ['Filete de salmón con ensalada', ['salmon__a-la-plancha','mezcla-de-lechugas-bolsa','aceite-de-oliva-virgen-extra'], 1],
+  ['Pechuga de pollo a la plancha con ensalada', ['pollo-pechuga__a-la-plancha','mezcla-de-lechugas-bolsa','aceite-de-oliva-virgen-extra'], 1],
+  ['Huevo revuelto con tostadas', ['huevo__revuelto-tortilla-francesa','pan-integral'], 1],
+  ['Merluza a la plancha con verduras', ['merluza__a-la-plancha','judias-verdes-vainitas__cocidas','aceite-de-oliva-virgen-extra'], 1],
+  ['Filete de ternera con pimientos', ['ternera-filete-magro__a-la-plancha','pimiento-rojo','aceite-de-oliva-virgen-extra'], 1],
+  ['Tortilla francesa con ensalada', ['huevo__revuelto-tortilla-francesa','mezcla-de-lechugas-bolsa','tomate__crudo','aceite-de-oliva-virgen-extra']],
+  ['Pavo a la plancha con verduras', ['pavo-pechuga__a-la-plancha','brocoli__cocido','aceite-de-oliva-virgen-extra']],
+  ['Salmón con verduras', ['salmon__a-la-plancha','calabacin']],
+  ['Pollo con verduras salteadas', ['pollo-pechuga__a-la-plancha','pimiento-rojo','cebolla','aceite-de-oliva-virgen-extra']],
+  ['Revuelto con jamón y tostadas', ['huevo__revuelto-tortilla-francesa','jamon-cocido-york__extra','pan-integral']],
+  ['Ensalada de atún y huevo', ['atun-en-lata__al-natural','huevo__cocido','mezcla-de-lechugas-bolsa','aceite-de-oliva-virgen-extra']],
+  ['Lomo a la plancha con ensalada', ['lomo-de-cerdo__a-la-plancha','mezcla-de-lechugas-bolsa','aceite-de-oliva-virgen-extra']],
+  ['Tostadas con pavo y queso fresco', ['pan-integral','pechuga-de-pavo-fiambre','queso-fresco-tipo-burgos__0']]
+];
+const tplOf = m => m === 'cen' && dinnerLight() ? CEN_LIG : MEAL_TPL[m] || [];
+// una cena con arroz, pasta, patata, legumbre o un plato preparado no es ligera
+const heavyDinner = fids => { const F = fids.map(id => FOOD_MAP.get(id)).filter(Boolean); return F.some(f => ['cer', 'tub', 'leg', 'pla'].includes(f.cat)) || F.filter(f => f.cat === 'pan').length > 1 || F.length > 5; };
 const SKIP_RX = /^(agua|cafe-solo|te-infusion|sal)$/;
 // Almuerzos y cenas con cara de plato normal: una proteína principal, uno o dos hidratos y pocos ingredientes
 function mealOdd(fids, m){
@@ -5824,7 +5848,7 @@ function mealOdd(fids, m){
 }
 function comboName(fids){ const ns = fids.map(id => FOOD_MAP.get(id)).filter(Boolean).map(f => f.n.split(/[,(]/)[0].trim()); return ns.length ? cap(ns.slice(0, 3).map((n, i) => i ? n.toLowerCase() : n).join(', ') + (ns.length > 3 ? '…' : '')) : ''; }
 function mealCands(d, m){
-  const bl = mnBlocked(d), out = new Map(), TS = tasteCtx();
+  const bl = mnBlocked(d), out = new Map(), TS = tasteCtx(), lig = m === 'cen' && dinnerLight();
   const add = (fids, src, w, n) => {
     fids = [...new Set(fids)].filter(id => FOOD_MAP.has(id) && !SKIP_RX.test(id)); if(!fids.length) return;
     const fx = [];
@@ -5834,6 +5858,7 @@ function mealCands(d, m){
       if(src === 'base' && role !== 'ver' && role !== 'fru') continue;   // el queso o la salsa que no le gusta se quita, no se cambia por otra cosa
       const a = role === 'ver' || role === 'fru' ? roleFood(role, m, d, ex) || (altFoods(f, m, d, ex, 1)[0] || {}).id : (altFoods(f, m, d, ex, 1)[0] || {}).id; if(a) fx.push(a); }
     if(!fx.length || (src !== 'tpl' && mealOdd(fx, m))) return;
+    if(lig && src !== 'tpl' && heavyDinner(fx)) return;   // quiere cenas ligeras: lo contundente del historial o de otros menús no se propone
     if(src !== 'tpl'){ const cats = fx.map(id => FOOD_MAP.get(id).cat);
       if(m === 'alm' && TS.q.tupper && pISO(d).getDay() % 6 !== 0 && cats.some(c => c === 'pes' || c === 'mar')) return;   // pescado en el táper del trabajo, no
       if(m === 'des' && TS.q.bfast && (TS.q.bfast === 'dulce') === cats.some(c => ['emb', 'hue', 'car', 'pes'].includes(c))) w -= 5; }
@@ -5846,8 +5871,8 @@ function mealCands(d, m){
   S.tpl.filter(t => t.m === m).forEach(t => add(t.items.map(i => i.f), 'tpl', 6 + Math.min(6, t.used || 0), t.n));
   Object.keys(S.days).sort().slice(-120).forEach(x => { const f = dayItems(x).filter(i => i.m === m).map(i => i.f); if(f.length >= 2) add(f, 'hist', 1.2); });
   Object.keys(S.menu).forEach(x => { if(x === d) return; const f = mnItems(x).filter(i => i.m === m).map(i => i.f); if(f.length >= 2) add(f, 'menu', 0.8); });
-  (MEAL_TPL[m] || []).forEach(([n, f, top]) => { const k = m + ':' + n; if(!TS.dn.has(k)) add(f, 'base', (top ? 3 : 1.5) + (TS.dl.has(k) ? 7 : 0), n); });
-  if(isMain(m)) [...TS.likes].filter(id => FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === 'plato').forEach(id => add([id], 'like', 3));   // platos que le encantan
+  tplOf(m).forEach(([n, f, top]) => { const k = m + ':' + n; if(!TS.dn.has(k)) add(f, 'base', (top ? 3 : 1.5) + (TS.dl.has(k) ? 7 : 0), n); });
+  if(isMain(m) && !lig) [...TS.likes].filter(id => FOOD_MAP.has(id) && fRole(FOOD_MAP.get(id)) === 'plato').forEach(id => add([id], 'like', 3));   // platos que le encantan
   return [...out.values()].map(c => Object.assign(c, {n: c.n || comboName(c.fids)}));
 }
 const strSeed = s => { let h = 2166136261; for(const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (Math.abs(h) % 2147483646) + 1; };
@@ -6164,6 +6189,7 @@ const TASTE_Q = [
   ['veg', 'La verdura', [['', 'Cruda y cocinada'], ['coc', 'Mejor cocinada, sin ensaladas'], ['esc', 'Solo si no se nota (cremas, salsas)']]],
   ['fish', 'Pescado y marisco', [['', 'Sí, casi todo'], ['lik', 'Solo los que marco con ♥'], ['no', 'No']]],
   ['tupper', 'El almuerzo entre semana', [['', 'En casa'], ['tup', 'En táper, en el trabajo']]],
+  ['dinner', 'La cena', [['', 'Normal'], ['lig', 'Ligera: un filete, pescado o huevo y poco más']]],
   ['time', 'Tiempo para cocinar', [['poco', 'Poco: 15 minutos'], ['', 'Normal'], ['mucho', 'Me gusta cocinar']]]
 ];
 const TASTE_M = [['des', 'Desayunos'], ['mm', 'Media mañana'], ['alm', 'Almuerzos'], ['mer', 'Meriendas'], ['cen', 'Cenas']];
@@ -6187,7 +6213,7 @@ function tasteOpen(){
     </div>
     <div class="tg-pane" data-tab="d" style="display:none">
       <p class="hint" style="margin:0 0 6px">Marca los platos tal como te los pondría el menú. ${how} Los que te encantan saldrán más; los que no, nunca.</p>${lg}
-      ${TASTE_M.map(([m, n]) => `<div class="tg-g"><div class="sub-h">${n}</div><div class="chips">${(MEAL_TPL[m] || []).map(([nm]) => tgChip(m + ':' + nm, nm, true)).join('')}</div></div>`).join('')}
+      ${TASTE_M.map(([m, n]) => `<div class="tg-g"><div class="sub-h">${n}</div><div class="chips">${tplOf(m).map(([nm]) => tgChip(m + ':' + nm, nm, true)).join('')}</div></div>`).join('')}
     </div>
     <div class="tg-pane" data-tab="f" style="display:none">
       <p class="hint" style="margin:0 0 6px">${how} Lo que dejes en normal se usa sin darle prioridad.</p>${lg}
@@ -6291,7 +6317,7 @@ function nextMealHTML(d){
   if(!pend.length) return `<div class="nx done">${ic('check','sm')}<span>Ya has registrado todas tus comidas de hoy.</span></div>`;
   const m = pend.find(x => { const t = hmMin(mt[x]); return t == null || t >= mins - 90; }) || pend[pend.length - 1];
   const name = MEALS.find(x => x.id === m).n, rows = solveDay(d).rows.filter(r => r.it.m === m), cr = carbPlan(d).rows.find(r => r.m === m);
-  const left = Math.max(0, targets(d).kcal - sumItems(its).kcal), sh = Object.fromEntries(MEAL_SHARE), tw = pend.reduce((a, x) => a + (sh[x] || 0), 0) || 1, est = left * (sh[m] || 0) / tw;
+  const left = Math.max(0, targets(d).kcal - sumItems(its).kcal), sh = Object.fromEntries(mealShare()), tw = pend.reduce((a, x) => a + (sh[x] || 0), 0) || 1, est = left * (sh[m] || 0) / tw;
   const y = dayItems(addD(d, -1)).filter(i => i.m === m);
   const short = f => esc(f.n.split(/[,(]/)[0].trim());
   return `<div class="nx"><div class="sub-h">Próxima comida<span class="muted">${name}${mt[m] ? ' · ' + mt[m] : ''}</span></div>
@@ -6367,14 +6393,17 @@ function carbLv(d, m){ const r = carbPlan(d).rows.find(x => x.m === m); return r
 // Completa comida y cena con lo que falte (proteína, hidrato en días de entreno, verdura)
 function completeMeal(fids, m, d){
   if(!isMain(m)) return fids;
+  const lig = m === 'cen' && dinnerLight();
   const out = fids.slice(), R = mealRoles(out), ex = new Set(out), add = role => { const id = roleFood(role, m, d, ex); if(id){ out.push(id); ex.add(id); } };
   if(!R.has('prot')) add('prot');
+  if(lig) return out;   // cena ligera: no se le añade guarnición
   if(!R.has('hc') && (carbLv(d, m) !== 'bajo' || m === 'alm')) add('hc');
   if(!R.has('ver') && !R.has('plato') && !out.some(id => SAUCE_RX.test(id))) add('ver');
   return out;
 }
 function balanceScore(fids, m, d){
   const R = mealRoles(fids), lv = carbLv(d, m); let s = 0;
+  if(m === 'cen' && dinnerLight()){ if(!R.has('prot')) s -= 4; if(heavyDinner(fids)) s -= 8; return s; }
   if(isMain(m)){ if(!R.has('prot')) s -= 4; if(!R.has('hc')) s -= lv === 'alto' ? 6 : 2; if(!R.has('ver')) s -= S.profile.picky ? 1 : 3; if(fids.length > 5) s -= 2 * (fids.length - 5); if(mealOdd(fids, m)) s -= 8; }
   else { if(!R.has('prot') && !R.has('lac')) s -= 2; if(lv === 'alto' && !R.has('hc') && !R.has('fru')) s -= 4; }
   if(lv === 'bajo' && m === 'cen'){ const nhc = fids.map(id => FOOD_MAP.get(id)).filter(f => f && fRole(f) === 'hc').length; if(nhc >= 2) s -= 2; }
@@ -9249,7 +9278,7 @@ function ctxProfile(){
   if((P.dislikes || []).length) lines.push('No le gusta (no lo propongas nunca): ' + P.dislikes.map(fnm).slice(0, 80).join(', ') + '.');
   if((P.dishLike || []).length) lines.push('Platos que le encantan: ' + P.dishLike.map(k => k.split(':').slice(1).join(':')).join('; ') + '.');
   if((P.dishNo || []).length) lines.push('Platos que NO quiere: ' + P.dishNo.map(k => k.split(':').slice(1).join(':')).join('; ') + '.');
-  { const q = P.taste || {}, T = [q.variety === 'mucha' ? 'quiere mucha variedad' : '', q.bfast ? 'desayuno ' + q.bfast : '', q.veg === 'coc' ? 'verdura cocinada, sin ensaladas' : q.veg === 'esc' ? 'verdura solo si no se nota (cremas, salsas, tortillas)' : '', q.fish === 'no' ? 'no come pescado ni marisco' : q.fish === 'lik' ? 'de pescado, solo los que le encantan' : '', q.tupper ? 'el almuerzo entre semana es de táper en el trabajo (que aguante bien recalentado, sin pescado)' : '', q.time === 'poco' ? 'poco tiempo para cocinar (recetas de 15 min)' : q.time === 'mucho' ? 'le gusta cocinar' : ''].filter(Boolean); if(T.length) lines.push('Cómo come: ' + T.join('; ') + '.'); }
+  { const q = P.taste || {}, T = [q.variety === 'mucha' ? 'quiere mucha variedad' : '', q.bfast ? 'desayuno ' + q.bfast : '', q.veg === 'coc' ? 'verdura cocinada, sin ensaladas' : q.veg === 'esc' ? 'verdura solo si no se nota (cremas, salsas, tortillas)' : '', q.fish === 'no' ? 'no come pescado ni marisco' : q.fish === 'lik' ? 'de pescado, solo los que le encantan' : '', q.tupper ? 'el almuerzo entre semana es de táper en el trabajo (que aguante bien recalentado, sin pescado)' : '', q.dinner === 'lig' ? 'cenas ligeras: proteína a la plancha o huevo con ensalada, verdura o unas tostadas; sin arroz, pasta, patata ni legumbre' : '', q.time === 'poco' ? 'poco tiempo para cocinar (recetas de 15 min)' : q.time === 'mucho' ? 'le gusta cocinar' : ''].filter(Boolean); if(T.length) lines.push('Cómo come: ' + T.join('; ') + '.'); }
   if(P.foodNotes) lines.push('Cómo le gustan las cosas: ' + P.foodNotes);
   if(P.picky) lines.push('COME POCO VARIADO: usa solo lo que le encanta, lo que marcó como normal y lo que ya come (lista de alimentos); repetir está bien.');
   lines.push(`Entrena: ${mySports().map(k => SPORTS[k].n.toLowerCase()).join(', ')}; ${P.tp !== false ? 'su entrenador le planifica en TrainingPeaks' : 'no usa TrainingPeaks (no hay plan de entrenador: tú propones también el cardio si lo pide)'}.`);
