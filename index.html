@@ -5616,7 +5616,8 @@ const CEN_LIG = [
 ];
 const tplOf = m => m === 'cen' && dinnerLight() ? CEN_LIG : MEAL_TPL[m] || [];
 // una cena con arroz, pasta, patata, legumbre o un plato preparado no es ligera
-const heavyDinner = fids => { const F = fids.map(id => FOOD_MAP.get(id)).filter(Boolean); return F.some(f => ['cer', 'tub', 'leg', 'pla'].includes(f.cat)) || F.filter(f => f.cat === 'pan').length > 1 || F.length > 5; };
+const NO_TOAST = /hamburguesa|perrito|wrap|tortilla|arepa|cachapa|croissant|magdalena|galleta|bizcocho|napolitana|donut|bollo|brioche|pizza|empanad/;   // de pan, solo unas tostadas
+const heavyDinner = fids => { const F = fids.map(id => FOOD_MAP.get(id)).filter(Boolean), pan = F.filter(f => f.cat === 'pan'); return F.some(f => ['cer', 'tub', 'leg', 'pla'].includes(f.cat)) || pan.length > 1 || pan.some(f => NO_TOAST.test(norm(f.n))) || F.length > 5; };
 const SKIP_RX = /^(agua|cafe-solo|te-infusion|sal)$/;
 // Almuerzos y cenas con cara de plato normal: una proteína principal, uno o dos hidratos y pocos ingredientes
 function mealOdd(fids, m){

@@ -1,5 +1,5 @@
-// Pulso: funciona sin conexión. Versión 353cbd2351
-const CACHE = 'pulso-353cbd2351';
+// Pulso: funciona sin conexión. Versión 580bf033a5
+const CACHE = 'pulso-580bf033a5';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'sc-comida.png', 'sc-peso.png', 'sc-dia.png', 'sc-menu.png'];
 const BASE = new URL('./', self.location).pathname;
 // GitHub Pages manda max-age=600: sin «reload»/«no-cache» el navegador serviría hasta 10 min la versión anterior
