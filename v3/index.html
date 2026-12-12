@@ -1999,7 +1999,7 @@ const KEY = 'pulso.v1' + NS;
 const DEF_CARE = () => ({on:false, meds:[], appts:[], arm:'', saltG:5, phone:'', since:''});
 const DEF_PROFILE = () => ({sports:[], watch:'', tp:true, name:'', care:DEF_CARE(), perio:true, under:150, dislikes:[], noHave:{}, sex:'H', age:28, height:196, refWeight:110, targetWeight:100, activity:1.6, rateA:-0.8, rateB:-1.0, pv:2, protKg:1.8, fatKg:0.8,
   mode:'auto', manual:{kcal:3100, p:200, fat:90}, dayAdj:{descanso:-300, normal:0, duro:600}, addTraining:false, water:3000, fiber:35, sleepH:8, raceName:'', raceDate:'', raceKind:'', raceSeg:{}, wake:'06:45', wakeWe:'', mealT:{des:'07:00', mm:'10:30', alm:'13:30', mer:'17:30', cen:'21:00'}, trainT:{wd:'18:00', we:'09:30'}, morning:1, naLevel:'medio', tpZones:7});
-const DEFAULT = () => ({v:4, profile:DEF_PROFILE(), days:{}, body:{}, workouts:[], custom:[], recipes:[], favs:[], well:{}, plan:[], tpl:[], notes:[], menu:{}, check:{}, inbox:{}, sweat:[], sync:{}, lastBackup:null, demo:false});
+const DEFAULT = () => ({v:4, profile:DEF_PROFILE(), days:{}, body:{}, workouts:[], custom:[], recipes:[], favs:[], well:{}, plan:[], tpl:[], notes:[], menu:{}, check:{}, inbox:{}, shop:{}, sweat:[], sync:{}, lastBackup:null, demo:false});
 let S, FIRST_RUN = false, STORAGE_OK = true;
 function load(){
   try{
@@ -2027,15 +2027,30 @@ function migrate(o){
     delete o.profile.rate; o.profile.pv = 2;
   }
   if(!(o.profile.pv >= 3)){ o.profile.perio = true; if(o.profile.under == null) o.profile.under = 150; o.profile.pv = 3; }
-  for(const k of ['days','body','well','sync','menu','check','inbox']) o[k] = o[k] && typeof o[k]==='object' && !Array.isArray(o[k]) ? o[k] : {};
+  for(const k of ['days','body','well','sync','menu','check','inbox','shop']) o[k] = o[k] && typeof o[k]==='object' && !Array.isArray(o[k]) ? o[k] : {};
   for(const k of ['workouts','custom','recipes','favs','plan','tpl','notes','sweat']) o[k] = Array.isArray(o[k]) ? o[k] : [];
   return o;
 }
 let VER = 0;
+/* Lista de la compra de esta semana y la siguiente (S.shop[lunes] = [{n, v, c, g, q}]): viaja con la sincronización
+   para que otras apps que lean el repositorio de datos (la de la compra de casa) sepan qué hace falta y cuánto. */
+let SHOPX_K = '';
+function shopSnap(){
+  const t = todayISO(), w0 = weekStart(t), wks = [w0, addD(w0, 7)];
+  const key = t + JSON.stringify(wks.map(ws => Array.from({length:7}, (_, i) => S.menu[addD(ws, i)] || 0)));
+  if(key === SHOPX_K && S.shop) return;
+  const out = {};
+  for(const ws of wks){
+    if(!Array.from({length:7}, (_, i) => addD(ws, i)).some(d => mnItems(d).length)) continue;
+    out[ws] = shopList(ws).filter(a => a.f && a.g > 0).map(a => ({n:a.f.n, v:a.f.v || '', c:a.f.cat, g:Math.round(a.g), q:shopQty(a)}));
+  }
+  S.shop = out; SHOPX_K = key;
+}
 function save(){
   VER++;
   const t0 = todayISO(), dd = S.days[t0];
   if(dd && (dd.items || []).length){ const T = targets(t0, null, true); dd.tgt = {kcal:Math.round(T.kcal), p:Math.round(T.p), c:Math.round(T.c), fat:Math.round(T.fat)}; VER++; }
+  try{ if(!S.demo) shopSnap(); }catch(e){ console.warn('shop', e); }
   try{ localStorage.setItem(KEY, JSON.stringify(S)); STORAGE_OK = true; }
   catch(e){ STORAGE_OK = false; toast('No se pudo guardar en este navegador. Exporta una copia desde Ajustes.'); }
   try{ ghStamp(); }catch(e){}
@@ -4520,7 +4535,7 @@ const lsSet = (k, v) => { try{ v == null ? localStorage.removeItem(k) : localSto
 let GH = lsGet(GHK.cfg, null), MT = lsGet(GHK.mt, {}), RSHA = lsGet(GHK.sha, {}), DIRTY = new Set(lsGet(GHK.dirty, [])), SNAP = null;
 let GHS = {st: GH ? 'idle' : 'off', msg:''}, GH_BUSY = false, GH_AGAIN = false, GH_T = null, GH_LAST_TRY = 0;
 const GZ_OK = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
-const SYNC_MAPS = ['days','body','well','menu','check','inbox'], SYNC_ARRS = ['workouts','custom','recipes','plan','tpl','notes','sweat'], SYNC_LOCAL = ['files','dirName','lastScan'];
+const SYNC_MAPS = ['days','body','well','menu','check','inbox','shop'], SYNC_ARRS = ['workouts','custom','recipes','plan','tpl','notes','sweat'], SYNC_LOCAL = ['files','dirName','lastScan'];
 const DEVICE = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? 'móvil' : 'ordenador';
 const ghPersist = () => { lsSet(GHK.mt, MT); lsSet(GHK.sha, RSHA); lsSet(GHK.dirty, [...DIRTY]); };
 
@@ -4593,11 +4608,13 @@ async function ghPut(path, bytes, sha){
 
 /* ---- Sincronizar: leer lo nuevo, juntar, subir ---- */
 const editingNow = () => { const a = document.activeElement; return !!MODAL || !!(a && a.closest && a.closest('#main input, #main textarea, #main select')); };
+let SHOP_BOOT = false;
 async function ghSync(opt = {}){
   if(!GH || !GZ_OK) return;
   if(GH_BUSY){ GH_AGAIN = true; return; }
   if(!opt.force && editingNow()){ ghSoon(6000); return; }
   GH_BUSY = true; clearTimeout(GH_T); GH_LAST_TRY = Date.now(); GHS.st = 'syncing'; ghPaint();
+  if(!SHOP_BOOT){ SHOP_BOOT = true; try{ if(!S.demo && Object.keys(S.menu || {}).length && !Object.keys(S.shop || {}).length) save(); }catch(e){} }   // primera vez tras actualizar: publica la lista
   let inboxLines = [];
   try{
     let root = null;
