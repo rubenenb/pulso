@@ -4417,6 +4417,24 @@ function openMnCopy(d){
     <div class="hint" style="margin-top:14px">Las cantidades automáticas se recalculan con el objetivo de cada día (un día duro tendrá más hidratos); las fijas se mantienen. Sustituye el menú que hubiera.</div>`,
     {title:'Copiar menú', foot:`<button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="mnc-go">${ic('copy','sm')} Copiar</button>`});
 }
+// Traer aquí el menú de otro día (de dos semanas atrás a tres adelante)
+function openMnBring(){
+  const d = UI.mnDay, ws = weekStart(d), has = mnItems(d).length;
+  const wk = [0, -1, 1, -2, 2, 3].map(k => ({k, w: addD(ws, 7 * k), days: Array.from({length:7}, (_, i) => addD(ws, 7 * k + i)).filter(x => x !== d && mnItems(x).length)})).filter(b => b.days.length);
+  const main = x => ['alm', 'cen'].map(m => comboName([...new Set(mnItems(x).filter(i => i.m === m).map(i => i.f))])).filter(Boolean).join(' · ') || comboName([...new Set(mnItems(x).map(i => i.f))]);
+  const row = x => `<button class="prep-o" data-act="mn-bring-go" data-d="${x}"><span><b>${midDate(x)}</b><small>${esc(main(x))}</small></span><em>${fk(solveDay(x).tot.kcal)} kcal</em></button>`;
+  openModal(wk.length ? `<p class="ink2" style="margin:0 0 12px">Elige el día que quieres copiar al <b style="color:var(--ink)">${midDate(d).toLowerCase()}</b>.${has ? ' Sustituye el menú que tiene ahora (se puede deshacer).' : ''}</p>
+    ${wk.map(b => `<div class="sub-h" style="margin:12px 0 6px">${b.k === 0 ? 'Esta misma semana' : 'Semana del ' + shortDate(b.w)}</div><div class="prep-l">${b.days.map(row).join('')}</div>`).join('')}
+    <div class="hint" style="margin-top:12px">Las cantidades automáticas se recalculan con el objetivo de este día; las fijas y las salsas se mantienen.</div>`
+    : '<p class="ink2" style="margin:0">Todavía no hay otros días con menú que traer.</p>',
+    {title:'Traer otro día', foot:`<button class="btn" data-act="close-modal">Cerrar</button>`});
+}
+function mnBringGo(src){
+  const d = UI.mnDay, it = mnItems(src); if(!it.length || src === d) return;
+  const u = snapshotUndo('Menú del ' + midDate(src).toLowerCase() + ' copiado al ' + midDate(d).toLowerCase());
+  S.menu[d] = {items: it.map(i => Object.assign({}, i, {id:uid('n')}))};
+  save(); closeModal(true); render(); u();
+}
 function mnCopyGo(){
   if(!MNCP || !MNCP.sel.size){ toast('Elige al menos un día'); return; }
   const src = mnItems(MNCP.src); MNCP.sel.forEach(x => { S.menu[x] = {items: src.map(i => Object.assign({}, i, {id:uid('n')}))}; });
@@ -6158,7 +6176,7 @@ function mwcPrev(){
 function mnTools(d){
   const its = mnItems(d), empty = mealsFor(d).filter(m => !its.some(i => i.m === m)).length;
   return `<div class="mn-tools"><button class="btn pri" data-act="mn-prop">${ic('bolt','sm')} ${!its.length ? 'Proponme el menú del día' : empty ? 'Proponer lo que falta' : 'Proponer otro menú'}</button>
-    <button class="btn" data-act="mn-prop-wk">${ic('calendar','sm')} Proponer la semana</button><button class="btn ghost" data-act="mn-copy" data-d="${d}" ${its.length ? '' : 'disabled'} title="Copiar el menú de este día a otros días">${ic('copy','sm')} Copiar día</button><button class="btn ghost" data-act="mn-copy-wk">${ic('copy','sm')} Copiar semana</button><button class="btn ghost" data-act="mn-batch">${ic('flame','sm')} Batch cooking</button></div>`;
+    <button class="btn" data-act="mn-prop-wk">${ic('calendar','sm')} Proponer la semana</button><button class="btn ghost" data-act="mn-copy" data-d="${d}" ${its.length ? '' : 'disabled'} title="Copiar el menú de este día a otros días">${ic('copy','sm')} Copiar día</button><button class="btn ghost" data-act="mn-bring" title="Copiar aquí el menú de otro día">${ic('down','sm')} Traer otro día</button><button class="btn ghost" data-act="mn-copy-wk">${ic('copy','sm')} Copiar semana</button><button class="btn ghost" data-act="mn-batch">${ic('flame','sm')} Batch cooking</button></div>`;
 }
 function mnPrefsHTML(d){
   const P = S.profile, dl = (P.dislikes || []).map(id => FOOD_MAP.get(id)).filter(Boolean), nh = [...mnNoHave(d)].map(id => FOOD_MAP.get(id)).filter(Boolean), nl = (P.likes || []).filter(id => FOOD_MAP.has(id)).length;
@@ -8253,7 +8271,7 @@ const ACT = {
   'mn-sug': el => { mnPush(UI.mnDay, el.dataset.m, el.dataset.f); save(); render(); toast(ic('check','sm') + ' ' + esc(fname(FOOD_MAP.get(el.dataset.f))) + ' añadido · cantidades recalculadas'); },
   'mn-type': el => { const d = S.days[UI.mnDay] ||= {items:[]}; if(d.type === el.dataset.v) delete d.type; else d.type = el.dataset.v; delete d.tgt; save(); render(); },
   'mn-diary': el => mnToDiary(el.dataset.d),
-  'mn-copy': el => openMnCopy(el.dataset.d),
+  'mn-copy': el => openMnCopy(el.dataset.d), 'mn-bring': () => openMnBring(), 'mn-bring-go': el => mnBringGo(el.dataset.d),
   'mn-prop': () => mnProposeDay(),
   'set-under': el => { S.profile.under = +el.dataset.v; save(); render(); },
   'under-off': () => { S.profile.under = 0; save(); render(); toast(ic('check','sm') + ' Margen quitado: vuelves a tu ritmo objetivo'); },
