@@ -4187,11 +4187,11 @@ function prepSet(pid){
 }
 let MNCP = null;
 function openMnCopy(d){
-  const ws = weekStart(d), days = Array.from({length:7}, (_, i) => addD(ws, i)).filter(x => x !== d && x >= todayISO()), nx = Array.from({length:7}, (_, i) => addD(ws, 7 + i));
+  const ws = weekStart(d), days = Array.from({length:7}, (_, i) => addD(ws, i)).filter(x => x !== d && x >= todayISO()), nxs = [1, 2, 3].map(k => Array.from({length:7}, (_, i) => addD(ws, 7 * k + i)));
   MNCP = {src:d, sel:new Set()};
   openModal(`<p class="ink2" style="margin:0 0 14px">Copiar el menú del <b style="color:var(--ink)">${midDate(d).toLowerCase()}</b> a:</p>
     ${days.length ? `<div class="sub-h">Esta semana</div><div class="chips" id="mnc">${days.map(x => `<button class="chip" data-act="mnc-t" data-d="${x}">${midDate(x)}${mnItems(x).length ? ' · tiene menú' : ''}</button>`).join('')}<button class="chip" data-act="mnc-all">Todos</button></div>` : ''}
-    <div class="sub-h" style="margin-top:${days.length ? 14 : 0}px">Semana del ${shortDate(nx[0])}</div><div class="chips" id="mnc2">${nx.map(x => `<button class="chip" data-act="mnc-t" data-d="${x}">${midDate(x)}${mnItems(x).length ? ' · tiene menú' : ''}</button>`).join('')}<button class="chip" data-act="mnc-all">Todos</button></div>
+    ${nxs.map((nx, k) => `<div class="sub-h" style="margin-top:${k || days.length ? 14 : 0}px">Semana del ${shortDate(nx[0])}</div><div class="chips">${nx.map(x => `<button class="chip" data-act="mnc-t" data-d="${x}">${midDate(x)}${mnItems(x).length ? ' · tiene menú' : ''}</button>`).join('')}<button class="chip" data-act="mnc-all">Todos</button></div>`).join('')}
     <div class="hint" style="margin-top:14px">Las cantidades automáticas se recalculan con el objetivo de cada día (un día duro tendrá más hidratos); las fijas se mantienen. Sustituye el menú que hubiera.</div>`,
     {title:'Copiar menú', foot:`<button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="mnc-go">${ic('copy','sm')} Copiar</button>`});
 }
@@ -5936,7 +5936,7 @@ function mwcPrev(){
 function mnTools(d){
   const its = mnItems(d), empty = mealsFor(d).filter(m => !its.some(i => i.m === m)).length;
   return `<div class="mn-tools"><button class="btn pri" data-act="mn-prop">${ic('bolt','sm')} ${!its.length ? 'Proponme el menú del día' : empty ? 'Proponer lo que falta' : 'Proponer otro menú'}</button>
-    <button class="btn" data-act="mn-prop-wk">${ic('calendar','sm')} Proponer la semana</button><button class="btn ghost" data-act="mn-copy-wk">${ic('copy','sm')} Copiar semana</button><button class="btn ghost" data-act="mn-batch">${ic('flame','sm')} Batch cooking</button></div>`;
+    <button class="btn" data-act="mn-prop-wk">${ic('calendar','sm')} Proponer la semana</button><button class="btn ghost" data-act="mn-copy" data-d="${d}" ${its.length ? '' : 'disabled'} title="Copiar el menú de este día a otros días">${ic('copy','sm')} Copiar día</button><button class="btn ghost" data-act="mn-copy-wk">${ic('copy','sm')} Copiar semana</button><button class="btn ghost" data-act="mn-batch">${ic('flame','sm')} Batch cooking</button></div>`;
 }
 function mnPrefsHTML(d){
   const P = S.profile, dl = (P.dislikes || []).map(id => FOOD_MAP.get(id)).filter(Boolean), nh = [...mnNoHave(d)].map(id => FOOD_MAP.get(id)).filter(Boolean), nl = (P.likes || []).filter(id => FOOD_MAP.has(id)).length;
