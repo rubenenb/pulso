@@ -4181,7 +4181,7 @@ function openMnCopy(d){
   MNCP = {src:d, sel:new Set()};
   openModal(`<p class="ink2" style="margin:0 0 14px">Copiar el menú del <b style="color:var(--ink)">${midDate(d).toLowerCase()}</b> a:</p>
     ${days.length ? `<div class="sub-h">Esta semana</div><div class="chips" id="mnc">${days.map(x => `<button class="chip" data-act="mnc-t" data-d="${x}">${midDate(x)}${mnItems(x).length ? ' · tiene menú' : ''}</button>`).join('')}<button class="chip" data-act="mnc-all">Todos</button></div>` : ''}
-    ${nxs.map((nx, k) => `<div class="sub-h" style="margin-top:${k || days.length ? 14 : 0}px">Semana del ${shortDate(nx[0])}</div><div class="chips">${nx.map(x => `<button class="chip" data-act="mnc-t" data-d="${x}">${midDate(x)}${mnItems(x).length ? ' · tiene menú' : ''}</button>`).join('')}<button class="chip" data-act="mnc-all">Todos</button></div>`).join('')}
+    ${nxs.map((nx, k) => `<div class="sub-h" style="margin-top:${k || days.length ? 14 : 0}px">Semana del ${shortDate(nx[0])}</div><div class="chips" id="mnc${k + 2}">${nx.map(x => `<button class="chip" data-act="mnc-t" data-d="${x}">${midDate(x)}${mnItems(x).length ? ' · tiene menú' : ''}</button>`).join('')}<button class="chip" data-act="mnc-all">Todos</button></div>`).join('')}
     <div class="hint" style="margin-top:14px">Las cantidades automáticas se recalculan con el objetivo de cada día (un día duro tendrá más hidratos); las fijas se mantienen. Sustituye el menú que hubiera.</div>`,
     {title:'Copiar menú', foot:`<button class="btn ghost" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="mnc-go">${ic('copy','sm')} Copiar</button>`});
 }
