@@ -111,6 +111,7 @@ SK.picky = `SKILL · COMEDOR SELECTIVO (come poco variado) · manda sobre las re
 - Construye todo con lo que le encanta (♥), lo que marcó como normal y lo que ya come. Nunca propongas lo que no le gusta, ni «para probar».
 - Repetir está bien: 2–3 desayunos, 3–4 comidas y 3–4 cenas que rotan. Mejor un menú corto que cumple que uno variado que no se come.
 - Respeta cómo le gustan las cosas (preparaciones, texturas, salsas) tal como lo escribe.
+- Si en su texto pide más variedad, platos distintos o alimentos concretos que no están en la lista, hazle caso: lo que escribe manda sobre esta skill y sobre la lista.
 - Verdura y fruta: usa las que acepta aunque se repitan; si casi no hay, métela donde no se note (cremas y purés, salsa de tomate con verdura triturada, tortillas, hamburguesas o albóndigas con verdura rallada, batidos con fruta).
 - Antes que alimentos nuevos, variantes de lo que ya le gusta: el mismo alimento con otra preparación o condimento.
 - Alimento nuevo: como mucho uno a la semana, opcional, en poca cantidad, dentro de una comida que ya le gusta y parecido a lo que come; márcalo como opcional en las notas.
@@ -118,14 +119,18 @@ SK.picky = `SKILL · COMEDOR SELECTIVO (come poco variado) · manda sobre las re
 - Si la adherencia falla, mira primero si el menú tenía cosas que no le gustan antes de pedirle más esfuerzo.`;
 SK.menu = `SKILL · PLANIFICADOR DE MENÚ SEMANAL
 Eliges los alimentos de cada comida; Pulso calcula los gramos para cuadrar cada día con su objetivo de kcal y macros según el tipo de día (descanso, normal, duro). No pongas gramos salvo: aceite (10 g almuerzo, 8 g cena), whey (30 g), leche o bebida vegetal (250 g), yogur (125 g), huevos si quieres un número exacto (55 g por huevo) y lo de entreno.
-Estructura: desayuno (hidrato + proteína + fruta) · media mañana (portátil) · almuerzo (hidrato + proteína magra + verdura cocinada + aceite) · merienda = comida previa al entreno de la tarde (hidratos fáciles, poca grasa y fibra) · cena post-entreno (proteína + hidrato, más en días duros) · «ent» solo si la sesión pasa de 75–90 min (30–60 g HC/h; 60–90 g/h si pasa de 2,5 h), con cantidades fijas.
+{MENU_EST}
 Almuerzo y cena con cara de plato normal, de los de toda la vida: UNA proteína principal + UN hidrato + verdura que le guste (si la hay) + aceite. Ejemplos: pollo con arroz; filete de ternera con patatas; ternera con pimiento, cebolla y patata; pasta con carne picada y tomate; lomo con arroz. No mezcles legumbre con carne ni dos carnes, ni pongas dos hidratos salvo platos tradicionales (lentejas con arroz, pabellón). Máximo 4–5 alimentos en almuerzo y cena.
-Proteína en desayuno, almuerzo y cena y en una de las otras. Máximo 5–6 alimentos por comida. Repite desayunos y medias mañanas; rota almuerzos y cenas (pescado 3–4 cenas); piensa en batch cooking (2 proteínas y 2 hidratos cocinados para varios días).
-ORDEN DE PRIORIDAD (lo de arriba manda sobre lo de abajo): 1) lo que el usuario pide para este menú y sus normas de siempre; 2) «No le gusta», platos que no quiere, «Cómo come», «Cómo le gustan las cosas» y «Sobre mí»; 3) los objetivos del día; 4) la estructura general de esta skill. Si «Cómo come» dice cenas ligeras, la cena NO lleva hidrato aunque arriba ponga otra cosa.
+Máximo 5–6 alimentos por comida. Repite desayunos y medias mañanas; rota almuerzos y cenas (el pescado, solo el que le gusta y las veces que encaje); piensa en batch cooking (2 proteínas y 2 hidratos cocinados para varios días).
+ORDEN DE PRIORIDAD (lo de arriba manda sobre lo de abajo): 1) lo que el usuario pide para este menú y sus normas de siempre; 2) «No le gusta», platos que no quiere, «Cómo come», «Cómo le gustan las cosas» y «Sobre mí»; 3) los objetivos del día; 4) el patrón del especialista (legumbres, pescado azul, cremas, verdura cocida, integrales…), que se aplica SOLO con alimentos y preparaciones que le gustan; 5) la estructura general de esta skill.
+Si el usuario describe lo que suele desayunar, merendar o cenar, parte de eso y mejóralo poco a poco: no lo sustituyas por otra cosa. Si dice cómo le gusta un alimento (crudo, a la plancha, solo en tortilla…), úsalo SOLO así. Si pide variedad o probar cosas nuevas, dale platos distintos con lo que le gusta y, como mucho, un alimento nuevo o dos en toda la semana. Si «Cómo come» dice cenas ligeras, la cena NO lleva hidrato aunque arriba ponga otra cosa.
 Lo que no le gusta no se propone NUNCA: ni como ingrediente secundario, ni en otra forma de cocinado, ni «un poco», ni porque cuadre mejor los macros. Si un plato típico lleva algo que no le gusta, cambia ese ingrediente por uno de su lista o elige otro plato.
 Antes de entregar, repasa comida por comida: ¿hay algo de «No le gusta», de los platos que no quiere o de lo que ha pedido evitar? Si lo hay, cámbialo. Un menú que incumple lo que pidió no vale aunque los macros cuadren.
 En «excluidos» escribe, en minúsculas y con una palabra o dos por elemento, lo que el usuario ha pedido en su texto que NO aparezca en ninguna comida de este menú (p. ej. «brócoli», «pescado», «pan de molde»). Solo prohibiciones totales: si es solo para un día o una comida, no lo pongas ahí (cúmplelo y ya). Si no ha prohibido nada, déjalo vacío.
 Usa los alimentos de la lista (con su id) siempre que puedas; si necesitas otro, un nombre concreto con su forma de cocinado («arroz basmati cocido», no «arroz»).`;
+SK.menuTri = `Estructura (deportista de resistencia): desayuno (hidrato + proteína + fruta) · media mañana (portátil) · almuerzo (hidrato + proteína magra + verdura como le guste + aceite) · merienda = comida previa al entreno de la tarde (hidratos fáciles, poca grasa y fibra) · cena post-entreno (proteína + hidrato, más en días duros) · «ent» solo si la sesión pasa de 75–90 min (30–60 g HC/h; 60–90 g/h si pasa de 2,5 h), con cantidades fijas. Proteína en desayuno, almuerzo y cena y en una de las otras.`;
+SK.menuGen = `Estructura (no entrena resistencia): desayuno sencillo, como el que ya hace (si dice qué desayuna, respétalo y añade solo lo que pida) · media mañana y merienda ligeras (yogur, fruta, frutos secos, café con leche o lo que diga que toma) · almuerzo = plato completo (proteína + verdura como le guste + hidrato moderado + aceite) · cena más ligera que el almuerzo pero completa (proteína + ensalada o verdura como le guste; hidrato pequeño o ninguno). Nada de whey, geles, barritas ni comida «de entreno» salvo que los pida. No fuerces proteína en el desayuno si no la toma.`;
+const skMenu = () => SK.menu.replace('{MENU_EST}', typeof hyTri === 'function' && !hyTri() ? SK.menuGen : SK.menuTri);
 SK.log = `SKILL · REGISTRO DE COMIDAS (foto o texto)
 Identifica cada alimento y estima su peso en gramos tal como se come (cocinado si está cocinado).
 - Foto: usa referencias (plato llano ≈ 26–28 cm, tenedor ≈ 19 cm, mano). Ración típica de carne o pescado 120–180 g, arroz o pasta cocidos 150–250 g, aceite visible 5–15 g, salsas aparte.
@@ -220,10 +225,10 @@ function ctxProfile(){
   if((P.dislikes || []).length) lines.push('No le gusta (no lo propongas nunca): ' + P.dislikes.map(fnm).slice(0, 80).join(', ') + '.');
   if((P.dishLike || []).length) lines.push('Platos que le encantan: ' + P.dishLike.map(k => k.split(':').slice(1).join(':')).join('; ') + '.');
   if((P.dishNo || []).length) lines.push('Platos que NO quiere: ' + P.dishNo.map(k => k.split(':').slice(1).join(':')).join('; ') + '.');
-  { const q = P.taste || {}, T = [q.variety === 'mucha' ? 'quiere mucha variedad' : '', q.bfast ? 'desayuno ' + q.bfast : '', q.veg === 'coc' ? 'verdura cocinada, sin ensaladas' : q.veg === 'esc' ? 'verdura solo si no se nota (cremas, salsas, tortillas)' : '', q.fish === 'no' ? 'no come pescado ni marisco' : q.fish === 'lik' ? 'de pescado, solo los que le encantan' : '', q.tupper ? 'el almuerzo entre semana es de táper en el trabajo (que aguante bien recalentado, sin pescado)' : '', q.dinner === 'lig' ? 'cenas ligeras: proteína a la plancha o huevo con ensalada, verdura o unas tostadas; sin arroz, pasta, patata ni legumbre' : '', q.time === 'poco' ? 'poco tiempo para cocinar (recetas de 15 min)' : q.time === 'mucho' ? 'le gusta cocinar' : ''].filter(Boolean); if(T.length) lines.push('Cómo come: ' + T.join('; ') + '.'); }
+  { const q = P.taste || {}, T = [q.variety === 'mucha' ? 'quiere mucha variedad' : '', q.bfast ? 'desayuno ' + q.bfast : '', q.veg === 'cru' ? 'la verdura, cruda y crujiente (ensaladas); nada de verdura cocida, cremas ni purés (cebolla, pimiento, zanahoria y tomate sí valen cocinados en sofritos y salsas)' : q.veg === 'coc' ? 'verdura cocinada, sin ensaladas' : q.veg === 'esc' ? 'verdura solo si no se nota (cremas, salsas, tortillas)' : '', q.fish === 'no' ? 'no come pescado ni marisco' : q.fish === 'lik' ? 'de pescado, solo los que le encantan' : '', q.tupper ? 'el almuerzo entre semana es de táper en el trabajo (que aguante bien recalentado, sin pescado)' : '', q.dinner === 'lig' ? 'cenas ligeras: proteína a la plancha o huevo con ensalada, verdura o unas tostadas; sin arroz, pasta, patata ni legumbre' : '', q.time === 'poco' ? 'poco tiempo para cocinar (recetas de 15 min)' : q.time === 'mucho' ? 'le gusta cocinar' : ''].filter(Boolean); if(T.length) lines.push('Cómo come: ' + T.join('; ') + '.'); }
   if(P.foodNotes) lines.push('Cómo le gustan las cosas: ' + P.foodNotes);
   if(P.aiMenuRules) lines.push('NORMAS DEL USUARIO PARA SUS MENÚS (obligatorias, mandan sobre las reglas generales): ' + P.aiMenuRules);
-  if(P.picky) lines.push('COME POCO VARIADO: usa solo lo que le encanta, lo que marcó como normal y lo que ya come (lista de alimentos); repetir está bien.');
+  if(P.picky) lines.push('COME POCO VARIADO: usa lo que le encanta, lo que marcó como normal y lo que ya come (lista de alimentos); repetir está bien. Si en sus normas o en su petición pide variedad o alimentos que no están en la lista, eso manda.');
   lines.push(`Entrena: ${mySports().map(k => SPORTS[k].n.toLowerCase()).join(', ')}; ${P.tp !== false ? 'su entrenador le planifica en TrainingPeaks' : 'no usa TrainingPeaks (no hay plan de entrenador: tú propones también el cardio si lo pide)'}.`);
   if((P.skipMeals || []).length) lines.push('Comidas que no hace nunca: ' + P.skipMeals.map(m => (MEALS.find(x => x.id === m) || {}).n).join(', ') + '. No las propongas.');
   if(P.aiAbout) lines.push('Sobre mí (escrito por el usuario): ' + P.aiAbout);
@@ -273,7 +278,7 @@ function ctxFoods(){
   const base = ['copos de avena', 'leche sin lactosa semidesnatada', 'bebida de avena', 'proteina whey aislado', 'pan de molde integral', 'pan blanco barra', 'huevo cocido', 'huevos revueltos', 'claras de huevo', 'crema de cacahuete', 'miel', 'pollo pechuga plancha', 'pavo pechuga plancha', 'ternera magra plancha', 'carne picada de ternera 5% grasa', 'lomo de cerdo plancha', 'salmon plancha', 'merluza plancha', 'bacalao', 'gambas', 'pechuga de pavo fiambre', 'jamon cocido extra', 'jamon serrano', 'yogur natural sin lactosa', 'arroz blanco cocido', 'arroz basmati cocido', 'pasta macarrones cocida', 'patata cocida', 'boniato asado', 'lentejas cocidas', 'garbanzos cocidos', 'caraotas negras cocidas', 'arepa', 'tortitas de arroz', 'wrap de trigo', 'brocoli cocido', 'judias verdes cocidas', 'calabacin', 'zanahoria', 'tomate', 'platano', 'manzana', 'naranja', 'kiwi', 'fresas', 'arandanos', 'aceite de oliva virgen extra', 'aguacate', 'almendras tostadas', 'nueces', 'chocolate negro 85', 'bebida isotonica', 'gel energetico', 'barrita energetica']
     .map(n => resolveFood(n)).filter(Boolean);
   const lk = new Set(likes.map(f => f.id)), all = [...new Map(likes.concat(mine, okL, P.picky ? [] : base).map(f => [f.id, f])).values()].filter(f => !dis.has(f.id) && !TS.no.has(f.id));
-  return `ALIMENTOS DE SU BASE (id | nombre | kcal, P, HC, G por 100 g${lk.size ? '; ♥ = le encanta' : ''}${P.picky ? '; come poco variado: usa SOLO estos' : ''}):\n` + all.map(f => `${f.id} | ${lk.has(f.id) ? '♥ ' : ''}${f.n}${f.v ? ' ' + f.v : ''} | ${fk(f.kcal)}, ${fmt(f.p, 1)}, ${fmt(f.c, 1)}, ${fmt(f.fat, 1)}`).join('\n');
+  return `ALIMENTOS DE SU BASE (id | nombre | kcal, P, HC, G por 100 g${lk.size ? '; ♥ = le encanta' : ''}${P.picky ? '; come poco variado: usa estos, más lo que pida expresamente en su texto' : ''}):\n` + all.map(f => `${f.id} | ${lk.has(f.id) ? '♥ ' : ''}${f.n}${f.v ? ' ' + f.v : ''} | ${fk(f.kcal)}, ${fmt(f.p, 1)}, ${fmt(f.c, 1)}, ${fmt(f.fat, 1)}`).join('\n');
 }
 
 /* ---------- llamada a la API ---------- */
@@ -310,10 +315,11 @@ const AI_EFF = {gym:'medium', gymReview:'medium', nutri:'medium', menu:'high', c
 // skill de la función + skill del especialista que toca a este perfil (opt.spec)
 async function aiRun(skill, ctx, ask, tool, opt = {}){
   const picky = S.profile.picky && ['nutri', 'menu', 'day'].includes(skill) ? SK.picky : '';
-  const system = [SK.base, SK[skill], opt.spec ? 'ESPECIALISTA QUE TE TOCA SER:\n' + SK[opt.spec] : '', picky, 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].filter(Boolean).join('\n\n').replace('{EXS}', Object.keys(HX).join(', '));
+  const system = [SK.base, skill === 'menu' ? skMenu() : SK[skill], opt.spec ? 'ESPECIALISTA QUE TE TOCA SER:\n' + SK[opt.spec] : '', picky, 'CONTEXTO (datos reales de Pulso, hoy es ' + aiDate(todayISO()) + '):\n' + ctx].filter(Boolean).join('\n\n').replace('{EXS}', Object.keys(HX).join(', '));
   const content = (opt.images || []).map(b => ({type:'image', source:{type:'base64', media_type:'image/jpeg', data:b}})).concat([{type:'text', text:ask}]);
   const T = TOOLS[tool], name = T.name || tool, effort = AI_EFF[skill] || 'medium', max = (opt.max || 4000) + (effort === 'low' ? 3000 : 8000);
-  const sys = system + `\n\nENTREGA: responde llamando a la herramienta «${name}» con todos sus campos. No contestes solo con texto.`;
+  const pri = ['menu', 'day', 'nutri'].includes(skill) ? '\n\nPRIORIDAD FINAL EN LA COMIDA: los gustos del usuario, lo que no le gusta, cómo le gustan las cosas y lo que pide por escrito mandan sobre el especialista y sobre cualquier regla general. El patrón del especialista se cumple solo con alimentos y preparaciones que le gustan; si chocan, gana el usuario y no pasa nada por no cumplir el patrón.' : '';
+  const sys = system + pri + `\n\nENTREGA: responde llamando a la herramienta «${name}» con todos sus campos. No contestes solo con texto.`;
   const msgs = [{role:'user', content}], call = () => aiCall({system:sys, messages:msgs, tools:[T], max, effort}), useOf = j => (j.content || []).find(b => b.type === 'tool_use' && b.name === name);
   let j = await call(), tu = useOf(j);
   if(!tu){ if((j.content || []).length) msgs.push({role:'assistant', content:j.content}, {role:'user', content:`Ahora entrégalo llamando a la herramienta «${name}».`}); j = await call(); tu = useOf(j); }
@@ -447,15 +453,18 @@ function aiNutriApply(){
 
 /* ========== 5 · NUTRICIÓN: menú de la semana ========== */
 // Guardia del menú: lo que propone la IA se comprueba contra lo que no come antes de enseñarlo
-const AI_CATW = {pescado:['pes', 'mar'], pescados:['pes', 'mar'], marisco:['mar'], mariscos:['mar'], carne:['car'], carnes:['car'], verdura:['ver'], verduras:['ver'], fruta:['fru'], frutas:['fru'], legumbre:['leg'], legumbres:['leg'], lacteo:['lac'], lacteos:['lac'], embutido:['emb'], embutidos:['emb']};
+const AI_CATW = {pescado:['pes', 'mar'], pescados:['pes', 'mar'], marisco:['mar'], mariscos:['mar'], legumbre:['leg'], legumbres:['leg'], embutido:['emb'], embutidos:['emb']};
+const AI_COOKED = /cocid|hervid|vapor|pure|crema de|menestra/;   // verdura cocida, cremas y purés
 function aiMenuFood(it){ return (it.id && FOOD_MAP.get(it.id)) || resolveFood(it.food); }
 function aiMenuWhy(f, d, kw){
   const P = S.profile, TS = tasteCtx(), b = f.prep ? f.base : f.id, s = norm(f.n + ' ' + (f.v || ''));
   if((P.dislikes || []).includes(b)) return 'no te gusta';
   if(TS.no.has(b)) return 'no encaja con cómo comes';
   if(mnNoHave(d).has(b)) return 'no lo tienes esta semana';
-  for(const k of kw){ if((AI_CATW[k] || []).includes(f.cat)) return 'pediste que no hubiera ' + k; const k1 = k.replace(/e?s$/, ''); if(k1.length >= 3 && new RegExp('(^|[^a-z])' + k1.replace(/[^a-z0-9 ]/g, '')).test(s)) return 'pediste que no hubiera ' + k; }
-  if(TS.ok && !TS.ok.has(b)) return 'no está entre lo que comes';
+  for(const k of kw){ if((AI_CATW[k] || []).includes(f.cat)) return 'pediste que no hubiera ' + k;
+    if(/^(verduras?|hortalizas?) (cocid|hervid|blanda|al vapor)/.test(k) || /^(pures?|cremas?)( de verduras?)?$/.test(k)){ if((f.cat === 'ver' || /^(pure|crema) de/.test(s)) && AI_COOKED.test(s)) return 'pediste que no hubiera ' + k; continue; }
+    if(/^(verduras?|frutas?|carnes?|lacteos?|hidratos?)( |$)/.test(k)) continue;   // demasiado amplio para comprobarlo por palabra: lo cumple la IA
+    const k1 = k.replace(/e?s$/, ''); if(k1.length >= 3 && new RegExp('(^|[^a-z])' + k1.replace(/[^a-z0-9 ]/g, '')).test(s)) return 'pediste que no hubiera ' + k; }
   return '';
 }
 function aiMenuBad(r){
@@ -492,8 +501,8 @@ function aiMenuNotes(r){
 function aiMenuOpen(ws, pre){
   ws = ws || menuWeek();
   aiModal('Menú de la semana con IA', `${aiWho(aiSpec('nutri'))}<p class="ai-lead">Semana del <b>${shortDate(ws)}</b> al <b>${shortDate(addD(ws, 6))}</b>. Elige los alimentos según tus entrenos y tus gustos; Pulso calculará los gramos con tu objetivo de cada día.</p>
-    <div class="fld"><label for="ai-m-rules">Lo que siempre debe respetar <small class="ink3">(se guarda para las próximas veces)</small></label>
-    <textarea class="inp ai-ta" id="ai-m-rules" rows="3" placeholder="Ej.: nada de brócoli ni coliflor; el pollo, a la plancha o en salsa, nunca cocido; no me repitas el mismo almuerzo más de dos días; los domingos como fuera">${esc(S.profile.aiMenuRules || '')}</textarea></div>
+    <div class="fld"><label for="ai-m-rules">Lo que siempre debe respetar <small class="ink3">(se guarda para las próximas veces; puedes pegar un texto largo)</small></label>
+    <textarea class="inp ai-ta" id="ai-m-rules" rows="5" placeholder="Ej.: nada de brócoli ni coliflor; el pollo, a la plancha o en salsa, nunca cocido; no me repitas el mismo almuerzo más de dos días; los domingos como fuera">${esc(S.profile.aiMenuRules || '')}</textarea></div>
     <div class="fld" style="margin-top:10px"><label for="ai-m-brief">Solo para esta semana</label>
     <textarea class="inp ai-ta" id="ai-m-brief" rows="2" placeholder="Ej.: el miércoles ceno fuera; batch cooking el domingo; esta semana más comida venezolana">${esc(pre || '')}</textarea></div>
     <label class="hy-tp" style="margin-top:10px"><input type="checkbox" id="ai-m-keep" checked><span class="hy-tp-b"><b>Respetar los días que ya tengo hechos</b><small>Solo rellena los días sin menú.</small></span></label>
@@ -501,7 +510,7 @@ function aiMenuOpen(ws, pre){
     `<button class="btn" data-act="close-modal">Cancelar</button><button class="btn pri" data-act="ai-m-go" data-ws="${ws}">${AI_SPARK} Preparar menú</button>`);
 }
 function aiMenuGo(ws){
-  const brief = $('#ai-m-brief').value.trim(), rules = $('#ai-m-rules').value.trim().slice(0, 1500), keep = $('#ai-m-keep').checked, days = Array.from({length:7}, (_, i) => addD(ws, i)).filter(d => !keep || !mnItems(d).length);
+  const brief = $('#ai-m-brief').value.trim(), rules = $('#ai-m-rules').value.trim().slice(0, 8000), keep = $('#ai-m-keep').checked, days = Array.from({length:7}, (_, i) => addD(ws, i)).filter(d => !keep || !mnItems(d).length);
   if(rules !== (S.profile.aiMenuRules || '')){ S.profile.aiMenuRules = rules; save(); }
   if(!days.length){ toast('Todos los días ya tienen menú: desmarca «Respetar…» para rehacerlos'); return; }
   const tgt = days.map(d => { const T = targets(d), W = workoutsOn(d).concat(planOn(d)).filter(w => w.sport !== 'fue' || true); return `${d} (${aiDate(d)}): día ${DAYTYPES[T.type].toLowerCase()} · ${fk(T.kcal)} kcal, P ${fk(T.p)}, HC ${fk(T.c)}, G ${fk(T.fat)} · entreno: ${W.length ? W.map(w => (SPORTS[w.sport] || SPORTS.otr).n + ' ' + fmtMin(w.min || planMinOf(w)) + ' «' + (w.title || '') + '»').join(' + ') : 'descanso'}${typeof mealSkip === 'function' && mealSkip(d).size ? ' · NO hace (déjalas vacías): ' + [...mealSkip(d)].map(m => (MEALS.find(x => x.id === m) || {}).n).join(', ') : ''}`; }).join('\n');
@@ -643,7 +652,7 @@ async function aiChatSend(text){
   const ui = `<div class="ai-u">${esc(text)}</div>`; AIC.push({role:'user', content: toolRes.concat([{type:'text', text}]), ui}); aiChatAdd(ui);
   aiChatAdd(`<div class="ai-a ai-wait">${aiLoading('')}</div>`);
   const cardio = ['car', 'nat'].filter(aiCardioOn), sys0 = [SK.base, SK.chat, `Especialistas de este perfil: gimnasio → ${SPECS[aiSpec('gym')].n}; nutrición → ${SPECS[aiSpec('nutri')].n}${cardio.map(sp => '; ' + (sp === 'car' ? 'carrera → ' + SPECS.run.n : 'natación → ' + SPECS.swim.n)).join('')}. Skills disponibles (aplica la del especialista que toque):`,
-    SK.gym, SK[aiSpec('gym')], SK.gymReview, SK.nutri, SK[aiSpec('nutri')], S.profile.picky ? SK.picky : '', SK.menu, SK.log, SK.day].filter(Boolean).concat(cardio.length ? [SK.cardio].concat(cardio.map(sp => SK[sp === 'car' ? 'run' : 'swim'])) : []);
+    SK.gym, SK[aiSpec('gym')], SK.gymReview, SK.nutri, SK[aiSpec('nutri')], S.profile.picky ? SK.picky : '', skMenu(), SK.log, SK.day].filter(Boolean).concat(cardio.length ? [SK.cardio].concat(cardio.map(sp => SK[sp === 'car' ? 'run' : 'swim'])) : []);
   const system = AIC_SYS || (AIC_SYS = sys0.concat(['CONTEXTO (hoy es ' + aiDate(todayISO()) + '):\n' + [ctxProfile(), ctxWeek(weekStart(todayISO())), ctxGym(), ctxRecovery(), ctxNutrition()].concat(cardio.map(ctxSport)).join('\n\n')]).join('\n\n').replace('{EXS}', Object.keys(HX).join(', ')));
   try{
     const j = await aiCall({system, messages: AIC.map(m => ({role:m.role, content:m.content})), tools: Object.values(TOOLS).filter(T => T.name !== 'plan_cardio' || ['car', 'nat'].some(aiCardioOn)), max:12000, cache:true, effort:'medium'});
@@ -727,7 +736,7 @@ Object.assign(ACT, {
 Object.assign(CH, {
   'ai-model': el => { const c = aiCfg(); c.model = el.value; aiPut(c); },
   'ai-spec': el => { const P = S.profile; P.aiSpec = Object.assign({}, P.aiSpec, {[el.dataset.a]: el.value || undefined}); if(!el.value) delete P.aiSpec[el.dataset.a]; AIC_SYS = null; save(); render(); },
-  'ai-about': el => { S.profile.aiAbout = el.value.trim().slice(0, 2000); save(); },
+  'ai-about': el => { S.profile.aiAbout = el.value.trim().slice(0, 8000); save(); },
   'ai-photo': el => aiPhoto(el)
 });
 Object.assign(IN, {

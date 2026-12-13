@@ -78,6 +78,31 @@ with sync_playwright() as p:
     ok(pg.input_value('#ai-m-rules') == 'Nada de pescado. El pollo, siempre a la plancha.', 'la próxima vez las normas ya están escritas')
     pg.uncheck('#ai-m-keep'); pg.click('[data-act=ai-m-go]'); pg.wait_for_timeout(1200)
     ok(len(REQS) == 1 and pg.locator('.ai-chk.warn').count() == 0, 'si cumple a la primera no hay segunda llamada ni correcciones')
+
+    # --- caso 3: come poco variado, no entrena resistencia y pega un texto largo con sus gustos
+    sysx = REQS[0]['system'] if isinstance(REQS[0]['system'], str) else json.dumps(REQS[0]['system'], ensure_ascii=False)
+    ok('{MENU_EST}' not in sysx and 'deportista de resistencia' in sysx, 'al triatleta le toca la estructura de deportista')
+    LONG = ('No me gustan las verduras cocidas. Prefiero las verduras crujientes. No me gusta el queso de ningún tipo. Los huevos solo en tortilla francesa. '
+            'Me gusta la sandía y el gallo a la plancha. Tomate cocinado sí, crudo no. ' * 12).strip()
+    pg.evaluate('closeModal(true)'); pg.wait_for_timeout(200)
+    pg.evaluate("""(() => { Object.assign(S.profile, {sports: ['fue'], picky: true, taste: {variety: 'poca', veg: 'cru'}, likes: ['pollo-pechuga__a-la-plancha', 'lechuga', 'huevo__revuelto-tortilla-francesa', 'pan-de-molde__blanco'], tasteOk: ['cebolla', 'zanahoria'], dislikes: ['platano']}); save(); UI.dietTab = 'menu'; UI.mnOff = 1; render(); })()"""); pg.wait_for_timeout(300)
+    no = json.loads(pg.evaluate("JSON.stringify(['espinacas__cocidas', 'brocoli__cocido', 'menestra-de-verduras__congelada', 'lechuga', 'cebolla', 'zanahoria', 'espinacas__crudas', 'calabacin', 'tomate-triturado__conserva'].map(id => tasteCtx().no.has(id)))"))
+    ok(no == [True, True, True, False, False, False, False, False, False], f'«verdura cruda y crujiente» bloquea la cocida y deja la cruda y la de sofrito ({no})')
+    chk = json.loads(pg.evaluate("""JSON.stringify((() => { const r = {excluidos: ['queso', 'verduras cocidas', 'tomate crudo', 'verduras', 'purés de verduras', 'huevo cocido'], dias: [{fecha: addD(todayISO(), 8), comidas: {alm: [
+      {id: 'sandia-patilla'}, {food: 'gallo a la plancha'}, {id: 'lechuga'}, {id: 'cebolla'}, {id: 'queso-fresco-tipo-burgos__0'}, {id: 'alcachofa__cocida'}, {id: 'tomate__crudo'}, {id: 'tomate-triturado__conserva'}, {id: 'huevo__cocido'}, {id: 'huevo__revuelto-tortilla-francesa'}, {id: 'pollo-pechuga__a-la-plancha'}]}}]};
+      return aiMenuBad(r).map(x => x.f.id); })())"""))
+    print('   incumplen:', chk)
+    ok(sorted(chk) == sorted(['queso-fresco-tipo-burgos__0', 'alcachofa__cocida', 'tomate__crudo', 'huevo__cocido']), 'la guardia marca queso, verdura cocida, tomate crudo y huevo cocido')
+    ok('sandia-patilla' not in chk and not any('gallo' in x for x in chk) and 'lechuga' not in chk, 'y no toca lo que pide en su texto aunque no esté en su lista (sandía, gallo) ni la verdura cruda')
+    ok(pg.evaluate("!!resolveFood('rapante') && /gallo/.test(resolveFood('gallo a la plancha').id) && /desnatada-sin-lactosa/.test(resolveFood('café con leche desnatada sin lactosa').id)"), 'gallo (rapante) y café con leche desnatada sin lactosa están en la base')
+    REQS.clear(); PLAN[:] = [GOOD]
+    pg.click('[data-act=ai-m-open]'); pg.wait_for_timeout(300); pg.fill('#ai-m-rules', LONG); pg.uncheck('#ai-m-keep'); pg.click('[data-act=ai-m-go]'); pg.wait_for_timeout(1200)
+    ok(pg.evaluate("S.profile.aiMenuRules.length") == len(LONG) and len(LONG) > 2500, f'un texto largo se guarda entero ({len(LONG)} caracteres)')
+    sysx = REQS[0]['system'] if isinstance(REQS[0]['system'], str) else json.dumps(REQS[0]['system'], ensure_ascii=False)
+    a1 = REQS[0]['messages'][0]['content'][-1]['text']
+    ok('no entrena resistencia' in sysx and 'deportista de resistencia' not in sysx and 'whey (30 g)' in sysx and 'Nada de whey' in sysx, 'a quien no entrena resistencia le toca la estructura general')
+    ok('PRIORIDAD FINAL EN LA COMIDA' in sysx and sysx.index('PRIORIDAD FINAL') > sysx.index('ESPECIALISTA QUE TE TOCA SER'), 'la prioridad del usuario va después del especialista')
+    ok('nada de verdura cocida' in sysx and 'eso manda' in sysx and LONG[:80] in a1 and LONG[-60:] in a1, 'el texto entero y «verdura cruda» llegan a la IA')
     b.close()
 srv.shutdown()
 print('ERRORES:', errors if errors else 'ninguno')

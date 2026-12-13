@@ -5468,6 +5468,7 @@ function tasteCtx(){
   const q = P.taste || {}, no = new Set();   // lo que sus respuestas descartan: pescado, ensaladas o verdura a la vista
   if(q.veg || q.fish) for(const f of FOOD_MAP.values()){
     if((f.cat === 'pes' || f.cat === 'mar') && (q.fish === 'no' || (q.fish === 'lik' && !likes.has(f.id)))) no.add(f.id);
+    else if(q.veg === 'cru'){ if(f.cat === 'ver' && !likes.has(f.id) && COOKED_VEG.test(norm(f.n + ' ' + (f.v || '')))) no.add(f.id); }   // la quiere cruda: fuera la cocida, las cremas y los purés
     else if(q.veg && !likes.has(f.id) && ((f.cat === 'ver' && !SAUCE_RX.test(f.id) && (q.veg === 'esc' || RAW_VEG.test(f.id))) || f.id === 'ensalada-mixta')) no.add(f.id); }
   return TSC = {v:VER, likes, ok, no, q, dl:new Set(P.dishLike || []), dn:new Set(P.dishNo || [])};
 }
@@ -5973,7 +5974,7 @@ const TASTE = [
 const TASTE_Q = [
   ['variety', '¿Cuánta variedad quieres en el menú?', [['poca', 'Poca: repetir lo que me gusta'], ['', 'Normal'], ['mucha', 'Mucha']]],
   ['bfast', 'El desayuno', [['dulce', 'Dulce'], ['salado', 'Salado'], ['', 'Los dos']]],
-  ['veg', 'La verdura', [['', 'Cruda y cocinada'], ['coc', 'Mejor cocinada, sin ensaladas'], ['esc', 'Solo si no se nota (cremas, salsas)']]],
+  ['veg', 'La verdura', [['', 'Cruda y cocinada'], ['cru', 'Mejor cruda y crujiente, nada cocida'], ['coc', 'Mejor cocinada, sin ensaladas'], ['esc', 'Solo si no se nota (cremas, salsas)']]],
   ['fish', 'Pescado y marisco', [['', 'Sí, casi todo'], ['lik', 'Solo los que marco con ♥'], ['no', 'No']]],
   ['tupper', 'El almuerzo entre semana', [['', 'En casa'], ['tup', 'En táper, en el trabajo']]],
   ['dinner', 'La cena', [['', 'Normal'], ['lig', 'Ligera: un filete, pescado o huevo y poco más']]],
@@ -5981,6 +5982,7 @@ const TASTE_Q = [
 ];
 const TASTE_M = [['des', 'Desayunos'], ['mm', 'Media mañana'], ['alm', 'Almuerzos'], ['mer', 'Meriendas'], ['cen', 'Cenas']];
 const RAW_VEG = /lechuga|rucula|canonigo|ensalada|tomate__crudo|pepino|espinacas__crudas|apio/;
+const COOKED_VEG = /cocid|hervid|vapor|pure|crema|menestra/;
 const tasteIds = () => TASTE.flatMap(([, L]) => L.map(x => x[0])).filter(id => FOOD_MAP.has(id));
 let TG = null;
 const tgSt = k => TG.likes.has(k) || TG.dl.has(k) ? 'like' : TG.dis.has(k) || TG.dn.has(k) ? 'dis' : '';
