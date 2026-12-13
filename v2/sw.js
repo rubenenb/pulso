@@ -1,5 +1,5 @@
-// Pulso IA: funciona sin conexión. Versión c36846c8c1
-const CACHE = 'pulso-ia-c36846c8c1';
+// Pulso IA: funciona sin conexión. Versión e6169bdfc7
+const CACHE = 'pulso-ia-e6169bdfc7';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'sc-comida.png', 'sc-peso.png', 'sc-dia.png', 'sc-menu.png'];
 const BASE = new URL('./', self.location).pathname;
 // GitHub Pages manda max-age=600: sin «reload»/«no-cache» el navegador serviría hasta 10 min la versión anterior

@@ -274,6 +274,62 @@ input[type=date].inp{color-scheme:dark}
 .mbar{flex:none;display:flex;width:132px;height:6px;border-radius:99px;overflow:hidden;background:var(--line)}
 .mbar i{display:block;height:100%}
 .mn-de{font-size:13px;letter-spacing:1px;line-height:1.2;white-space:nowrap;overflow:hidden;max-width:100%}
+.wk-x.wb-on .mn-days{margin-bottom:0;border-bottom:0}
+.wk-x.wb-on .mn-de{display:none}
+.wb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.wb-c{position:relative;display:flex;flex-direction:column;gap:3px;min-height:0;padding:9px 10px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;min-width:0;transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease;user-select:none}
+.wb-c:hover{transform:translateY(-2px);border-color:rgb(var(--fgc) / .28);box-shadow:0 8px 22px rgb(0 0 0 / .22)}
+.wb-c:focus-visible{outline:2px solid var(--acc-ink);outline-offset:2px}
+.wb-c.on{border-color:rgb(var(--fgc) / .4)}
+.wb-c[data-drag]{cursor:grab}
+.wb-c.done{opacity:.72}
+.wb-c.empty{background:none;border-style:dashed;align-items:flex-start;color:var(--ink-3);min-height:58px;flex-direction:row;align-items:center;justify-content:space-between}
+.wb-c.empty:hover{color:var(--ink)}
+.wb-c.skip{background:none;border-style:dotted;cursor:default;color:var(--ink-3)}
+.wb-c.skip:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.wb-m{font-size:10.5px;letter-spacing:.02em;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wb-n{font-size:12.5px;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wb-e{font-size:14px;letter-spacing:1px;line-height:1.2;white-space:nowrap;overflow:hidden}
+.wb-k{margin-top:auto;font-size:11.5px;color:var(--ink-2);display:flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+.wb-k b{font-family:var(--f-d);font-weight:500;font-size:14px;color:var(--ink)}
+.wb-k svg{width:12px;height:12px;color:var(--good)}
+.wb-c .mbar{width:100%;height:4px;margin-top:2px}
+.wb-add{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px dashed currentColor;opacity:.6}
+.wb-c.empty:hover .wb-add{opacity:1}
+.wb-x{font-size:11.5px;margin:auto 0}
+.wb-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 28px}
+.wb-tip{font-size:12px;color:var(--ink-3)}
+.wb-tip kbd{font:inherit;font-size:11px;padding:1px 5px;border:1px solid var(--line-2);border-radius:5px}
+.drop-on{outline:2px dashed var(--acc-ink);outline-offset:2px;background:rgb(var(--fgc) / .05)!important}
+.drag-src{opacity:.35}
+.drag-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;margin:0;box-shadow:0 18px 44px rgb(0 0 0 / .45);background:var(--surface);border:1px solid rgb(var(--fgc) / .3);border-radius:12px;opacity:.96}
+.drag-ghost.item{padding:8px 12px}
+.drag-ghost.copy::after{content:'+';position:absolute;right:-8px;top:-8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#06120b;font-weight:700;font-size:15px}
+body.dragging{user-select:none;cursor:grabbing}body.dragging *{cursor:grabbing!important}
+.fi.grab{cursor:grab}
+.mn-ring{display:flex;align-items:center;gap:22px;margin:12px 0 12px;flex-wrap:wrap}
+.mn-ring-r{position:relative;width:176px;height:176px;display:grid;place-items:center;flex:none}
+.mn-ring-r svg{position:absolute;inset:0;width:100%;height:100%}
+.mn-ring-c{position:relative;text-align:center;line-height:1}
+.mn-ring-c .mn-n{display:block;font-size:44px;margin:0}
+.mn-ring-c small{display:block;margin-top:6px;font-size:12px;color:var(--ink-2)}
+.mn-ring-s{display:grid;gap:10px}
+.mq-r{display:flex;align-items:center;gap:10px}
+.mq-c{position:relative;width:50px;height:50px;flex:none}
+.mq-c svg{position:absolute;inset:0;width:100%;height:100%}
+.mq-c i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.mq-v b{font-family:var(--f-d);font-weight:500;font-size:17px;font-variant-numeric:tabular-nums}
+.mq-v small{margin-left:4px;font-size:12px;color:var(--ink-3)}
+.mc-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px}
+.mc-top .mbar{width:160px;height:8px}
+.mc-k{font-family:var(--f-d);font-weight:500;font-size:34px;line-height:1}.mc-k small{font-family:var(--f-b);font-size:13px;color:var(--ink-2);margin-left:5px}
+.mc-m{font-size:12.5px;color:var(--ink-3);margin-top:4px}
+.mc-l{display:grid;border-top:1px solid var(--line)}
+.mc-i{display:grid;grid-template-columns:36px minmax(0,1fr) auto 70px;gap:11px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mc-n{font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mc-n small{display:block;font-size:11.5px;color:var(--ink-3)}
+.mc-i b{font-weight:500;font-size:13px;white-space:nowrap}.mc-i em{font-style:normal;font-size:12px;color:var(--ink-3);text-align:right;white-space:nowrap}
+.mc-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media (max-width:860px){.wk-x{overflow-x:auto;-webkit-overflow-scrolling:touch}.wk-x .mn-days{overflow-x:visible;min-width:760px}.wb{min-width:760px}.wb-tip{display:none}.mn-ring{justify-content:center}.mc-i{grid-template-columns:32px minmax(0,1fr) auto}.mc-i em{display:none}}
 .mn-pb{display:block;width:100%;height:4px;margin-top:6px;border-radius:99px;background:var(--line);overflow:hidden;text-decoration:none}
 .mn-pb i{display:block;height:100%;border-radius:99px;background:var(--good)}
 .mn-pb.yellow i{background:var(--warn)}.mn-pb.red i{background:var(--bad)}
@@ -4377,7 +4433,7 @@ const unitTxt = (g, c) => uQty(g, {n:c.n, pl:unitPl(c.n), g:c.g});
 const unitTxtOld = (g, c) => { const u = g / c.g, n = fmt(u, u % 1 ? 1 : 0); return c.n === 'unidad' ? n + (u === 1 ? ' unidad' : ' unidades') : n + ' × ' + c.n; };
 function mnRow(r){
   const f = r.f, n = nut(f, r.g);
-  return `<div class="item mnr q2"><div class="it-n fi-n" title="${esc(fname(f))}"><span class="fi" aria-hidden="true">${foodE(f)}</span><span class="it-t">${esc(f.n)}<small>${esc(f.v ? f.v + ' · ' : '')}${r.u ? gTxt(f, r.g) + ' · ' : ''}P ${fg(n.p)} · HC ${fg(n.c)} · G ${fg(n.fat)}</small>${prepBtn(f, r.g, 'mn', r.it.id)}</span></div>
+  return `<div class="item mnr q2"><div class="it-n fi-n" title="${esc(fname(f))}"><span class="fi grab" data-drag="row" data-id="${r.it.id}" title="Arrastra para pasarlo a otra comida" aria-hidden="true">${foodE(f)}</span><span class="it-t">${esc(f.n)}<small>${esc(f.v ? f.v + ' · ' : '')}${r.u ? gTxt(f, r.g) + ' · ' : ''}P ${fg(n.p)} · HC ${fg(n.c)} · G ${fg(n.fat)}</small>${prepBtn(f, r.g, 'mn', r.it.id)}</span></div>
     <div class="it-g">${qtyCtl(r.it.id, f, r.g, r.u, 'mn-g', r.auto, r.auto ? 'Calculado por Pulso. Escribe otra cantidad para fijarla.' : 'Cantidad fija')}${r.auto ? '' : `<button class="icon-btn lk" data-act="mn-unlock" data-id="${r.it.id}" title="Cantidad fija: pulsa para que la calcule Pulso" aria-label="Volver a cantidad automática">${ic('lock','sm')}</button>`}</div>
     <div class="it-k">${fk(n.kcal)}<small>kcal</small></div>
     <button class="icon-btn swp" data-act="mn-swap" data-id="${r.it.id}" aria-label="Cambiar ${esc(f.n)}" title="Cambiar por otra cosa">${ic('swap')}</button><button class="icon-btn del" data-act="mn-del" data-id="${r.it.id}" aria-label="Quitar ${esc(f.n)}">${ic('x')}</button></div>`;
@@ -4393,21 +4449,23 @@ function pgMenu(){
   const d = UI.mnDay, sol = solveDay(d), T = sol.T, checks = menuChecks(sol), dt = dayType(d), has = days.some(x => mnItems(x).length);
   const nav = `<span class="sess-a"><button class="icon-btn" data-act="mn-wk" data-v="-1" aria-label="Semana anterior">${ic('left')}</button>${UI.mnOff ? '<button class="btn sm" data-act="mn-wk" data-v="0">Esta semana</button>' : ''}<button class="icon-btn" data-act="mn-wk" data-v="1" aria-label="Semana siguiente">${ic('right')}</button></span>`;
   let h = pageHead('Dieta', 'Menú del ' + shortDate(ws) + ' al ' + shortDate(days[6]), dietTabs() + nav + `<button class="btn ghost" data-act="import" title="Importar un menú (.json)">${ic('up','sm')} Importar</button><button class="btn ghost" data-act="mn-export" title="Exportar la semana para que Claude te prepare el menú">${ic('down','sm')} Exportar</button>${aiSlot('menu-head', ws)}<button class="btn pri" data-act="mn-shop" ${has ? '' : 'disabled'}>${ic('cart','sm')} Lista de la compra</button>`);
-  h += `<div class="mn-days">${days.map((x, i) => { const s = solveDay(x), n = s.rows.length, ck = n ? menuChecks(s) : [], st = !n ? '' : ck.some(c => c.c === 'bad') ? 'red' : ck.length ? 'yellow' : 'green';
-    return `<button class="mn-day ${x === d ? 'on' : ''}" data-act="mn-day" data-d="${x}"><span>${x === t ? 'hoy' : WD[i]}<b>${pISO(x).getDate()}</b></span><small>${n ? fk(s.tot.kcal) + ' / ' + fk(s.T.kcal) : 'máx. ' + fk(s.T.kcal)}</small><em>${DAYTYPES[s.T.type]}</em>${n ? `<span class="mn-de" aria-hidden="true">${[...new Set(s.rows.filter(r => r.it.m === 'alm' || r.it.m === 'cen').map(r => foodE(r.f)))].slice(0, 5).join('')}</span><u class="mn-pb ${st}"><i style="width:${clamp(s.T.kcal ? s.tot.kcal / s.T.kcal * 100 : 0, 0, 100)}%"></i></u>` : ''}${st ? `<i class="cp ${st}" title="${st === 'green' ? 'Cuadra' : st === 'red' ? 'Se pasa del máximo' : 'Revisa los avisos'}"></i>` : ''}</button>`; }).join('')}</div>`;
+  const board = mnBoardOn();
+  h += `<div class="wk-x ${board ? 'wb-on' : ''}"><div class="mn-days">${days.map((x, i) => { const s = solveDay(x), n = s.rows.length, ck = n ? menuChecks(s) : [], st = !n ? '' : ck.some(c => c.c === 'bad') ? 'red' : ck.length ? 'yellow' : 'green';
+    return `<button class="mn-day ${x === d ? 'on' : ''}" data-act="mn-day" data-d="${x}"><span>${x === t ? 'hoy' : WD[i]}<b>${pISO(x).getDate()}</b></span><small>${n ? fk(s.tot.kcal) + ' / ' + fk(s.T.kcal) : 'máx. ' + fk(s.T.kcal)}</small><em>${DAYTYPES[s.T.type]}</em>${n ? `<span class="mn-de" aria-hidden="true">${[...new Set(s.rows.filter(r => r.it.m === 'alm' || r.it.m === 'cen').map(r => foodE(r.f)))].slice(0, 5).join('')}</span><u class="mn-pb ${st}"><i style="width:${clamp(s.T.kcal ? s.tot.kcal / s.T.kcal * 100 : 0, 0, 100)}%"></i></u>` : ''}${st ? `<i class="cp ${st}" title="${st === 'green' ? 'Cuadra' : st === 'red' ? 'Se pasa del máximo' : 'Revisa los avisos'}"></i>` : ''}</button>`; }).join('')}</div>${board ? mnBoard(days, d) : ''}</div>
+    <div class="wb-bar"><button class="btn sm ghost" data-act="mn-board" aria-expanded="${board}">${ic(board ? 'arrup' : 'calendar','sm')} ${board ? 'Ocultar la semana' : 'Ver la semana entera'}</button>${board ? `<span class="wb-tip">Toca una comida para verla. Arrástrala a otro día para moverla; sobre otra comida se intercambian, y con <kbd>Alt</kbd> se copia.</span>` : ''}</div>`;
   const have = sol.rows.map(r => r.it.f), prev = addD(d, -1), wk = addD(d, -7);
   const intro = sol.rows.length ? '' : `<div class="mn-empty"><b>Elige qué vas a comer; Pulso pone las cantidades.</b><p>Añade alimentos a cada comida sin preocuparte de los gramos: se calculan para cuadrar tus ${fk(T.kcal)} kcal y ${fk(T.p)} g de proteína de este día. Si quieres una cantidad fija (por ejemplo, 2 huevos o 30 g de whey), escríbela y se respeta. ¿Prefieres que te lo prepare Claude? Pulsa «Exportar», pásale el archivo y arrastra aquí el menú que te devuelva.</p>${mnItems(prev).length || dayItems(wk).length ? `<div class="mq" style="margin:0">${mnItems(prev).length ? `<button class="btn sm" data-act="mn-from" data-src="menu" data-d="${prev}">${ic('copy','sm')} Copiar el menú del ${midDate(prev).toLowerCase()}</button>` : ''}${dayItems(wk).length ? `<button class="btn sm" data-act="mn-from" data-src="diary" data-d="${wk}">${ic('book','sm')} Partir de lo que comí el ${midDate(wk).toLowerCase()}</button>` : ''}</div>` : ''}</div>`;
   const SK = mealSkip(d);
   const meals = MEALS.map(m => { const rs = sol.rows.filter(r => r.it.m === m.id), tt = sumItems(rs.map(r => ({f:r.it.f, g:r.g})));
     if(SK.has(m.id) && !rs.length) return `<section class="card meal skipped"><div class="meal-h"><span class="meal-e" aria-hidden="true">${MEAL_E[m.id] || '🍽️'}</span><h3>${m.n}</h3><span class="muted sk-t">${(S.profile.skipMeals || []).includes(m.id) ? 'No la haces nunca' : 'No la haces este día'}</span><button class="btn sm ghost" data-act="mn-unskip" data-meal="${m.id}">${ic('plus','sm')}<span class="bl"> Recuperar</span></button></div></section>`;
     const eaten = d <= todayISO() && rs.length ? dayItems(d).some(i => i.m === m.id) : null;
-    return `<section class="card meal ${eaten ? 'eaten' : ''}"><div class="meal-h"><span class="meal-e" aria-hidden="true">${MEAL_E[m.id] || '🍽️'}</span><h3>${m.n}</h3>${d <= todayISO() && rs.length ? mlBtns(d, m.id, true) : ''}${eaten === true ? `<span class="ate" title="Esta comida ya está en el diario">${ic('check','sm')} En el diario</span>` : eaten === false ? `<button class="btn sm ate-b" data-act="mn-eaten" data-meal="${m.id}" title="Pasar esta comida al diario">${ic('check','sm')}<span class="bl"> Comido</span></button>` : ''}${rs.length ? `<span class="mk">${fk(tt.kcal)}<small>kcal</small></span><span class="mm">P ${fk(tt.p)} · HC ${fk(tt.c)} · G ${fk(tt.fat)}</span>` : ''}${m.id !== 'ent' || rs.length ? `<button class="btn sm ghost mh-sw" data-act="${rs.length ? 'mn-meal-swap' : 'mn-meal-prop'}" data-meal="${m.id}" title="${rs.length ? 'Otra opción para ' + m.n.toLowerCase() : 'Proponer ' + m.n.toLowerCase()}">${ic(rs.length ? 'swap' : 'bolt','sm')}<span class="bl"> ${rs.length ? 'Otra opción' : 'Proponer'}</span></button>` : ''}<button class="btn sm ghost" data-act="mn-add" data-meal="${m.id}">${ic('plus','sm')}<span class="bl"> Añadir</span></button>${m.id !== 'ent' ? `<button class="btn sm ghost sk-b" data-act="mn-skip" data-meal="${m.id}" title="No hago ${m.n.toLowerCase()}: quitarla un día, la semana o siempre" aria-label="No hago ${m.n.toLowerCase()}">${ic('x','sm')}<span class="bl"> No la hago</span></button>` : ''}</div>
+    return `<section class="card meal ${eaten ? 'eaten' : ''}" data-meal="${m.id}"><div class="meal-h"><span class="meal-e" aria-hidden="true">${MEAL_E[m.id] || '🍽️'}</span><h3>${m.n}</h3>${d <= todayISO() && rs.length ? mlBtns(d, m.id, true) : ''}${eaten === true ? `<span class="ate" title="Esta comida ya está en el diario">${ic('check','sm')} En el diario</span>` : eaten === false ? `<button class="btn sm ate-b" data-act="mn-eaten" data-meal="${m.id}" title="Pasar esta comida al diario">${ic('check','sm')}<span class="bl"> Comido</span></button>` : ''}${rs.length ? `<span class="mk">${fk(tt.kcal)}<small>kcal</small></span><span class="mm">P ${fk(tt.p)} · HC ${fk(tt.c)} · G ${fk(tt.fat)}</span>` : ''}${m.id !== 'ent' || rs.length ? `<button class="btn sm ghost mh-sw" data-act="${rs.length ? 'mn-meal-swap' : 'mn-meal-prop'}" data-meal="${m.id}" title="${rs.length ? 'Otra opción para ' + m.n.toLowerCase() : 'Proponer ' + m.n.toLowerCase()}">${ic(rs.length ? 'swap' : 'bolt','sm')}<span class="bl"> ${rs.length ? 'Otra opción' : 'Proponer'}</span></button>` : ''}<button class="btn sm ghost" data-act="mn-add" data-meal="${m.id}">${ic('plus','sm')}<span class="bl"> Añadir</span></button>${m.id !== 'ent' ? `<button class="btn sm ghost sk-b" data-act="mn-skip" data-meal="${m.id}" title="No hago ${m.n.toLowerCase()}: quitarla un día, la semana o siempre" aria-label="No hago ${m.n.toLowerCase()}">${ic('x','sm')}<span class="bl"> No la hago</span></button>` : ''}</div>
       ${rs.length ? `<div class="meal-sub"><span class="meal-dish">${esc(comboName([...new Set(rs.filter(r => !/^(aceite|sal)/.test(r.it.f)).map(r => r.it.f))]))}</span>${macroBar(tt)}</div><div class="items">${rs.map(mnRow).join('')}</div>` : ''}</section>`; }).join('');
   const pct = T.kcal ? sol.tot.kcal / T.kcal * 100 : 0;
   const right = `<aside class="mn-r">
     <div><div class="lead-k">Máximo del ${midDate(d).toLowerCase()} ${info(kcalInfo(T))}</div>
-      <div class="mn-n">${fk(T.kcal)}<small>kcal</small></div>
-      <div class="lead-bar ${sol.tot.kcal > T.kcal + 5 ? 'bad' : ''}" style="margin:10px 0 8px"><i style="width:${clamp(pct, 0, 100)}%"></i></div>
+      <div class="mn-ring"><div class="mn-ring-r" style="--rc:${sol.tot.kcal > T.kcal + 5 ? 'var(--bad)' : 'var(--amber)'}">${ringSVG(pct, sol.tot.kcal > T.kcal + 5 ? 'var(--bad)' : 'var(--amber)', 176, 13)}<div class="mn-ring-c"><b class="mn-n">${fk(T.kcal)}</b><small>kcal máx.</small></div></div>
+        <div class="mn-ring-s">${[['P', 'Proteína', COL.p, sol.tot.p, T.p], ['HC', 'Hidratos', COL.c, sol.tot.c, T.c], ['G', 'Grasa', COL.f, sol.tot.fat, T.fat]].map(([k, n, c, v, t]) => `<div class="mq-r" title="${n}: ${fk(v)} de ${fk(t)} g" style="--rc:${c}"><div class="mq-c">${ringSVG(t ? v / t * 100 : 0, c, 56, 6)}<i>${k}</i></div><span class="mq-v"><b>${fk(v)}</b><small>/ ${fk(t)} g</small></span></div>`).join('')}</div></div>
       <div class="lead-s"><b>${fk(sol.tot.kcal)}</b> en el menú${sol.rows.length ? `<span class="sep">·</span>${sol.tot.kcal <= T.kcal + 5 ? 'quedan ' + fk(Math.max(0, T.kcal - sol.tot.kcal)) : 'te pasas ' + fk(sol.tot.kcal - T.kcal)}` : ''}</div>
       <span class="seg" style="margin-top:12px" role="group" aria-label="Tipo de día">${Object.entries(DAYTYPES).map(([k, v]) => `<button class="${dt.t === k ? 'on' : ''}" data-act="mn-type" data-v="${k}" title="${(S.profile.dayAdj[k] > 0 ? '+' : '') + S.profile.dayAdj[k]} kcal sobre tu objetivo base">Día ${v.toLowerCase()}</button>`).join('')}</span></div>
     <div class="blk">${mxRow('Proteína', COL.p, sol.tot.p, T.p)}${mxRow('Hidratos', COL.c, sol.tot.c, T.c)}${mxRow('Grasa', COL.f, sol.tot.fat, T.fat)}${mxRow('Fibra', '#8796b0', sol.tot.fib, T.fib, 'g', true)}</div>
@@ -4418,6 +4476,92 @@ function pgMenu(){
   h += `<div class="mn"><div class="mn-l">${mnTools(d)}${intro}<div class="mn-meals">${meals}</div></div>${right}</div>`;
   return {html:h};
 }
+/* ---------- Tablero de la semana: todas las comidas a la vista, se tocan y se arrastran ---------- */
+const BOARD_K = 'pulso.board' + NS;
+function mnBoardOn(){ let v = null; try{ v = localStorage.getItem(BOARD_K); }catch(e){} return v == null ? innerWidth >= 900 : v === '1'; }
+const mealRows = (d, m) => solveDay(d).rows.filter(r => r.it.m === m);
+const dishOf = rs => comboName([...new Set(rs.filter(r => !/^(aceite|sal$)/.test(r.it.f)).map(r => r.it.f))]) || comboName([...new Set(rs.map(r => r.it.f))]);
+function mnBoard(days, sel){
+  const used = MEALS.filter(m => m.id !== 'ent' || days.some(x => mnItems(x).some(i => i.m === 'ent')));
+  return `<div class="wb" role="grid" aria-label="Comidas de la semana">${used.map(m => days.map(x => {
+    const rs = mealRows(x, m.id), sk = mealSkip(x).has(m.id) && !rs.length, lab = `<span class="wb-m">${MEAL_E[m.id]} ${m.n}</span>`;
+    if(sk) return `<div class="wb-c skip ${x === sel ? 'on' : ''}" data-bd="${x}" data-bm="${m.id}">${lab}<span class="wb-x">No la haces</span></div>`;
+    if(!rs.length) return `<div class="wb-c empty ${x === sel ? 'on' : ''}" data-act="mn-cell" data-bd="${x}" data-bm="${m.id}" role="button" tabindex="0" aria-label="${m.n} del ${midDate(x)}: vacía">${lab}<span class="wb-add">${ic('plus','sm')}</span></div>`;
+    const t = sumItems(rs.map(r => ({f:r.it.f, g:r.g}))), done = x <= todayISO() && dayItems(x).some(i => i.m === m.id);
+    return `<div class="wb-c ${x === sel ? 'on' : ''} ${done ? 'done' : ''}" data-act="mn-cell" data-drag="cell" data-bd="${x}" data-bm="${m.id}" role="button" tabindex="0" aria-label="${m.n} del ${midDate(x)}: ${esc(dishOf(rs))}, ${fk(t.kcal)} kcal">${lab}
+      <b class="wb-n">${esc(dishOf(rs))}</b><span class="wb-e" aria-hidden="true">${[...new Set(rs.map(r => foodE(r.f)))].slice(0, 5).join('')}</span>
+      <span class="wb-k"><b>${fk(t.kcal)}</b> kcal${done ? ' · ' + ic('check','sm') : ''}</span>${macroBar(t)}</div>`; }).join('')).join('')}</div>`;
+}
+// mover, copiar o intercambiar una comida entre días (o entre comidas del mismo día)
+function mnMealMove(sd, sm, td, tm, mode){
+  if(sd === td && sm === tm) return false;
+  const A = mnItems(sd).filter(i => i.m === sm), B = mnItems(td).filter(i => i.m === tm); if(!A.length) return false;
+  if(mode === 'swap' && !B.length) mode = 'move';
+  const nm = x => (MEALS.find(m => m.id === x) || {}).n.toLowerCase(), cl = (L, m) => L.map(i => Object.assign({}, i, {id:uid('n'), m}));
+  const u = snapshotUndo(mode === 'copy' ? `Copiado al ${nm(tm)} del ${midDate(td).toLowerCase()}` : mode === 'swap' ? 'Comidas intercambiadas' : `Movido al ${nm(tm)} del ${midDate(td).toLowerCase()}`);
+  if(sd === td){ let L = mnItems(sd).filter(i => i.m !== sm && i.m !== tm).concat(cl(A, tm)); if(mode === 'swap') L = L.concat(cl(B, sm)); else if(mode === 'copy') L = L.concat(A); (S.menu[sd] ||= {items:[]}).items = L; }
+  else { let Ls = mnItems(sd).filter(i => i.m !== sm); if(mode === 'copy') Ls = Ls.concat(A); else if(mode === 'swap') Ls = Ls.concat(cl(B, sm));
+    (S.menu[sd] ||= {items:[]}).items = Ls; (S.menu[td] ||= {items:[]}).items = mnItems(td).filter(i => i.m !== tm).concat(cl(A, tm)); }
+  save(); render(); u(); return true;
+}
+// ficha de una comida del tablero
+let MCL = null;
+function mnCellOpen(d, m){
+  const M = MEALS.find(x => x.id === m), rs = mealRows(d, m), ws = weekStart(d), wk = Array.from({length:14}, (_, i) => addD(ws, i));
+  MCL = {d, m, sel:new Set()};
+  let body;
+  if(rs.length){ const t = sumItems(rs.map(r => ({f:r.it.f, g:r.g})));
+    body = `<div class="mc-top"><div><div class="mc-k">${fk(t.kcal)}<small>kcal</small></div><div class="mc-m">P ${fk(t.p)} g · HC ${fk(t.c)} g · G ${fk(t.fat)} g</div></div>${macroBar(t)}</div>
+      <div class="mc-l">${rs.map(r => { const n = nut(r.f, r.g); return `<div class="mc-i"><span class="fi" aria-hidden="true">${foodE(r.f)}</span><span class="mc-n">${esc(r.f.n)}<small>${esc(r.f.v || '')}</small></span><b>${qtyTxt(r)}</b><em>${fk(n.kcal)} kcal</em></div>`; }).join('')}</div>
+      <div class="mc-a"><button class="btn pri" data-act="mc-go" data-v="edit">${ic('edit','sm')} Editar en el día</button><button class="btn" data-act="mc-go" data-v="swap">${ic('swap','sm')} Otra opción</button><button class="btn ghost" data-act="mc-go" data-v="clear">${ic('trash','sm')} Vaciar</button></div>
+      <div class="sub-h" style="margin:16px 0 8px">Copiar esta comida a otros días</div>
+      <div class="chips">${wk.filter(x => x !== d).map(x => `<button class="chip" data-act="mc-t" data-d="${x}">${midDate(x)}${mealRows(x, m).length ? ' · tiene' : ''}</button>`).join('')}</div>
+      <div class="hint" style="margin-top:8px">Si el día elegido ya tiene ${M.n.toLowerCase()}, se sustituye (se puede deshacer).</div>`;
+  } else { const src = wk.concat(Array.from({length:7}, (_, i) => addD(ws, i - 7))).filter(x => x !== d && mealRows(x, m).length), seen = new Set(), opts = src.filter(x => { const k = mnItems(x).filter(i => i.m === m).map(i => i.f).sort().join('|'); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+    body = `<p class="ink2" style="margin:0 0 12px">Todavía no hay nada en ${M.n.toLowerCase()} del ${midDate(d).toLowerCase()}.</p>
+      <div class="mc-a"><button class="btn pri" data-act="mc-go" data-v="prop">${ic('bolt','sm')} Proponer</button><button class="btn" data-act="mc-go" data-v="add">${ic('plus','sm')} Añadir alimentos</button></div>
+      ${opts.length ? `<div class="sub-h" style="margin:16px 0 8px">O trae la de otro día</div><div class="prep-l">${opts.map(x => { const r2 = mealRows(x, m), t2 = sumItems(r2.map(r => ({f:r.it.f, g:r.g}))); return `<button class="prep-o" data-act="mc-from" data-d="${x}"><span><b>${esc(dishOf(r2))}</b><small>${midDate(x)} · ${[...new Set(r2.map(r => foodE(r.f)))].slice(0, 5).join(' ')}</small></span><em>${fk(t2.kcal)} kcal</em></button>`; }).join('')}</div>` : ''}`; }
+  openModal(body, {title:`${MEAL_E[m] || ''} ${M.n} · ${midDate(d)}`, cleanup:() => { MCL = null; }, foot: rs.length ? `<button class="btn" data-act="close-modal">Cerrar</button><button class="btn pri" data-act="mc-copy" id="mc-copy" disabled>${ic('copy','sm')} Copiar</button>` : `<button class="btn" data-act="close-modal">Cerrar</button>`});
+}
+function mnCellGo(v){
+  if(!MCL) return; const {d, m} = MCL; closeModal(true); UI.mnDay = d;
+  if(v === 'clear'){ const u = snapshotUndo('Comida vaciada'); (S.menu[d] ||= {items:[]}).items = mnItems(d).filter(i => i.m !== m); save(); render(); u(); return; }
+  render();
+  if(v === 'edit'){ const el = document.querySelector(`.card.meal[data-meal="${m}"]`); if(el) el.scrollIntoView({behavior:'smooth', block:'center'}); }
+  else if(v === 'swap') ACT['mn-meal-swap']({dataset:{meal:m}});
+  else if(v === 'prop') ACT['mn-meal-prop']({dataset:{meal:m}});
+  else if(v === 'add') ACT['mn-add']({dataset:{meal:m}});
+}
+function mnCellCopy(){
+  if(!MCL || !MCL.sel.size) return; const {d, m} = MCL, A = mnItems(d).filter(i => i.m === m), n = MCL.sel.size, u = snapshotUndo(`${(MEALS.find(x => x.id === m) || {}).n} copiada a ${n} ${n === 1 ? 'día' : 'días'}`);
+  MCL.sel.forEach(x => { (S.menu[x] ||= {items:[]}).items = mnItems(x).filter(i => i.m !== m).concat(A.map(i => Object.assign({}, i, {id:uid('n')}))); });
+  save(); closeModal(true); render(); u();
+}
+/* Arrastrar con el ratón: comidas del tablero (data-drag="cell") y alimentos entre comidas (data-drag="row") */
+let DRG = null;
+function drgEnd(){ if(!DRG) return; if(DRG.ghost) DRG.ghost.remove(); document.body.classList.remove('dragging'); document.querySelectorAll('.drop-on').forEach(x => x.classList.remove('drop-on')); DRG = null; }
+document.addEventListener('pointerdown', e => {
+  if(e.pointerType === 'touch' || e.button || MODAL) return; const src = e.target.closest('[data-drag]'); if(!src) return;
+  DRG = {src, kind:src.dataset.drag, x:e.clientX, y:e.clientY, on:false};
+});
+document.addEventListener('pointermove', e => {
+  if(!DRG) return;
+  if(!DRG.on){ if(Math.hypot(e.clientX - DRG.x, e.clientY - DRG.y) < 7) return;
+    DRG.on = true; const base = DRG.kind === 'row' ? DRG.src.closest('.item') : DRG.src, r = base.getBoundingClientRect(), g = base.cloneNode(true);
+    g.className += ' drag-ghost'; g.style.width = Math.min(r.width, 360) + 'px'; DRG.dx = Math.min(e.clientX - r.left, 340); DRG.dy = e.clientY - r.top; document.body.appendChild(g); DRG.ghost = g; document.body.classList.add('dragging'); base.classList.add('drag-src'); DRG.base = base; }
+  DRG.ghost.style.transform = `translate(${e.clientX - DRG.dx}px, ${e.clientY - DRG.dy}px) rotate(-1.5deg)`; DRG.ghost.classList.toggle('copy', e.altKey);
+  const el = document.elementFromPoint(e.clientX, e.clientY), tg = el && el.closest(DRG.kind === 'cell' ? '.wb-c:not(.skip)' : '.card.meal[data-meal]');
+  if(tg !== DRG.tg){ if(DRG.tg) DRG.tg.classList.remove('drop-on'); DRG.tg = tg && tg !== DRG.base && !(DRG.kind === 'row' && tg.contains(DRG.base)) ? tg : null; if(DRG.tg) DRG.tg.classList.add('drop-on'); }
+});
+document.addEventListener('pointerup', e => {
+  if(!DRG) return; const D = DRG, tg = D.tg; if(D.base) D.base.classList.remove('drag-src'); drgEnd(); if(!D.on) return;
+  // el clic que el navegador lanza al soltar (si lo lanza) no debe abrir nada; si no llega, no hay que comerse el siguiente
+  const sw = ev => { ev.stopPropagation(); ev.preventDefault(); }; addEventListener('click', sw, {capture:true, once:true}); setTimeout(() => removeEventListener('click', sw, {capture:true}), 80);
+  if(!tg) return;
+  if(D.kind === 'cell'){ const s = D.src.dataset, t = tg.dataset; mnMealMove(s.bd, s.bm, t.bd, t.bm, e.altKey ? 'copy' : tg.classList.contains('empty') ? 'move' : 'swap'); }
+  else { const it = mnItem(D.src.dataset.id), m = tg.dataset.meal; if(it && m && it.m !== m){ const u = snapshotUndo('Pasado a ' + (MEALS.find(x => x.id === m) || {}).n.toLowerCase()); it.m = m; save(); render(); u(); } }
+});
+addEventListener('pointercancel', drgEnd); addEventListener('blur', drgEnd);
 function mnToDiary(d){
   const sol = solveDay(d); if(!sol.rows.length) return;
   const go = () => { const u = snapshotUndo('Menú pasado al diario del ' + midDate(d).toLowerCase()); const day = S.days[d] ||= {items:[]}; day.items ||= [];
@@ -8307,6 +8451,11 @@ const ACT = {
   'diet-tab': el => { UI.dietTab = el.dataset.v; render(); },
   'mn-wk': el => { const v = +el.dataset.v; UI.mnOff = v === 0 ? 0 : (UI.mnOff || 0) + v; UI.mnDay = null; render(); },
   'mn-day': el => { UI.mnDay = el.dataset.d; render(); },
+  'mn-board': () => { try{ localStorage.setItem(BOARD_K, mnBoardOn() ? '0' : '1'); }catch(e){} render(); },
+  'mn-cell': el => mnCellOpen(el.dataset.bd, el.dataset.bm),
+  'mc-go': el => mnCellGo(el.dataset.v), 'mc-copy': () => mnCellCopy(),
+  'mc-t': el => { if(!MCL) return; const d = el.dataset.d; if(MCL.sel.has(d)) MCL.sel.delete(d); else MCL.sel.add(d); el.classList.toggle('on', MCL.sel.has(d)); const b = $('#mc-copy'); if(b){ b.disabled = !MCL.sel.size; b.innerHTML = ic('copy','sm') + (MCL.sel.size ? ` Copiar a ${MCL.sel.size} ${MCL.sel.size === 1 ? 'día' : 'días'}` : ' Copiar'); } },
+  'mc-from': el => { if(!MCL) return; const {d, m} = MCL; closeModal(true); mnMealMove(el.dataset.d, m, d, m, 'copy'); },
   'mn-add': el => openPicker(el.dataset.meal, null, UI.mnDay),
   'mn-del': el => openRemove(el.dataset.id),
   'rm-go': el => rmApply(el.dataset.d, el.dataset.id),
