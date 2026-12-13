@@ -519,7 +519,7 @@ function aiMenuGo(ws){
     + '\n\nRecuerda: nada de lo que no le gusta, en ninguna forma. Repásalo comida por comida antes de entregar.';
   aiGo('Preparando tu menú y comprobando que respeta lo que no comes…', () => aiMenuAsk(ctx, ask), r => {
     AIW = {menu:r};
-    const name = it => { const f = aiMenuFood(it); return f ? esc(f.n) + (it.g ? ` <small>${fk(it.g)} g</small>` : '') : `<span class="warn">${esc(it.food)}?</span>`; };
+    const name = it => { const f = aiMenuFood(it); return f ? `<span class="ai-fe" aria-hidden="true">${foodE(f)}</span> ` + esc(f.n) + (it.g ? ` <small>${fk(it.g)} ${gu(f)}</small>` : '') : `<span class="warn">${esc(it.food)}?</span>`; };
     aiBody(`<div class="ai-res">${aiMenuNotes(r)}${(r.notas || []).length ? `<ul class="hy-notes" style="margin-top:0">${r.notas.map(n => `<li>${mdLite(n)}</li>`).join('')}</ul>` : ''}${r.batch ? `<p><b>Batch cooking:</b> ${esc(r.batch)}</p>` : ''}
       <div class="tbl-wrap" style="max-height:none"><table class="tbl ai-mt"><thead><tr><th>Día</th>${MEALS.map(m => `<th>${m.n}</th>`).join('')}</tr></thead><tbody>${(r.dias || []).map(d => `<tr><td><b>${aiDate(d.fecha)}</b></td>${MEALS.map(m => `<td>${((d.comidas || {})[m.id] || []).map(name).join('<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`);
     aiFoot(`<button class="btn" data-act="close-modal">Descartar</button><button class="btn pri" data-act="ai-m-apply">${ic('check', 'sm')} Poner en mi menú</button>`);

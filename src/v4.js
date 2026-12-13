@@ -13,7 +13,7 @@ const v4Set = o => { S.profile.v4 = Object.assign({}, S.profile.v4, o); };
 const v4Simple = () => v4P().simple !== false;
 const v4Now = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 const v4Short = f => esc(String(f.n || '').split(/[,(]/)[0].trim());
-const v4Qty = r => r.u ? uQty(r.g, r.u) : fg(r.g) + ' g';
+const v4Qty = r => r.u ? uQty(r.g, r.u) : gTxt(r.f, r.g);
 const v4MealT = () => Object.assign({}, MEAL_T0, S.profile.mealT || {});
 const v4Wake = d => { const P = S.profile, we = wday(d) >= 5; return hm2m(we ? (P.wakeWe || P.wake) : P.wake) ?? 420; };
 const v4Day = d => cap(pISO(d).toLocaleDateString('es-ES', {weekday:'long'}));
@@ -413,7 +413,7 @@ function v4IcsEvents(o){
     if(o.comidas) solveDay(d).rows.filter(r => !eaten.has(r.it.m)).reduce((a, r) => { (a.find(x => x.m === r.it.m) || a[a.push({m:r.it.m, rs:[]}) - 1]).rs.push(r); return a; }, []).forEach(g => { const m = hm2m(mt[g.m]); if(m == null || !fut(m)) return;
       const tot = sumItems(g.rs.map(r => ({f:r.it.f, g:r.g})));
       ev.push({uid:d + '-' + g.m, d, st:m, min:30, t:(MEALS.find(x => x.id === g.m) || {}).n + ': ' + g.rs.slice(0, 3).map(r => r.f.n.split(/[,(]/)[0].trim()).join(', ') + (g.rs.length > 3 ? '…' : ''),
-        x:g.rs.map(r => '· ' + r.f.n + ' — ' + (r.u ? uQty(r.g, r.u) : fg(r.g) + ' g')).join('\n') + '\n' + fk(tot.kcal) + ' kcal · P ' + fk(tot.p) + ' · HC ' + fk(tot.c) + ' · G ' + fk(tot.fat) + ' g'}); });
+        x:g.rs.map(r => '· ' + r.f.n + ' — ' + (r.u ? uQty(r.g, r.u) : gTxt(r.f, r.g))).join('\n') + '\n' + fk(tot.kcal) + ' kcal · P ' + fk(tot.p) + ' · HC ' + fk(tot.c) + ' · G ' + fk(tot.fat) + ' g'}); });
     if(o.entrenos){ let end = 0;
       sessionsOf(d).forEach(x => { if(x.done) return; end = Math.max(end, x.en); if(!fut(x.st)) return; const w = x.w, sp = SPORTS[w.sport] || SPORTS.otr;
         ev.push({uid:d + '-p-' + w.id, d, st:x.st, min:planMinOf(w) || 60, t:sp.n + (w.title && w.title !== sp.n ? ': ' + w.title : ''), x:[w.desc, w.coach].filter(Boolean).join('\n\n').slice(0, 900)}); });
